@@ -268,6 +268,7 @@ SOURCES += \
     src/CWSenderController.cpp \
     src/ControllerController.cpp \
     src/DebugController.cpp \
+    src/LanguageController.cpp \
     src/LogModel.cpp \
     src/LoggingController.cpp \
     src/MainController.cpp \
@@ -364,6 +365,7 @@ HEADERS  += \
     include/CWSenderController.h \
     include/ControllerController.h \
     include/DebugController.h \
+    include/LanguageController.h \
     include/LogModel.h \
     include/LoggingController.h \
     include/MainController.h \

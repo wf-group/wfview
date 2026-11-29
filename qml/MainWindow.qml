@@ -748,6 +748,9 @@ ApplicationWindow {
         sourceComponent: Component {
             Settings {
                 controller: MainController.settings
+                // Deferred so the Settings window is not closed from inside
+                // its own button handler.
+                onQuitRequested: Qt.callLater(win.shutdownAndQuit)
             }
         }
     }

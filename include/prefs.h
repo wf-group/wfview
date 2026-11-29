@@ -348,6 +348,7 @@ struct preferences {
     bool rigCreatorEnable = false;
     int frequencyUnits = 3;
     QString region;
+    QString uiLanguage = "auto"; // "auto", "none" (untranslated) or a translation code
     bool showBands;
     bool miniRxButtons = false;
     bool showTuningDial = true;

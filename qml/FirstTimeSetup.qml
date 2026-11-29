@@ -42,14 +42,17 @@ ApplicationWindow {
     signal showSettings(bool isNetwork, int manufacturer, int ituRegion)
     signal skipSetup()
 
-    // Steps: 0 = manufacturer, 1 = connection, 2 = ITU region, 3 = information needed
-    readonly property int stepManufacturer: 0
-    readonly property int stepConnection: 1
-    readonly property int stepRegion: 2
-    readonly property int stepInfo: 3
+    // Steps: 0 = language, 1 = manufacturer, 2 = connection, 3 = ITU region,
+    // 4 = information needed
+    readonly property int stepLanguage: 0
+    readonly property int stepManufacturer: 1
+    readonly property int stepConnection: 2
+    readonly property int stepRegion: 3
+    readonly property int stepInfo: 4
+    readonly property int firstStep: stepLanguage
     readonly property int lastStep: stepInfo
 
-    property int setupState: stepManufacturer
+    property int setupState: firstStep
     property int manufacturer: 0   // manufacturersType_t: 0 Icom, 1 Kenwood, 2 Yaesu
     property bool isNetwork: true
     property int ituRegion: 1      // ITU region 1, 2 or 3
@@ -87,7 +90,7 @@ ApplicationWindow {
         manufacturer = (m >= 0 && m <= 2) ? m : 0
         const r = s ? Number(s.option("Interface.Region")) : 1
         ituRegion = (r >= 1 && r <= 3) ? r : 1
-        setupState = stepManufacturer
+        setupState = firstStep
 
         const owner = transientParent
         const platform = String(MainController.platformName())
@@ -134,7 +137,36 @@ ApplicationWindow {
             opacity: 0.7
         }
 
-        // Step 1: Manufacturer
+        // Step 1: Language. Applied (and the wizard retranslated) as soon as
+        // the user picks one.
+        GroupBox {
+            Layout.fillWidth: true
+            title: qsTr("Please select a language")
+            visible: setupState === stepLanguage
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 12
+
+                LanguageChooser {
+                    code: (MainController.settings && MainController.settings.options["Interface.Language"])
+                          || Language.autoCode
+                    onChosen: function(code) {
+                        if (MainController.settings)
+                            MainController.settings.setOption("Interface.Language", code)
+                    }
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("The language can also be set later in Settings --> User Interface")
+                    wrapMode: Text.WordWrap
+                    opacity: 0.8
+                }
+            }
+        }
+
+        // Step 2: Manufacturer
         GroupBox {
             Layout.fillWidth: true
             title: qsTr("What brand is your radio?")
@@ -156,7 +188,7 @@ ApplicationWindow {
             }
         }
 
-        // Step 2: Connection type
+        // Step 3: Connection type
         GroupBox {
             Layout.fillWidth: true
             title: qsTr("How is your radio connected?")
@@ -195,7 +227,7 @@ ApplicationWindow {
             }
         }
 
-        // Step 3: ITU region
+        // Step 4: ITU region
         GroupBox {
             Layout.fillWidth: true
             title: qsTr("Which ITU region are you in?")
@@ -228,7 +260,7 @@ ApplicationWindow {
             }
         }
 
-        // Step 4: What you'll need
+        // Step 5: What you'll need
         GroupBox {
             Layout.fillWidth: true
             title: qsTr("For your %1 radio, you will need the following information:")
@@ -279,7 +311,7 @@ ApplicationWindow {
 
             Button {
                 text: qsTr("Back")
-                visible: setupState > stepManufacturer
+                visible: setupState > firstStep
                 onClicked: setupState--
             }
 

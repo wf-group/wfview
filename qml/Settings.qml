@@ -33,6 +33,9 @@ ApplicationWindow {
 
     property var controller  // 'required' keyword is Qt 6 only
 
+    // Close wfview through the main window's normal shutdown.
+    signal quitRequested()
+
     // Meter faces for Interface.MeterStyle and Interface.PopoutMeterStyle.
     readonly property var meterStyleChoices: [
         { text: qsTr("Modern"), value: 0 },
@@ -364,6 +367,23 @@ ApplicationWindow {
         }
     }
 
+    // The window has a fixed default width; widen it if the one-row Language
+    // group does not fit the page area (long translated labels, large fonts).
+    function fitWidthToContent() {
+        // The group fills the page width, so the page width is what it gets
+        // unless its minimum width pushes it wider.
+        const pageWidth = settingsStack.width
+        if (pageWidth <= 0)
+            return
+        const extra = Math.ceil(languageGroup.neededWidth - pageWidth)
+        if (extra <= 0)
+            return
+        let wanted = width + extra + contentMargin
+        if (_fitArea.width > 0)
+            wanted = Math.min(wanted, _fitArea.width - 48)
+        width = Math.max(width, wanted)
+    }
+
     function showOnScreen(ownerWindow) {
         const platform = String(MainController.platformName())
         const wayland = platform.indexOf("wayland") !== -1
@@ -374,6 +394,7 @@ ApplicationWindow {
         if (rect)
             _fitArea = Qt.rect(rect.x, rect.y, rect.width, rect.height)
         sizeToContent()
+        fitWidthToContent()
 
         if (rect && !wayland) {
             const margin = 24
@@ -391,6 +412,7 @@ ApplicationWindow {
 
         // Layout implicit sizes may only settle after the first polish.
         Qt.callLater(sizeToContent)
+        Qt.callLater(fitWidthToContent)
     }
 
     function commitIntegerOption(key, field, minimum, maximum) {
@@ -760,8 +782,10 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 currentIndex: 0
                 onCurrentIndexChanged: {
-                    if (window.visible)
+                    if (window.visible) {
                         Qt.callLater(window.sizeToContent)
+                        Qt.callLater(window.fitWidthToContent)
+                    }
                 }
 
                 // =========================
@@ -1607,6 +1631,25 @@ ApplicationWindow {
                     ColumnLayout {
                         anchors.fill: parent
                         spacing: 10
+
+                        GroupBox {
+                            id: languageGroup
+                            title: qsTr("Language")
+                            Layout.fillWidth: true
+                            // Never narrower than the one-row chooser, so the
+                            // outline always encloses it.
+                            readonly property real neededWidth: settingsLanguageChooser.implicitWidth
+                                                                + leftPadding + rightPadding
+                            Layout.minimumWidth: neededWidth
+
+                            LanguageChooser {
+                                id: settingsLanguageChooser
+                                horizontal: true
+                                liveApply: false
+                                code: (controller && controller.options["Interface.Language"]) || Language.autoCode
+                                onChosen: function(code) { languageChangeDialog.ask(code) }
+                            }
+                        }
 
                         GroupBox {
                             title: qsTr("Waterfall and Spectrum")
@@ -4655,6 +4698,91 @@ ApplicationWindow {
         }
 
         onAccepted: MainController.revertSettingsToDefault()
+    }
+
+    // Switching language live re-lays out every window and has crashed Qt, so
+    // recommend a restart instead.
+    Dialog {
+        id: languageChangeDialog
+        title: qsTr("Change language")
+        width: 520
+        x: Math.round((window.width - width) / 2)
+        y: Math.round((window.height - height) / 2)
+        modal: true
+        closePolicy: Popup.CloseOnEscape
+
+        property string pendingCode
+        property bool handled: false
+
+        function ask(code) {
+            pendingCode = code
+            handled = false
+            open()
+        }
+
+        function finish() {
+            handled = true
+            close()
+        }
+
+        background: Rectangle {
+            color: window.palette.window
+            border.color: window.palette.highlight
+            border.width: 1
+            radius: 4
+        }
+
+        contentItem: Label {
+            width: languageChangeDialog.availableWidth
+            text: qsTr("For stability, it's recommended to save your settings right now and close wfview. When you re-open it, the new language will be active.")
+            color: window.palette.text
+            wrapMode: Text.WordWrap
+        }
+
+        footer: DialogButtonBox {
+            alignment: Qt.AlignRight
+            background: Item {}
+
+            Button {
+                text: qsTr("Save and Close")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                highlighted: true
+                onClicked: {
+                    languageChangeDialog.finish()
+                    if (controller) {
+                        controller.setOption("Interface.Language", languageChangeDialog.pendingCode)
+                        controller.save()
+                    }
+                    window.quitRequested()
+                }
+            }
+            Button {
+                text: qsTr("Cancel (revert)")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                onClicked: {
+                    languageChangeDialog.finish()
+                    settingsLanguageChooser.resync()
+                }
+            }
+            Button {
+                text: qsTr("Apply Now and Continue (risky)")
+                DialogButtonBox.buttonRole: DialogButtonBox.ApplyRole
+                onClicked: {
+                    languageChangeDialog.finish()
+                    if (controller)
+                        controller.setOption("Interface.Language", languageChangeDialog.pendingCode)
+                    // After the dialog has closed and this handler returned.
+                    Qt.callLater(languageChangeDialog.applyPending)
+                }
+            }
+        }
+
+        function applyPending() {
+            Language.apply(pendingCode)
+        }
+
+        // Escape counts as Cancel.
+        onClosed: if (!handled) settingsLanguageChooser.resync()
     }
 
     // ---- Keyboard shortcuts from the .ui accessibleDescription ----

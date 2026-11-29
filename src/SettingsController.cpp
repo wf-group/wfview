@@ -1072,6 +1072,9 @@ void SettingsController::load()
 
     prefs.rigCreatorEnable = settings->value("RigCreator",false).toBool();
     prefs.region = settings->value("Region",defPrefs.region).toString();
+    prefs.uiLanguage = settings->value("Language", defPrefs.uiLanguage).toString();
+    if (prefs.uiLanguage.trimmed().isEmpty())
+        prefs.uiLanguage = defPrefs.uiLanguage;
     //bandbtns->setRegion(prefs.region);
     prefs.showBands = settings->value("ShowBands",defPrefs.showBands).toBool();
     prefs.miniRxButtons = settings->value("MiniRxButtons",defPrefs.miniRxButtons).toBool();
@@ -1923,6 +1926,7 @@ void SettingsController::save()
     settings->setValue("RigCreator",prefs.rigCreatorEnable);
     settings->setValue("FrequencyUnits",prefs.frequencyUnits);
     settings->setValue("Region",prefs.region);
+    settings->setValue("Language", prefs.uiLanguage);
     settings->setValue("ShowBands",prefs.showBands);
     settings->setValue("MiniRxButtons",prefs.miniRxButtons);
     settings->setValue("ShowTuningDial",prefs.showTuningDial);
@@ -3861,6 +3865,9 @@ void SettingsController::buildBindings()
 
     WF_STR("Interface.Region", prefs.region,
            [this](){ emit ifChanged(prefIfItems(prefIfItem::if_region)); });
+
+    // Applied live through the Language singleton; read at startup by main().
+    WF_STR("Interface.Language", prefs.uiLanguage, [](){});
 
     WF_BOOL("Interface.ShowBands", prefs.showBands,
             [this](){ emit ifChanged(prefIfItems(prefIfItem::if_showBands)); });

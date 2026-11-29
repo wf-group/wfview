@@ -4,6 +4,7 @@
 #include "servermain.h"
 #include "serverwizard.h"
 #else
+#include "LanguageController.h"
 #include "MemoriesModel.h"
 #include "qqmlapplicationengine.h"
 #include <QtQml/qqml.h>   // declares qmlRegisterSingletonType/Instance
@@ -1228,21 +1229,17 @@ int main(int argc, char *argv[])
 
 #ifndef BUILD_WFSERVER
     // Translator doesn't really make sense for wfserver right now.
-    QTranslator myappTranslator;
-    qDebug() << "Current translation language: " << myappTranslator.language();
+    // --language and WFVIEW_LANGUAGE win over the saved Interface/Language,
+    // which is "auto" (system locale) unless the user picked one.
+    const QString startupLanguage = languageOverride.isEmpty()
+                                        ? LanguageController::savedLanguage(settingsFile)
+                                        : languageOverride;
+    qDebug() << "Requested translation language:" << startupLanguage
+             << (languageOverride.isEmpty() ? "(settings)" : "(override)");
 
-    const QLocale requestedLocale = languageOverride.isEmpty() ? QLocale() : QLocale(languageOverride);
-    qDebug() << "Requested translation locale:" << requestedLocale.name();
-
-    bool trResult = myappTranslator.load(requestedLocale, QLatin1String("wfview"), QLatin1String("_"), QLatin1String(":/translations"));
-    if(trResult) {
-        qDebug() << "Recognized requested language and loaded the translations (or at least found the /translations resource folder). Installing translator.";
-        a.installTranslator(&myappTranslator);
-    } else {
-        qDebug() << "Could not load translation.";
-    }
-
-    qDebug() << "Changed to translation language: " << myappTranslator.language();
+    // Declared before the QML engine so it outlives it.
+    auto g_lang = std::make_unique<LanguageController>();
+    g_lang->apply(startupLanguage);
 #endif
 
     if (showVersion) {
@@ -1341,6 +1338,7 @@ int main(int argc, char *argv[])
     std::cout << "DEBUG: Creating QQmlApplicationEngine" << std::endl;
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlEngine::quit, &a, &QCoreApplication::quit);
+    g_lang->setEngine(&engine);
 
     std::cout << "DEBUG: Creating MainController" << std::endl;
     auto g_mwc = std::make_unique<MainController>(settingsFile, logFilename, debugMode, noAutoConnect, &a);
@@ -1364,7 +1362,11 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("WFVIEW", 1, 0, "MainController", g_mwc.get());
     qmlRegisterSingletonInstance("WFVIEW", 1, 0, "Logging", g_log.get());
     qmlRegisterSingletonInstance("WFVIEW", 1, 0, "Mcp", g_mcp.get());
+    qmlRegisterSingletonInstance("WFVIEW", 1, 0, "Language", g_lang.get());
 #else
+    static LanguageController* s_lang = g_lang.get();
+    qmlRegisterSingletonType<LanguageController>("WFVIEW", 1, 0, "Language",
+                                                 [](QQmlEngine*, QJSEngine*) -> QObject* { return s_lang; });
     qmlRegisterSingletonType<MainController>("WFVIEW", 1, 0, "MainController",
                                              [](QQmlEngine*, QJSEngine*) -> QObject* { return g_mwc.get(); });
 
