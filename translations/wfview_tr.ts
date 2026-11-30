@@ -89,7 +89,7 @@
     <message>
         <location filename="../qml/AudioProcessing.qml" line="935"/>
         <source>Decay</source>
-        <translation>Çürümek</translation>
+        <translation>Sönümleme</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="930"/>
@@ -352,7 +352,7 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="657"/>
         <source>Noise floor</source>
-        <translation type="unfinished">Gürültü seviyesi</translation>
+        <translation>Gürültü tabanı</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="682"/>
@@ -362,73 +362,80 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
         <location filename="../qml/AudioProcessing.qml" line="985"/>
         <location filename="../qml/AudioProcessing.qml" line="1140"/>
         <source>Enable</source>
-        <translation type="unfinished">Aktifleştir</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Aktifleştir</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="800"/>
         <source>Spectrum disabled</source>
-        <translation type="unfinished">Spectrum devre dışı bırakıldı</translation>
+        <translation>Spectrum devre dışı bırakıldı</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="808"/>
         <source>Waiting for audio (blocks: %1)</source>
-        <translation type="unfinished">Ses bekleniyor (bloklar: %1)</translation>
+        <translation>Ses bekleniyor (Blocks: %1)</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="897"/>
         <location filename="../qml/AudioProcessing.qml" line="1044"/>
         <source>Master Bypass</source>
-        <translation type="unfinished">Ana Bypass</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ana Bypass</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="899"/>
         <source>Order</source>
-        <translation type="unfinished">Emir</translation>
+        <translation>Komut</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="922"/>
         <source>Noise Gate</source>
-        <translation type="unfinished">Gürültü Kapısı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Gürültü Kapısı</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="974"/>
         <source>Release</source>
-        <translation type="unfinished">Serbest bırakmak</translation>
+        <translation>Serbest bırak</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="990"/>
         <source>Mute RX audio</source>
-        <translation type="unfinished">RX sesini kapat</translation>
+        <translation>RX sesini sustur</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="997"/>
         <source>Level</source>
-        <translation type="unfinished">Seviye</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seviye</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1005"/>
         <source>Pause while receiving</source>
-        <translation type="unfinished">Alırken duraklatın</translation>
+        <translation>Alırken duraklat</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1006"/>
         <source>Paused while receiving</source>
-        <translation type="unfinished">Alım sırasında duraklatıldı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Alım sırasında duraklatıldı</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1046"/>
         <source>Channel</source>
-        <translation type="unfinished">Kanal</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kanal</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1051"/>
         <source>Sum to Mono</source>
-        <translation type="unfinished">Mono&apos;ya Toplama</translation>
+        <translation>Mono&apos;ya topla</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1073"/>
         <source>Speex Noise Reduction</source>
-        <translation type="unfinished">Speex Gürültü Azaltma</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Speex Gürültü Azaltma</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1080"/>
@@ -443,12 +450,14 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1086"/>
         <source>Automatic gain control</source>
-        <translation type="unfinished">Otomatik kazanç kontrolü</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Otomatik kazanç kontrolü</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1089"/>
         <source>Voice activity detection</source>
-        <translation type="unfinished">Ses aktivitesi tespiti</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ses aktivitesi tespiti</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1101"/>
@@ -474,19 +483,19 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
         <location filename="../qml/AudioProcessing.qml" line="1120"/>
         <location filename="../qml/AudioProcessing.qml" line="1124"/>
         <source>Sample in progress (%1)</source>
-        <translation type="unfinished">Örnekleme işlemi devam ediyor (%1)</translation>
+        <translation>Örnekleme devam ediyor (%1)</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1121"/>
         <location filename="../qml/AudioProcessing.qml" line="1125"/>
         <source>Sample available</source>
-        <translation type="unfinished">Örnek mevcuttur</translation>
+        <translation>Sample mevcut</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1122"/>
         <location filename="../qml/AudioProcessing.qml" line="1126"/>
         <source>No sample available</source>
-        <translation type="unfinished">Örnek mevcut değil</translation>
+        <translation>Mevcut Sample yok</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1138"/>
@@ -496,12 +505,13 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1169"/>
         <source>Pause while transmitting</source>
-        <translation type="unfinished">İletim sırasında duraklatın</translation>
+        <translation>İletim sırasında duraklat</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1170"/>
         <source>Paused while transmitting</source>
-        <translation type="unfinished">İletim sırasında duraklatıldı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İletim sırasında duraklatıldı</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="177"/>
@@ -563,12 +573,13 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/CWSender.qml" line="254"/>
         <source>Auto Tune</source>
-        <translation type="unfinished">Otomatik Ayarlama</translation>
+        <translatorcomment>Ayarlama would mean &quot;To Set, it could work as to &quot;Tune&quot; but we use the word &quot;Akor&quot; but here it doesnt work as well. Cuz its used for musical instruments. (so im assuming adding a paranthesis could help?)</translatorcomment>
+        <translation>Otomatik Ayarlama (Akor)</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="257"/>
         <source>Ask the radio to tune onto the CW signal being received.</source>
-        <translation type="unfinished">Radyodan alınan CW sinyaline ayarlanmasını isteyin.</translation>
+        <translation>Radyodan alınan CW sinyaline ayarlanmasını iste.</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="272"/>
@@ -578,7 +589,7 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/CWSender.qml" line="274"/>
         <source>Send 0 as T and 9 as N. Applies to macro buttons only, not typed text.</source>
-        <translation type="unfinished">0&apos;ı T, 9&apos;u N olarak gönderin. Bu yalnızca makro düğmeleri için geçerlidir, yazılı metin için geçerli değildir.</translation>
+        <translation>0&apos;ı T, 9&apos;u N olarak gönder. Bu yalnızca makro düğmeleri için geçerlidir, yazılı metin için geçerli değildir.</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="284"/>
@@ -588,12 +599,13 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/CWSender.qml" line="294"/>
         <source>CW Decode</source>
-        <translation type="unfinished">CW Decode</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>CW Decode</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="298"/>
         <source>Turn the radio&apos;s CW decoder on or off. Decoded text appears in the left pane.</source>
-        <translation type="unfinished">Radyonun CW kod çözücüsünü açın veya kapatın. Çözümlenen metin sol bölmede görünür.</translation>
+        <translation>Radyonun CW kod Decoder&apos;ını açın veya kapatın. Çözümlenen metin sol bölmede görünür.</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="312"/>
@@ -618,17 +630,19 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/CWSender.qml" line="393"/>
         <source>CW Decode Filter:</source>
-        <translation type="unfinished">CW Kod Çözme Filtresi:</translation>
+        <translation>CW Decode Filtresi:</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="398"/>
         <source>Normal</source>
-        <translation type="unfinished">Normal</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Normal</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="398"/>
         <source>Narrow</source>
-        <translation type="unfinished">Dar</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dar</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="408"/>
@@ -664,12 +678,12 @@ Ses ekolayzır ve çıkış kazancına geçer.</translation>
     <message>
         <location filename="../qml/CWSender.qml" line="438"/>
         <source>Sidetone (no RX audio)</source>
-        <translation type="unfinished">Yan ses (RX sesi yok)</translation>
+        <translation>Yan ton (RX sesi yok)</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="469"/>
         <source>Decode Threshold:</source>
-        <translation type="unfinished">Eşik Değerini Çözme:</translation>
+        <translation>Decode Eşik Değeri:</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="542"/>
@@ -724,7 +738,7 @@ Sıra numarası için %1 kullanın.</translation>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="198"/>
         <source>Disable</source>
-        <translation>Devre dışı bırakmak</translation>
+        <translation>Devre Dışı Bırak</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="215"/>
@@ -744,17 +758,20 @@ Sıra numarası için %1 kullanın.</translation>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="270"/>
         <source>Knob clicks per tuning step when tuning frequency</source>
-        <translation type="unfinished">Frekans ayarı sırasında her ayar adımında düğmeye basılma sayısı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekans ayarı sırasında her ayar adımında düğmeye basılma sayısı</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="279"/>
         <source>Ring acceleration</source>
+        <translatorcomment>No clue, still</translatorcomment>
         <translation type="unfinished">Halka ivmesi</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="298"/>
         <source>How quickly tuning speeds up as the outer ring is turned further</source>
-        <translation type="unfinished">Dış halka daha fazla döndürüldükçe ayar hızının ne kadar arttığı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dış halka daha fazla döndürüldükçe ayar hızının ne kadar arttığı</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="307"/>
@@ -911,7 +928,7 @@ Sıra numarası için %1 kullanın.</translation>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="842"/>
         <source>Cancel</source>
-        <translation type="unfinished">İptal etmek</translation>
+        <translation>İptal Et</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="847"/>
@@ -1037,70 +1054,79 @@ Sıra numarası için %1 kullanın.</translation>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="9"/>
         <source>Welcome to wfview</source>
-        <translation type="unfinished">wfview hoş geldiniz</translation>
+        <translation>wfview&apos;a hoş geldiniz</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="60"/>
         <source>Icom</source>
-        <translation type="unfinished">Icom</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Icom</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="60"/>
         <source>Kenwood</source>
-        <translation type="unfinished">Kenwood</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kenwood</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="60"/>
         <source>Yaesu</source>
-        <translation type="unfinished">Yaesu</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yaesu</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="64"/>
         <source>Serial port name (for example COM3 or /dev/ttyUSB0)</source>
-        <translation type="unfinished">Seri port adı (örneğin COM3 veya /dev/ttyUSB0)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seri port adı (örneğin COM3 veya /dev/ttyUSB0)</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="65"/>
         <source>Baud rate, as set in the radio&apos;s menu</source>
-        <translation type="unfinished">Radyonun menüsünde ayarlanan baud hızı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyonun menüsünde ayarlanan baud hızı</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="67"/>
         <source>The radio&apos;s CI-V address, only if it is an older radio without CI-V Transceive</source>
-        <translation type="unfinished">Radyonun CI-V adresi, yalnızca CI-V alıcı-verici özelliği olmayan eski bir radyo ise gereklidir</translation>
+        <translation>Radyonun CI-V adresi (yalnızca CI-V alıcı-verici özelliği olmayan eski bir radyo ise gereklidir)</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="72"/>
         <location filename="../qml/FirstTimeSetup.qml" line="76"/>
         <source>Radio IP address</source>
-        <translation type="unfinished">Radyo IP adresi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo IP adresi</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="73"/>
         <source>KNS administrator username and password</source>
-        <translation type="unfinished">KNS yöneticisi kullanıcı adı ve şifresi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>KNS yöneticisi kullanıcı adı ve şifresi</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="74"/>
         <location filename="../qml/FirstTimeSetup.qml" line="78"/>
         <location filename="../qml/FirstTimeSetup.qml" line="82"/>
         <source>Mic and speaker on THIS PC</source>
-        <translation type="unfinished">THIS PC mikrofon ve hoparlör</translation>
+        <translation>Bu Bilgisayar&apos;daki mikrofon ve hoparlör</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="77"/>
         <source>CAT, audio and scope port numbers</source>
-        <translation type="unfinished">CAT , ses ve osiloskop port numaraları</translation>
+        <translation>CAT, ses ve osiloskop port numaraları</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="80"/>
         <source>Radio IP address and UDP port numbers</source>
-        <translation type="unfinished">Radyo IP adresi ve UDP port numaraları</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo IP adresi ve UDP port numaraları</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="81"/>
         <source>Radio network username and password</source>
-        <translation type="unfinished">Radyo ağı kullanıcı adı ve şifresi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo ağı kullanıcı adı ve şifresi</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="121"/>
@@ -1110,32 +1136,36 @@ Sıra numarası için %1 kullanın.</translation>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="128"/>
         <source>A few quick questions to get you started. You will then be taken to the Settings so you can enter your radio&apos;s connection details.</source>
-        <translation type="unfinished">Başlamak için birkaç hızlı soru. Ardından, telsizinizin bağlantı ayrıntılarını girebileceğiniz Ayarlar sayfasına yönlendirileceksiniz.</translation>
+        <translation>Başlamadan önce birkaç hızlı soru. Ardından radyo bağlantı bilgilerinizi girmek için Ayarlar&apos;a yönlendirileceksiniz.</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="135"/>
         <source>Step %1 of %2</source>
-        <translation type="unfinished">Adım %1 / %2</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Adım %1 / %2</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="144"/>
         <source>Please select a language</source>
-        <translation type="unfinished">Lütfen bir dil seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Lütfen bir dil seçin</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="162"/>
         <source>The language can also be set later in Settings --&gt; User Interface</source>
-        <translation type="unfinished">Dil ayarı daha sonra Ayarlar --&gt; Kullanıcı Arayüzü bölümünden de yapılabilir</translation>
+        <translation>Dil ayarı daha sonra Ayarlar --&gt; Kullanıcı Arayüzü bölümünden de yapılabilir</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="172"/>
         <source>What brand is your radio?</source>
-        <translation type="unfinished">Radyonuz hangi marka?</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyonuz hangi marka?</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="183"/>
         <source>%1 radio</source>
-        <translation type="unfinished">%1 radyo</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 radyo</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="194"/>
@@ -1145,12 +1175,12 @@ Sıra numarası için %1 kullanın.</translation>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="204"/>
         <source>Serial Port on this PC</source>
-        <translation>Bu bilgisayar üzerindeki Serial bağlantı İle</translation>
+        <translation>Bu bilgisayar üzerindeki Serial bağlantı ile</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="210"/>
         <source>USB Port on This PC</source>
-        <translation>Bu bilgisayar üzerindeki USB bağlantı İle</translation>
+        <translation>Bu bilgisayar üzerindeki USB bağlantı ile</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="216"/>
@@ -1165,57 +1195,67 @@ Sıra numarası için %1 kullanın.</translation>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="233"/>
         <source>Which ITU region are you in?</source>
-        <translation type="unfinished">Hangi ITU bölgesindesiniz?</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hangi ITU bölgesindesiniz?</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="243"/>
         <source>Region %1</source>
-        <translation type="unfinished">Bölge %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bölge %1</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="244"/>
         <source>ITU Region %1</source>
-        <translation type="unfinished">ITU Bölgesi %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ITU Bölgesi %1</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="253"/>
         <source>Region 1 comprises Europe, Africa, the Commonwealth of Independent States, Mongolia, and the Middle East west of the Persian Gulf, including Iraq.</source>
-        <translation type="unfinished">1. Bölge, Avrupa, Afrika, Bağımsız Devletler Topluluğu, Moğolistan ve Irak da dahil olmak üzere Basra Körfezi&apos;nin batısındaki Orta Doğu&apos;yu kapsamaktadır.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>1. Bölge, Avrupa, Afrika, Bağımsız Devletler Topluluğu, Moğolistan ve Irak da dahil olmak üzere Basra Körfezi&apos;nin batısındaki Orta Doğu&apos;yu kapsamaktadır.</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="254"/>
         <source>Region 2 covers the Americas including Greenland, and some of the eastern Pacific Islands.</source>
-        <translation type="unfinished">2. Bölge, Grönland da dahil olmak üzere Amerika kıtasını ve Doğu Pasifik Adaları&apos;nın bir kısmını kapsar.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>2. Bölge, Grönland da dahil olmak üzere Amerika kıtasını ve Doğu Pasifik Adaları&apos;nın bir kısmını kapsar.</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="255"/>
         <source>Region 3 contains most of non-FSU Asia east of and including Iran, and most of Oceania.</source>
-        <translation type="unfinished">3. Bölge, İran&apos;ın doğusunda kalan ve İran&apos;ı da içeren eski Sovyetler Birliği dışı Asya&apos;nın büyük bir bölümünü ve Okyanusya&apos;nın büyük bir bölümünü kapsar.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>3. Bölge, İran&apos;ın doğusunda kalan ve İran&apos;ı da içeren eski Sovyetler Birliği dışı Asya&apos;nın büyük bir bölümünü ve Okyanusya&apos;nın büyük bir bölümünü kapsar.</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="256"/>
         <source>(Text paraphrased from Wikipedia)</source>
-        <translation type="unfinished">(Metin Vikipedi&apos;den özetlenmiştir)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>(Metin Vikipedi&apos;den özetlenmiştir)</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="266"/>
         <source>For your %1 radio, you will need the following information:</source>
-        <translation type="unfinished">%1 radyonuz için aşağıdaki bilgilere ihtiyacınız olacak:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 radyonuz için aşağıdaki bilgilere ihtiyacınız olacak:</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="294"/>
         <source>Exit wfview</source>
-        <translation type="unfinished">wfview çıkış</translation>
+        <translation>wfview&apos;dan çık</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="320"/>
         <source>Next Step</source>
-        <translation type="unfinished">Sonraki Adım</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sonraki Adım</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="321"/>
         <source>Finish Welcome Screen and proceed to Settings</source>
-        <translation type="unfinished">Karşılama ekranını tamamlayın ve Ayarlar&apos;a geçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Karşılama ekranını tamamlayın ve Ayarlar&apos;a geçin</translation>
     </message>
     <message>
         <source>Next Steps:</source>
@@ -1306,7 +1346,8 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="303"/>
         <source>Skip the welcome screen</source>
-        <translation type="unfinished">Karşılama ekranını atla</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Karşılama ekranını atla</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="319"/>
@@ -1319,17 +1360,18 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../include/RigCreatorController.h" line="93"/>
         <source>the folder %1 is read-only</source>
-        <translation type="unfinished">%1 klasörü salt okunurdur</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 klasörü salt okunurdur</translation>
     </message>
     <message>
         <location filename="../include/RigCreatorController.h" line="109"/>
         <source>it could not be written</source>
-        <translation type="unfinished">yazılamazdı</translation>
+        <translation>yazılamadı</translation>
     </message>
     <message>
         <location filename="../include/RigCreatorController.h" line="110"/>
         <source>it could not be written as a rig file</source>
-        <translation type="unfinished">Bu, bir donanım dosyası olarak yazılamadı</translation>
+        <translation>Bu, bir rig dosyası olarak yazılamadı</translation>
     </message>
 </context>
 <context>
@@ -1337,38 +1379,45 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="95"/>
         <source>Automatic (detected language is %1)</source>
-        <translation type="unfinished">Otomatik (algılanan dil %1)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Otomatik (algılanan dil %1)</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="96"/>
         <source>Automatic language, detected %1</source>
-        <translation type="unfinished">Otomatik dil, algılanan %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Otomatik dil, algılanan %1</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="103"/>
         <source>Untranslated (English)</source>
-        <translation type="unfinished">Çevrilmemiş (İngilizce)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çevrilmemiş (İngilizce)</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="113"/>
         <source>Language:</source>
-        <translation type="unfinished">Dil:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dil:</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="114"/>
         <source>Use the language chosen in the list</source>
-        <translation type="unfinished">Listede seçilen dili kullanın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Listede seçilen dili kullanın</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="131"/>
         <location filename="../qml/LanguageChooser.qml" line="146"/>
         <source>Select a language...</source>
-        <translation type="unfinished">Bir dil seçin...</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bir dil seçin...</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="147"/>
         <source>Language</source>
-        <translation type="unfinished">Dil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dil</translation>
     </message>
 </context>
 <context>
@@ -1491,17 +1540,20 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="443"/>
         <source>Uploads the visible log text to termbin.com (unencrypted, publicly readable). Check it for personal information first.</source>
-        <translation type="unfinished">Görünür günlük metnini termbin.com&apos;a yükler (şifresiz, herkese açık olarak okunabilir). Lütfen önce kişisel bilgiler içerip içermediğini kontrol edin.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Görünür günlük metnini termbin.com&apos;a yükler (şifresiz, herkese açık olarak okunabilir). Lütfen önce kişisel bilgiler içerip içermediğini kontrol edin.</translation>
     </message>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="453"/>
         <source>Log posted</source>
-        <translation type="unfinished">Kayıt yayınlandı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kayıt yayınlandı</translation>
     </message>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="460"/>
         <source>Your log has been posted, and the URL has been copied to the clipboard.</source>
-        <translation type="unfinished">Kayıt dosyanız yayınlandı ve URL panoya kopyalandı.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kayıt dosyanız yayınlandı ve URL kopya panosuna kopyalandı.</translation>
     </message>
 </context>
 <context>
@@ -1509,32 +1561,38 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/MacroEditor.qml" line="18"/>
         <source>Edit Macro %1</source>
-        <translation type="unfinished">Makroyu Düzenle %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makroyu Düzenle %1</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="173"/>
         <source>Name</source>
-        <translation type="unfinished">İsim</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İsim</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="179"/>
         <source>Macro name</source>
-        <translation type="unfinished">Makro adı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makro adı</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="181"/>
         <source>Up to %1 characters. Used for the main window button.</source>
+        <translatorcomment>review</translatorcomment>
         <translation type="unfinished">En fazla %1 karakter. Ana pencere düğmesi için kullanılır.</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="185"/>
         <source>Show button on main window</source>
-        <translation type="unfinished">Ana pencerede düğmeyi göster</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ana pencerede düğmeyi göster</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="193"/>
         <source>Steps run from top to bottom. After each step wfview waits for its delay, or for the minimum time between commands if that is longer.</source>
-        <translation type="unfinished">Adımlar yukarıdan aşağıya doğru ilerler. Her adımdan sonra wfview , gecikme süresini veya komutlar arasındaki minimum süreyi (eğer bu süre daha uzunsa) bekler.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Adımlar yukarıdan aşağıya doğru ilerler. Her adımdan sonra wfview , gecikme süresini veya komutlar arasındaki minimum süreyi (eğer bu süre daha uzunsa) bekler.</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="199"/>
@@ -1544,71 +1602,81 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/MacroEditor.qml" line="200"/>
         <source>Command</source>
-        <translation type="unfinished">Komut</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Komut</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="201"/>
         <source>Parameter</source>
-        <translation type="unfinished">Parametre</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Parametre</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="202"/>
         <source>Delay (ms)</source>
-        <translation type="unfinished">Gecikme (ms)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Gecikme (ms)</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="240"/>
         <source>The connected radio does not offer this command.</source>
-        <translation type="unfinished">Bağlı olan radyo bu komutu sunmuyor.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlı olan radyo bu komutu sunmuyor.</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="271"/>
         <source>Move up</source>
-        <translation type="unfinished">Yukarı çık</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yukarı çık</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="279"/>
         <source>Move down</source>
-        <translation type="unfinished">Aşağıya doğru hareket edin</translation>
+        <translation>Aşağıya doğru hareket et</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="286"/>
         <source>Remove step</source>
-        <translation type="unfinished">Adımı kaldır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Adımı kaldır</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="293"/>
         <source>No steps yet. Use Add Step to add one.</source>
-        <translation type="unfinished">Henüz hiçbir adım yok. Bir adım eklemek için Adım Ekle&apos;yi kullanın.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Henüz hiçbir adım yok. Bir adım eklemek için Adım Ekle&apos;yi kullanın.</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="301"/>
         <source>Add Step</source>
-        <translation type="unfinished">Adım Ekle</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Adım Ekle</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="306"/>
         <source>%1 of %2 steps</source>
-        <translation type="unfinished">%2 adımın %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 adımın %1</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="345"/>
         <source>Search commands</source>
-        <translation type="unfinished">Arama komutları</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Arama komutları</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="381"/>
         <source>Raw radio commands</source>
-        <translation type="unfinished">Ham radyo komutları</translation>
+        <translation>Saf radyo komutları</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="397"/>
         <source>Raw radio commands are highly experimental. wfview sends them to the radio without checking them, and the radio&apos;s replies may confuse wfview&apos;s view of the radio.
 
 For Icom radios, enter the command bytes in hex, for example 0x14 0x0A 0x01 0x28 or 140A0128; wfview adds the CI-V address framing. For Kenwood and Yaesu radios, enter the CAT command text, for example FA00007215000;</source>
-        <translation type="unfinished">Ham radyo komutları oldukça deneyseldir. wfview bunları kontrol etmeden radyoya gönderir ve radyonun yanıtları wfview radyo hakkındaki görüşünü karıştırabilir.
+        <translation>Saf radyo komutları oldukça deneyseldir. wfview bunları kontrol etmeden radyoya gönderir ve radyonun yanıtları wfview radyo hakkındaki görüşünü karıştırabilir.
 
-Icom telsizleri için komut baytlarını onaltılık formatta girin, örneğin 0x14 0x0A 0x01 0x28 veya 140A0128 ; wfview , CI-V adres çerçevelemesini ekler. Kenwood ve Yaesu telsizleri için CAT komut metnini girin, örneğin FA00007215000 ;</translation>
+Icom telsizleri için komut baytlarını Hex formatta girin, örneğin 0x14 0x0A 0x01 0x28 veya 140A0128 ; wfview , CI-V adres çerçevelemesini ekler. Kenwood ve Yaesu telsizleri için CAT komut metnini girin, örneğin FA00007215000 ;</translation>
     </message>
 </context>
 <context>
@@ -1616,72 +1684,81 @@ Icom telsizleri için komut baytlarını onaltılık formatta girin, örneğin 0
     <message>
         <location filename="../src/MainController.cpp" line="799"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>S+Power</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="821"/>
         <source>Debug Window</source>
-        <translation type="unfinished">Hata Ayıklama Penceresi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hata Ayıklama Penceresi</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="826"/>
         <source>Raise Main Window</source>
-        <translation type="unfinished">Ana Pencereyi Yükselt</translation>
+        <translation>Ana Pencereyi Yükselt</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="827"/>
         <source>Open Settings</source>
-        <translation type="unfinished">Ayarları aç</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ayarları aç</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="828"/>
         <source>Toggle Fullscreen</source>
-        <translation type="unfinished">Tam ekranı aç/kapat</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Tam ekranı aç/kapat</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="829"/>
         <source>Quit wfview</source>
-        <translation type="unfinished">wfview çık</translation>
+        <translation>wfview&apos;dan çık</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="830"/>
         <source>Close Window</source>
-        <translation type="unfinished">Pencereyi Kapat</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Pencereyi Kapat</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="831"/>
         <source>Open Memories</source>
-        <translation type="unfinished">Açık Anılar</translation>
+        <translation>Anıları Aç</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="832"/>
         <source>Open CW Sender</source>
-        <translation type="unfinished">Açık CW Gönderici</translation>
+        <translation>CW Göndericisini Aç</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="833"/>
         <source>Pop Out Receiver</source>
-        <translation type="unfinished">Açılır Alıcı</translation>
+        <translatorcomment>Idk how well this and Pop In receiver is going to work.</translatorcomment>
+        <translation>Alıcıyı Ayır</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="834"/>
         <source>Pop In Receiver</source>
-        <translation type="unfinished">Pop In Alıcı</translation>
+        <translation>Alıcıyı Yerleştir</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="835"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">Frekansı Girin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekansı Girin</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="898"/>
         <source>CAT command, e.g. FA00007215000;</source>
-        <translation type="unfinished">CAT komutu, örneğin FA00007215000 ;</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>CAT komutu, örneğin FA00007215000 ;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="899"/>
         <source>CI-V command bytes, e.g. 0x14 0x0A 0x01 0x28</source>
-        <translation type="unfinished">CI-V komut baytları, örneğin 0x14 0x0A 0x01 0x28</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>CI-V komut baytları, örneğin 0x14 0x0A 0x01 0x28</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="916"/>
@@ -1693,187 +1770,207 @@ Icom telsizleri için komut baytlarını onaltılık formatta girin, örneğin 0
         <location filename="../src/MainController.cpp" line="916"/>
         <location filename="../src/MainController.cpp" line="917"/>
         <source>General</source>
-        <translation type="unfinished">Genel</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Genel</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="917"/>
         <source>Raw radio command</source>
-        <translation type="unfinished">Ham radyo komutu</translation>
+        <translation>Saf radyo komutu</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="920"/>
         <source>Transmit (PTT on)</source>
-        <translation type="unfinished">İletim (PTT açık)</translation>
+        <translation>Gönder (TX) (PTT açık)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="920"/>
         <location filename="../src/MainController.cpp" line="921"/>
         <location filename="../src/MainController.cpp" line="922"/>
         <source>Transmit</source>
-        <translation type="unfinished">Gönderim</translation>
+        <translation>Gönderme (TX)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="921"/>
         <source>Receive (PTT off)</source>
-        <translation type="unfinished">(Bas PTT Bas) Al</translation>
+        <translation>(Bas PTT Bas) Alma (RX)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="922"/>
         <source>Toggle PTT</source>
-        <translation type="unfinished">PTT Aç/Kapat</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>PTT Aç/Kapat</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="925"/>
         <source>Restore mode</source>
-        <translation type="unfinished">Geri yükleme modu</translation>
+        <translatorcomment>Restore here is used in the same vein as &quot;Repair&quot; which is what i assume it is being used for.</translatorcomment>
+        <translation>Onarma modu</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="925"/>
         <location filename="../src/MainController.cpp" line="927"/>
         <source>Restore</source>
-        <translation type="unfinished">Onarma</translation>
+        <translatorcomment>Restore here is used in the same vein as &quot;Repair&quot; which is what i assume it is being used for.</translatorcomment>
+        <translation>Onar</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="927"/>
         <source>Restore TX power</source>
-        <translation type="unfinished">TX gücünü geri yükle</translation>
+        <translation>TX gücünü Onar</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="934"/>
         <source>wfview</source>
-        <translation type="unfinished">Wfview</translation>
+        <translation>wfview</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="955"/>
         <source>Frequency in MHz, e.g. 7.215</source>
-        <translation type="unfinished">Frekans MHz cinsinden, örneğin 7.215</translation>
+        <translation>Frekans (MHz), ör. 7.215</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="957"/>
         <source>Mode, e.g. LSB</source>
-        <translation type="unfinished">Mod, örneğin LSB</translation>
+        <translation>Mod, ör. LSB</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="957"/>
         <source>Mode: %1</source>
-        <translation type="unfinished">Mod: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Mod: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="959"/>
         <source>Antenna number, e.g. 2</source>
-        <translation type="unfinished">Anten numarası, örneğin 2</translation>
+        <translation>Anten numarası, ör. 2</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="961"/>
         <source>on, off, or tune</source>
-        <translation type="unfinished">açık, kapalı veya ayarlı</translation>
+        <translation>Aç, Kapa, veya Ayar</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="963"/>
         <source>on (transmit) or off (receive)</source>
-        <translation type="unfinished">açık (iletim) veya kapalı (alım)</translation>
+        <translation>açık (gönderme) veya kapalı (alım)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="965"/>
         <source>Percent, e.g. 25%</source>
-        <translation type="unfinished">Yüzde, örneğin %25</translation>
+        <translation>Yüzde, ör. 25%</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="967"/>
         <source>on or off</source>
-        <translation type="unfinished">açık veya kapalı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>açık veya kapalı</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="969"/>
         <source>Value %1 to %2, or a percent such as 50%</source>
-        <translation type="unfinished">%1 ile %2 arasında bir değer veya %50 gibi bir yüzde</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 ile %2 arasında bir değer veya 50% gibi bir yüzde</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="971"/>
         <source>Value, or blank to send the command alone</source>
-        <translation type="unfinished">Değer girin veya komutu tek başına göndermek için boş bırakın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Değer girin veya komutu tek başına göndermek için boş bırakın</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="972"/>
         <source>Radio</source>
-        <translation type="unfinished">Radyo</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1099"/>
         <source>unknown command</source>
-        <translation type="unfinished">bilinmeyen komut</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>bilinmeyen komut</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1111"/>
         <location filename="../src/MainController.cpp" line="1335"/>
         <source>no radio connected</source>
-        <translation type="unfinished">radyo bağlı değil</translation>
+        <translation>radyo bağlı değil</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1115"/>
         <source>the rig file has no such command</source>
-        <translation type="unfinished">Rig dosyasında böyle bir komut yok</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Rig dosyasında böyle bir komut yok</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1125"/>
         <source>frequency must be in MHz, e.g. 7.215</source>
-        <translation type="unfinished">Frekans MHz cinsinden olmalıdır, örneğin 7.215</translation>
+        <translation>Frekans MHz cinsinden olmalıdır, ör. 7.215</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1129"/>
         <source>frequency is locked</source>
-        <translation type="unfinished">Frekans kilitlendi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekans kilitlendi</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1160"/>
         <source>the radio has no mode named &quot;%1&quot;</source>
-        <translation type="unfinished">Radyoda &quot; %1 &quot; adında bir mod bulunmamaktadır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyoda &quot; %1 &quot; adında bir mod bulunmamaktadır</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1186"/>
         <source>unknown antenna &quot;%1&quot;</source>
-        <translation type="unfinished">bilinmeyen anten &quot; %1 &quot;</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>bilinmeyen anten &quot; %1 &quot;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1201"/>
         <source>use on, off, or tune</source>
-        <translation type="unfinished">açma, kapatma veya ayarlama için kullanın</translation>
+        <translation>açık, kapalı veya ayar (tune) kullanın</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1210"/>
         <location filename="../src/MainController.cpp" line="1254"/>
         <source>use on or off</source>
-        <translation type="unfinished">açık veya kapalı kullanım</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>açık veya kapalı kullanım</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1268"/>
         <source>value must be a number</source>
-        <translation type="unfinished">Değer bir sayı olmalıdır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Değer bir sayı olmalıdır</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1273"/>
         <source>percent must be from 0 to 100</source>
-        <translation type="unfinished">Yüzde değeri 0 ile 100 arasında olmalıdır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yüzde değeri 0 ile 100 arasında olmalıdır</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1311"/>
         <source>this command uses %1 values, which macros cannot set; use a raw command</source>
-        <translation type="unfinished">Bu komut, makroların ayarlayamadığı %1 değerlerini kullanır; bunun yerine doğrudan bir komut kullanın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bu komut, makroların ayarlayamadığı %1 değerlerini kullanır; bunun yerine doğrudan bir komut kullanın</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1316"/>
         <source>value is out of range</source>
-        <translation type="unfinished">değer aralık dışında</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>değer aralık dışında</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1347"/>
         <source>raw Icom commands must be pairs of hex digits</source>
-        <translation type="unfinished">Icom komutlarının ham hali, onaltılık basamak çiftlerinden oluşmalıdır</translation>
+        <translation>Icom komutlarının saf hali, hex çiftlerinden oluşmalıdır</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1365"/>
         <source>empty command</source>
-        <translation type="unfinished">boş komut</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>boş komut</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1731"/>
@@ -1883,222 +1980,254 @@ Icom telsizleri için komut baytlarını onaltılık formatta girin, örneğin 0
     <message>
         <location filename="../src/MainController.cpp" line="1844"/>
         <source>Setting transmit mod input sources</source>
-        <translation type="unfinished">İletim modülü giriş kaynaklarının ayarlanması</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İletim modülü giriş kaynaklarının ayarlanması</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1860"/>
         <source>Running macro &quot;%1&quot;</source>
-        <translation type="unfinished">Makro çalıştırılıyor &quot; %1 &quot;</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makro çalıştırılıyor &quot; %1 &quot;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2774"/>
         <source>Invalid repeater offset</source>
-        <translation type="unfinished">Geçersiz tekrarlayıcı ofseti</translation>
+        <translation>Geçersiz röle ofseti</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2789"/>
         <source>Cannot set split before a receive frequency is available</source>
-        <translation type="unfinished">Alıcı frekansı mevcut olmadan önce bölme ayarı yapılamaz</translation>
+        <translation>Alıcı frekansı mevcut olmadan önce split ayarı yapılamaz</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2795"/>
         <source>Invalid split offset</source>
-        <translation type="unfinished">Geçersiz bölme ofseti</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Geçersiz bölme ofseti</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2807"/>
         <location filename="../src/MainController.cpp" line="2834"/>
         <source>The split transmit frequency can&apos;t be set on this radio from here</source>
-        <translation type="unfinished">Bu telsizde bölünmüş iletim frekansı buradan ayarlanamaz</translation>
+        <translation>Bu telsizde split iletim frekansı buradan ayarlanamaz</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2825"/>
         <source>Invalid split transmit frequency</source>
-        <translation type="unfinished">Geçersiz bölünmüş iletim frekansı</translation>
+        <translation>Geçersiz split iletim frekansı</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4102"/>
         <source>Disabled</source>
-        <translation type="unfinished">Engelli</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Devre Dışı</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4105"/>
         <source>Running</source>
-        <translation type="unfinished">Koşma</translation>
+        <translation>Çalışıyor</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4107"/>
         <source>Not running: %1</source>
-        <translation type="unfinished">Çalışmıyor: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çalışmıyor: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4108"/>
         <source>Starting</source>
-        <translation type="unfinished">Başlangıç</translation>
+        <translation>Çalıştırılıyor</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4111"/>
         <source>Not running: the server is only available when the radio is connected by a serial (USB) port</source>
-        <translation type="unfinished">Çalışmıyor: Sunucu yalnızca radyo seri (USB) bağlantı noktasıyla bağlandığında kullanılabilir</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çalışmıyor: Sunucu yalnızca radyo seri (USB) bağlantı noktasıyla bağlandığında kullanılabilir</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4113"/>
         <source>Not running: waiting for the radio to be connected</source>
-        <translation type="unfinished">Çalışmıyor: radyonun bağlanması bekleniyor</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çalışmıyor: radyonun bağlanması bekleniyor</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4114"/>
         <source>Not running: waiting for the radio to be identified</source>
-        <translation type="unfinished">Çalışmıyor: Radyonun tanımlanması bekleniyor</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çalışmıyor: Radyonun tanımlanması bekleniyor</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4409"/>
         <source>
 No TCP cluster server is selected.
 </source>
-        <translation>Hiçbir TCP küme sunucusu seçilmedi.</translation>
+        <translation>
+Hiçbir TCP Cluster sunucusu seçilmedi.
+</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4574"/>
         <source>Connecting...</source>
-        <translation type="unfinished">Bağlanıyor...</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlanıyor...</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4575"/>
         <source>Connected, no traffic</source>
-        <translation type="unfinished">Bağlantı kuruldu, trafik yok</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlantı kuruldu, trafik yok</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4576"/>
         <source>Connected, traffic received</source>
-        <translation type="unfinished">Bağlantı kuruldu, trafik alındı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlantı kuruldu, trafik alındı</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4577"/>
         <source>NC, Error</source>
-        <translation type="unfinished">NC , Hata</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>NC , Hata</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4578"/>
         <source>Not connected</source>
-        <translation type="unfinished">Bağlı değil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlı değil</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4960"/>
         <source>The port was set to auto, but no serial ports are available on this computer. The radio may be off, unplugged, or its USB driver may not be installed.</source>
-        <translation type="unfinished">Bağlantı noktası otomatik olarak ayarlanmış, ancak bu bilgisayarda kullanılabilir seri bağlantı noktası yok. Radyo kapalı olabilir, fişi çekilmiş olabilir veya USB sürücüsü yüklenmemiş olabilir.</translation>
+        <translation>Bağlantı noktası otomatik olarak ayarlanmış, ancak bu bilgisayarda kullanılabilir seri bağlantı portu yok. Radyo kapalı olabilir, fişi çekilmiş olabilir veya USB sürücüsü yüklenmemiş olabilir.</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/MainController.cpp" line="4965"/>
         <source>The port was set to auto, but %n serial ports were found and none could be identified as the radio. Select the radio&apos;s port by name.</source>
-        <translation type="unfinished">
-            <numerusform>Bağlantı noktası otomatik olarak ayarlanmıştı, ancak %n seri bağlantı noktası bulundu ve hiçbiri radyo olarak tanımlanamadı. Radyonun bağlantı noktasını adına göre seçin.</numerusform>
+        <translation>
+            <numerusform>Bağlantı noktası otomatik olarak ayarlanmış, ancak %n seri bağlantı portu bulundu ve hiçbiri radyo olarak tanımlanamadı. Radyonun bağlantı port adına göre seçin.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4970"/>
         <source>That port isn&apos;t present on this computer. The radio may be off, unplugged, or connected to a different port.</source>
-        <translation type="unfinished">Bu bilgisayarda o bağlantı noktası mevcut değil. Radyo kapalı, fişi çekilmiş veya farklı bir bağlantı noktasına bağlı olabilir.</translation>
+        <translation>Bu bilgisayarda o bağlantı portu mevcut değil. Radyo kapalı, fişi çekilmiş veya farklı bir bağlantı portuna bağlı olabilir.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4976"/>
         <source>This user does not have permission to use the port. Add your user to the group that owns the port (usually dialout or uucp), then log out and back in.</source>
-        <translation type="unfinished">Bu kullanıcının portu kullanma izni yok. Kullanıcınızı portun sahibi olan gruba (genellikle dialout veya uucp) ekleyin, ardından oturumu kapatıp tekrar açın.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bu kullanıcının portu kullanma izni yok. Kullanıcınızı portun sahibi olan gruba (genellikle dialout veya uucp) ekleyin, ardından oturumu kapatıp tekrar açın.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4980"/>
         <source>This user does not have permission to use the port.</source>
-        <translation type="unfinished">Bu kullanıcının portu kullanma izni yok.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bu kullanıcının portu kullanma izni yok.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5191"/>
         <source>audio output device (speaker/headphones)</source>
-        <translation type="unfinished">ses çıkış cihazı (hoparlör/kulaklık)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ses çıkış cihazı (hoparlör/kulaklık)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5194"/>
         <source>audio input device (microphone)</source>
-        <translation type="unfinished">ses giriş cihazı (mikrofon)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ses giriş cihazı (mikrofon)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5197"/>
         <source>radio USB audio input device (receive audio from the radio)</source>
-        <translation type="unfinished">Radyo USB ses giriş cihazı (radyodan ses alır)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo USB ses giriş cihazı (radyodan ses alır)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5200"/>
         <source>radio USB audio output device (transmit audio to the radio)</source>
-        <translation type="unfinished">Radyo USB ses çıkış cihazı (sesi radyoya iletir)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo USB ses çıkış cihazı (sesi radyoya iletir)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5203"/>
         <source>audio input device</source>
-        <translation type="unfinished">ses giriş cihazı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ses giriş cihazı</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5203"/>
         <source>audio output device</source>
-        <translation type="unfinished">ses çıkış cihazı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ses çıkış cihazı</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5210"/>
         <source>The selected %1 was blank. No device has been chosen.</source>
-        <translation type="unfinished">Seçilen %1 boştu. Hiçbir cihaz seçilmedi.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seçilen %1 boştu. Hiçbir cihaz seçilmedi.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5213"/>
         <source>The selected %1 could not be found.</source>
-        <translation type="unfinished">Seçilen %1 bulunamadı.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seçilen %1 bulunamadı.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5216"/>
         <source>The selected %1 could not be used.</source>
-        <translation type="unfinished">Seçilen %1 kullanılamadı.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seçilen %1 kullanılamadı.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5231"/>
         <source>Specified Device: &quot;%1&quot;</source>
-        <translation type="unfinished">Belirtilen Cihaz: &quot; %1 &quot;</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Belirtilen Cihaz: &quot; %1 &quot;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5233"/>
         <source>Reason: %1</source>
-        <translation type="unfinished">Sebep: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sebep: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5235"/>
         <source>The device may have been unplugged, renamed, or is in use by a different audio system.</source>
-        <translation type="unfinished">Cihazın fişi çekilmiş, adı değiştirilmiş veya farklı bir ses sistemi tarafından kullanılıyor olabilir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Cihazın fişi çekilmiş, adı değiştirilmiş veya farklı bir ses sistemi tarafından kullanılıyor olabilir.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5237"/>
         <source>The device may be in use by another program, or may not support the required audio format.</source>
-        <translation type="unfinished">Cihaz başka bir program tarafından kullanılıyor olabilir veya gerekli ses formatını desteklemeyebilir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Cihaz başka bir program tarafından kullanılıyor olabilir veya gerekli ses formatını desteklemeyebilir.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5265"/>
         <source>wfview cannot use the serial port for running the radio server.</source>
-        <translation type="unfinished">wfview radyo sunucusunu çalıştırmak için seri portu kullanamaz.</translation>
+        <translation>wfview, radyo sunucusunu çalıştırmak için seri portu kullanamaz.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5266"/>
         <source>wfview cannot use the serial port for connecting to the radio.</source>
-        <translation type="unfinished">wfview radyoya bağlanmak için seri portu kullanamaz.</translation>
+        <translation>wfview, radyoya bağlanmak için seri portu kullanamaz.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5269"/>
         <source>Serial port: &quot;%1&quot;</source>
-        <translation type="unfinished">Seri port: &quot; %1 &quot;</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seri port: &quot; %1 &quot;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5272"/>
         <source>To use a different port, disconnect from the radio, go to Settings → Radio Access, and select a new serial device. Then connect again.</source>
-        <translation type="unfinished">Farklı bir port kullanmak için, telsiz bağlantısını kesin, Ayarlar → Telsiz Erişimi bölümüne gidin ve yeni bir seri cihaz seçin. Ardından tekrar bağlanın.</translation>
+        <translation>Farklı bir port kullanmak için, telsiz bağlantısını kesin, Ayarlar → Telsiz Erişimi bölümüne gidin ve yeni bir serial cihaz seçin. Ardından tekrar bağlanın.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5276"/>
         <source>For an unattended server, this warning can be turned off in Settings → Radio Server; wfview will then keep retrying the port.</source>
-        <translation type="unfinished">Otomatik sunucu kurulumu için bu uyarı Ayarlar → Radyo Sunucusu bölümünden kapatılabilir; bu durumda wfview bağlantı noktasını tekrar tekrar denemeye devam edecektir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Otomatik sunucu kurulumu için bu uyarı Ayarlar → Radyo Sunucusu bölümünden kapatılabilir; bu durumda wfview bağlantı noktasını tekrar tekrar denemeye devam edecektir.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5318"/>
@@ -2118,12 +2247,13 @@ No TCP cluster server is selected.
     <message>
         <location filename="../src/MainController.cpp" line="7819"/>
         <source>%1 (no rig files)</source>
-        <translation type="unfinished">%1 (hiçbir donanım dosyası yok)</translation>
+        <translation>%1 (hiçbir rig dosyası yok)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="7820"/>
         <source>%1 (folder not found)</source>
-        <translation type="unfinished">%1 (klasör bulunamadı)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 (klasör bulunamadı)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="7836"/>
@@ -2131,7 +2261,7 @@ No TCP cluster server is selected.
 
 Locations searched:
 %1</source>
-        <translation type="unfinished">Hiçbir telsiz tanımlama dosyası bulunamadı, bu nedenle wfview telsizi tanımlayamıyor veya kontrol edemiyor. wfview yeniden yüklemek bunları geri getirmelidir.
+        <translation>Hiçbir rig tanımlama dosyası bulunamadı, bu nedenle wfview telsizi tanımlayamıyor veya kontrol edemiyor. wfview yeniden yüklemek bunları geri getirmelidir.
 
 Aranan konumlar:
 %1</translation>
@@ -2161,17 +2291,19 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="12"/>
         <source>wfview</source>
-        <translation type="unfinished">Wfview</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfview</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="181"/>
         <source>No calibration found</source>
-        <translation type="unfinished">Kalibrasyon bulunamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kalibrasyon bulunamadı</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="210"/>
         <source>Double-click or right-click to add meter</source>
-        <translation type="unfinished">Sayaç eklemek için çift tıklayın veya sağ tıklayın</translation>
+        <translation>eklemek için çift tıklayın veya sağ tıklayın</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="244"/>
@@ -2181,22 +2313,25 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="263"/>
         <source>Style</source>
-        <translation type="unfinished">Stil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Stil</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="270"/>
         <source>Modern</source>
-        <translation type="unfinished">Modern</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Modern</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="271"/>
         <source>Analog</source>
-        <translation type="unfinished">Analog</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analog</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="272"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">Analog Krem</translation>
+        <translation>Analog Krem</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="273"/>
@@ -2206,7 +2341,8 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="274"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCD Arc</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>LCD Arc</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="438"/>
@@ -2221,122 +2357,139 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="480"/>
         <source>Always save</source>
-        <translation type="unfinished">Her zaman kaydedin</translation>
+        <translation>Her zaman kaydet</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="489"/>
         <source>Save</source>
-        <translation>Kaydetmek</translation>
+        <translation>Kaydet</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="496"/>
         <source>Discard</source>
+        <translatorcomment>might confuse poeple but grammatically completely correct. confuse as in not sound natural</translatorcomment>
         <translation>At</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="503"/>
         <location filename="../qml/MainWindow.qml" line="679"/>
         <source>Cancel</source>
-        <translation>İptal etmek</translation>
+        <translation>İptal etm</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="514"/>
         <source>Disconnecting</source>
-        <translation type="unfinished">Bağlantıyı kesme</translation>
+        <translation>Bağlantı kesiliyor</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="556"/>
         <source>Executing closing commands, please wait...</source>
-        <translation type="unfinished">Kapatma komutları yürütülüyor, lütfen bekleyin...</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kapatma komutları yürütülüyor, lütfen bekleyin...</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="574"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">Frekansı Girin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekansı Girin</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="661"/>
         <source>Enter desired frequency</source>
-        <translation type="unfinished">İstediğiniz frekansı girin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İstediğiniz frekansı girin</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="683"/>
         <source>Go</source>
-        <translation type="unfinished">Git</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Git</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1048"/>
         <source>Serial port problem</source>
-        <translation type="unfinished">Seri port sorunu</translation>
+        <translation>Serial port sorunu</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1112"/>
         <location filename="../qml/MainWindow.qml" line="1267"/>
         <location filename="../qml/MainWindow.qml" line="1377"/>
         <source>OK</source>
-        <translation type="unfinished">Tamam</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Tamam</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1123"/>
         <location filename="../qml/MainWindow.qml" line="1168"/>
         <source>Welcome to wfview version 3</source>
-        <translation type="unfinished">wfview sürüm 3&apos;e hoş geldiniz</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfview sürüm 3&apos;e hoş geldiniz</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1176"/>
         <source>Please take a moment to review your audio, network and serial settings before connecting to your radio</source>
-        <translation type="unfinished">Lütfen telsizinize bağlanmadan önce ses, ağ ve seri bağlantı ayarlarınızı gözden geçirmek için biraz zaman ayırın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Lütfen telsizinize bağlanmadan önce ses, ağ ve seri bağlantı ayarlarınızı gözden geçirmek için biraz zaman ayırın</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1183"/>
         <source>Once you have verified your settings, press &apos;Save Settings&apos; to disable this note</source>
-        <translation type="unfinished">Ayarlarınızı doğruladıktan sonra, bu notu devre dışı bırakmak için &apos;Ayarları Kaydet&apos;e basın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ayarlarınızı doğruladıktan sonra, bu notu devre dışı bırakmak için &apos;Ayarları Kaydet&apos;e basın</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1194"/>
         <source>Ok</source>
-        <translation type="unfinished">Tamam</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Tamam</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1208"/>
         <source>Rig files not found</source>
-        <translation type="unfinished">Rig dosyaları bulunamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Rig dosyaları bulunamadı</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1249"/>
         <source>wfview could not find any rig files.</source>
-        <translation type="unfinished">wfview herhangi bir donanım dosyası bulamadı.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfview herhangi bir donanım dosyası bulamadı.</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1278"/>
         <source>Audio device problem</source>
-        <translation type="unfinished">Ses cihazı sorunu</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ses cihazı sorunu</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1357"/>
         <source>Audio for this connection will not work until this is fixed. To fix it, disconnect from the radio, open Settings → Radio Access, and re-select the audio device. Then connect again.</source>
-        <translation type="unfinished">Bu sorun giderilene kadar bu bağlantıdan ses çalışmayacaktır. Sorunu düzeltmek için radyodan bağlantıyı kesin, Ayarlar → Radyo Erişimi&apos;ni açın ve ses cihazını yeniden seçin. Ardından tekrar bağlanın.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bu sorun giderilene kadar bu bağlantıdan ses çalışmayacaktır. Sorunu düzeltmek için radyodan bağlantıyı kesin, Ayarlar → Radyo Erişimi&apos;ni açın ve ses cihazını yeniden seçin. Ardından tekrar bağlanın.</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1371"/>
         <source>Suppress this warning</source>
-        <translation type="unfinished">Bu uyarıyı gizle</translation>
+        <translation>Bu uyarıyı bastır</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1373"/>
         <source>Can be turned back on in Settings → User Interface → Other.</source>
-        <translation type="unfinished">Ayarlar → Kullanıcı Arayüzü → Diğer bölümünden tekrar etkinleştirilebilir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ayarlar → Kullanıcı Arayüzü → Diğer bölümünden tekrar etkinleştirilebilir.</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1386"/>
         <location filename="../qml/MainWindow.qml" line="1417"/>
         <source>PTT Timeout</source>
-        <translation type="unfinished">PTT Zaman Aşımı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>PTT Zaman Aşımı</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1425"/>
         <source>The PTT timeout can be disabled in Settings → Radio Settings.</source>
-        <translation type="unfinished">PTT zaman aşımı, Ayarlar → Radyo Ayarları bölümünden devre dışı bırakılabilir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>PTT zaman aşımı, Ayarlar → Radyo Ayarları bölümünden devre dışı bırakılabilir.</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1892"/>
@@ -2346,7 +2499,8 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="2072"/>
         <source>Disconnected</source>
-        <translation type="unfinished">Bağlantı kesildi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlantı kesildi</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2141"/>
@@ -2374,17 +2528,19 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="2284"/>
         <source>Hz</source>
-        <translation type="unfinished">Hz</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hz</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2351"/>
         <source>RX audio</source>
-        <translation type="unfinished">RX ses</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>RX sesi</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2355"/>
         <source>Vol</source>
-        <translation>Cilt</translation>
+        <translation>Vol</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2376"/>
@@ -2394,12 +2550,13 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="2399"/>
         <source>Mon</source>
-        <translation>Pazartesi</translation>
+        <translation>Mon</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2442"/>
         <source>TX audio</source>
-        <translation type="unfinished">TX ses</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>TX ses</translation>
     </message>
     <message>
         <source>Mic</source>
@@ -2408,12 +2565,12 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="2478"/>
         <source>Receive</source>
-        <translation>Almak</translation>
+        <translation>Receive</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2478"/>
         <source>Transmit</source>
-        <translation>Gönderim</translation>
+        <translation>Transmit</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2488"/>
@@ -2447,7 +2604,8 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MainWindow.qml" line="2535"/>
         <source>Run macro %1</source>
-        <translation type="unfinished">Makroyu çalıştır %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makroyu çalıştır %1</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2574"/>
@@ -2756,52 +2914,62 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="31"/>
         <source>None</source>
-        <translation type="unfinished">Hiçbiri</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hiçbiri</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="32"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>S+Power</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="33"/>
         <source>SWR</source>
-        <translation type="unfinished">SWR</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>SWR</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="34"/>
         <source>ALC</source>
-        <translation type="unfinished">ALC</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ALC</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="35"/>
         <source>Compression</source>
-        <translation type="unfinished">Sıkıştırma</translation>
+        <translation>Kompresyon</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="36"/>
         <source>Voltage</source>
-        <translation type="unfinished">Gerilim</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Gerilim</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="37"/>
         <source>Current</source>
-        <translation type="unfinished">Akım</translation>
+        <translatorcomment>If its Current as in electrical term, keep as is.
+If Current as in right now. change it to &quot;Şimdiki&quot; or &quot;Şimdi&quot;</translatorcomment>
+        <translation>Akım</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="41"/>
         <source>Modern</source>
-        <translation type="unfinished">Modern</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Modern</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="42"/>
         <source>Analog</source>
-        <translation type="unfinished">Analog</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analog</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="43"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">Analog Krem</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analog Krem</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="44"/>
@@ -2811,27 +2979,31 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="45"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCD Arc</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>LCD Arc</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="74"/>
         <source>Primary</source>
-        <translation type="unfinished">Öncelik</translation>
+        <translation>Birincil</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="75"/>
         <source>Secondary</source>
-        <translation type="unfinished">İkincil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İkincil</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="120"/>
         <source>Style</source>
-        <translation type="unfinished">Stil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Stil</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="143"/>
         <source>Show secondary VFO meter</source>
-        <translation type="unfinished">İkinci VFO ölçüm cihazını göster</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İkinci VFO ölçüm cihazını göster</translation>
     </message>
 </context>
 <context>
@@ -2847,12 +3019,14 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MeterPanel.qml" line="168"/>
         <source>No calibration found</source>
-        <translation type="unfinished">Kalibrasyon bulunamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kalibrasyon bulunamadı</translation>
     </message>
     <message>
         <location filename="../qml/MeterPanel.qml" line="230"/>
         <source>Right-click to choose meters</source>
-        <translation type="unfinished">Metre seçmek için sağ tıklayın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Metre seçmek için sağ tıklayın</translation>
     </message>
 </context>
 <context>
@@ -2860,7 +3034,8 @@ Aranan konumlar:
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="44"/>
         <source>Meter</source>
-        <translation type="unfinished">Metre</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Metre</translation>
     </message>
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="107"/>
@@ -2878,37 +3053,42 @@ Aranan konumlar:
     <message>
         <location filename="../src/commhandler.cpp" line="11"/>
         <source>The serial port was not created.</source>
-        <translation type="unfinished">Seri port oluşturulmadı.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seri port oluşturulmadı.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="16"/>
         <source>Permission denied, or the port is already in use by another program.</source>
-        <translation type="unfinished">Erişim engellendi veya bağlantı noktası zaten başka bir program tarafından kullanılıyor.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Erişim engellendi veya bağlantı noktası zaten başka bir program tarafından kullanılıyor.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="18"/>
         <source> Your user may need to be in the group that owns the port (usually dialout or uucp).</source>
-        <translation type="unfinished"> Kullanıcınızın, portun sahibi olan gruba (genellikle dialout veya uucp) dahil olması gerekebilir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation> Kullanıcınızın, portun sahibi olan gruba (genellikle dialout veya uucp) dahil olması gerekebilir.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="22"/>
         <source>That port is not present. The radio may be off, unplugged, or connected to a different port.</source>
-        <translation type="unfinished">Bu bağlantı noktası mevcut değil. Radyo kapalı olabilir, fişi çekilmiş olabilir veya farklı bir bağlantı noktasına bağlı olabilir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bu bağlantı noktası mevcut değil. Radyo kapalı olabilir, fişi çekilmiş olabilir veya farklı bir bağlantı noktasına bağlı olabilir.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="25"/>
         <source>The port is already open.</source>
-        <translation type="unfinished">Liman zaten açık.</translation>
+        <translation>Port zaten açık.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="28"/>
         <source>The port could not be opened.</source>
-        <translation type="unfinished">Liman açılamadı.</translation>
+        <translation>Port açılamadı.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="34"/>
         <source> (System message: %1)</source>
-        <translation type="unfinished"> (Sistem mesajı: %1)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation> (Sistem mesajı: %1)</translation>
     </message>
 </context>
 <context>
@@ -2951,6 +3131,8 @@ Aranan konumlar:
     <message>
         <location filename="../qml/Receiver.qml" line="223"/>
         <source>Current</source>
+        <translatorcomment>If its Current as in electrical term, keep as is.
+If Current as in right now. change it to &quot;Şimdiki&quot; or &quot;Şimdi&quot;</translatorcomment>
         <translation>Akım</translation>
     </message>
     <message>
@@ -3007,27 +3189,30 @@ Aranan konumlar:
     <message>
         <location filename="../qml/Receiver.qml" line="730"/>
         <source>Custom Edge</source>
+        <translatorcomment>No clue what Edge means in this context.</translatorcomment>
         <translation>Özel Kenar</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="737"/>
         <source>To Fixed</source>
-        <translation>Sabite</translation>
+        <translatorcomment>No idea on what &quot;To Fixed&quot; is used in context the grammar is correct</translatorcomment>
+        <translation>Sabit&apos;e</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="746"/>
         <source>Hold</source>
-        <translation>Tutmak</translation>
+        <translation>Tut</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="846"/>
         <source>Clear Peaks</source>
-        <translation>Zirveleri Temizle</translation>
+        <translation>Tepeleri Temizle</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="950"/>
         <location filename="../qml/Receiver.qml" line="1214"/>
         <source>Unlock drawer</source>
+        <translatorcomment>Çekmece is used as the wardrobe drawer here. </translatorcomment>
         <translation>Çekmecenin kilidini aç</translation>
     </message>
     <message>
@@ -3045,12 +3230,14 @@ Aranan konumlar:
     <message>
         <location filename="../qml/Receiver.qml" line="200"/>
         <source>No calibration found</source>
-        <translation type="unfinished">Kalibrasyon bulunamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kalibrasyon bulunamadı</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="489"/>
         <source>Memory mode active. Switch to VFO mode for tuning</source>
-        <translation type="unfinished">Hafıza modu aktif. Ayarlama için VFO moduna geçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hafıza modu aktif. Ayarlama için VFO moduna geçin</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="532"/>
@@ -3060,52 +3247,60 @@ Aranan konumlar:
     <message>
         <location filename="../qml/Receiver.qml" line="538"/>
         <source>A</source>
-        <translation type="unfinished">A</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>A</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="546"/>
         <source>B</source>
-        <translation type="unfinished">B</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>B</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="689"/>
         <source>Scope display mode</source>
-        <translation type="unfinished">Kapsam görüntüleme modu</translation>
+        <translation>Kapsam görüntüleme modu</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="705"/>
         <source>Center-mode span</source>
-        <translation type="unfinished">Merkez modlu açıklık</translation>
+        <translation>Merkez modlu açıklığı</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="721"/>
         <source>Fixed edge range</source>
-        <translation type="unfinished">Sabit kenar aralığı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sabit kenar aralığı</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="769"/>
         <source>Operating mode</source>
-        <translation type="unfinished">Çalışma modu</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çalışma modu</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="785"/>
         <source>Data mode</source>
-        <translation type="unfinished">Veri modu</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Veri modu</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="801"/>
         <source>IF filter selection</source>
-        <translation type="unfinished">IF filtre seçimi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>IF filtre seçimi</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="818"/>
         <source>Filter shape</source>
-        <translation type="unfinished">Filtre şekli</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Filtre şekli</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="834"/>
         <source>Roofing filter</source>
-        <translation type="unfinished">Çatı filtresi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çatı filtresi</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="992"/>
@@ -3260,7 +3455,8 @@ Aranan konumlar:
     <message>
         <location filename="../qml/Receiver.qml" line="2343"/>
         <source>RX Settings</source>
-        <translation type="unfinished">RX Ayarları</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>RX Ayarları</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2387"/>
@@ -3270,47 +3466,56 @@ Aranan konumlar:
     <message>
         <location filename="../qml/Receiver.qml" line="2408"/>
         <source>Custom Fixed Edge</source>
-        <translation type="unfinished">Özel Sabit Kenar</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Özel Sabit Kenar</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2428"/>
         <source>Enter both edges in MHz</source>
-        <translation type="unfinished">Her iki kenarı da MHz cinsinden girin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Her iki kenarı da MHz cinsinden girin</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2430"/>
         <source>End must be above start</source>
-        <translation type="unfinished">Bitiş, başlangıcın üzerinde olmalıdır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bitiş, başlangıcın üzerinde olmalıdır</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2432"/>
         <source>Start is below %1 MHz</source>
-        <translation type="unfinished">Başlangıç %1 MHz altında</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Başlangıç %1 MHz altında</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2434"/>
         <source>End is above %1 MHz</source>
-        <translation type="unfinished">Son değer %1 MHz üzerindedir</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Son değer %1 MHz üzerinde</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2438"/>
         <source>Span must be at least %1 kHz</source>
-        <translation type="unfinished">Aralık en az %1 kHz olmalıdır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Aralık en az %1 kHz olmalıdır</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2440"/>
         <source>Span must be at most %1 kHz</source>
-        <translation type="unfinished">Aralık en fazla %1 kHz olmalıdır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Aralık en fazla %1 kHz olmalıdır</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2483"/>
         <source>Start frequency (MHz):</source>
-        <translation type="unfinished">Başlangıç frekansı (MHz):</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Başlangıç frekansı (MHz):</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2496"/>
         <source>End frequency (MHz):</source>
-        <translation type="unfinished">Bitiş frekansı (MHz):</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bitiş frekansı (MHz):</translation>
     </message>
     <message>
         <source>Start frequency (kHz):</source>
@@ -4187,32 +4392,38 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/SelectRadio.qml" line="327"/>
         <source>Idle</source>
-        <translation type="unfinished">Boşta</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Boşta</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="329"/>
         <source>Local input</source>
-        <translation type="unfinished">Yerel girdi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yerel girdi</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="331"/>
         <source>External CI-V</source>
-        <translation type="unfinished">Harici CI-V</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Harici CI-V</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="333"/>
         <source>wfview</source>
-        <translation type="unfinished">Wfview</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Wfview</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="335"/>
         <source>wfshare</source>
-        <translation type="unfinished">wfshare</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfshare</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="337"/>
         <source>rigctl</source>
-        <translation type="unfinished">rigctl</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>rigctl</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="339"/>
@@ -4222,7 +4433,8 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/SelectRadio.qml" line="341"/>
         <source>Radio</source>
-        <translation type="unfinished">Radyo</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="365"/>
@@ -4252,27 +4464,31 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/SelectRadio.qml" line="430"/>
         <source>TX audio owner:</source>
-        <translation type="unfinished">TX ses sistemi sahibi:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>TX ses sistemi sahibi:</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="440"/>
         <source>TX audio source:</source>
-        <translation type="unfinished">TX ses kaynağı:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>TX ses kaynağı:</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="462"/>
         <source>Network time delta</source>
-        <translation type="unfinished">Ağ zamanı farkı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ağ zamanı farkı</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="492"/>
         <source>Waterfall render time</source>
-        <translation type="unfinished">Şelale oluşturma süresi</translation>
+        <translation>Waterfall oluşturma süresi</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="522"/>
         <source>Spectrum render time</source>
-        <translation type="unfinished">Spektrum oluşturma süresi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Spektrum oluşturma süresi</translation>
     </message>
     <message>
         <source>UDP time difference</source>
@@ -4330,7 +4546,7 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../include/SettingsController.h" line="688"/>
         <source>Disabled</source>
-        <translation type="unfinished">Engelli</translation>
+        <translation>Devre Dışı</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="689"/>
@@ -4340,17 +4556,19 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../include/SettingsController.h" line="696"/>
         <source>Logged in</source>
-        <translation type="unfinished">Giriş yapıldı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Giriş yapıldı</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="697"/>
         <source>Logged out</source>
-        <translation type="unfinished">Oturum kapatıldı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Oturum kapatıldı</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="699"/>
         <source>Never seen</source>
-        <translation type="unfinished">Daha önce hiç görmedim</translation>
+        <translation>Daha önce görülmedi</translation>
     </message>
 </context>
 <context>
@@ -4363,17 +4581,20 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/Settings.qml" line="41"/>
         <source>Modern</source>
-        <translation type="unfinished">Modern</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Modern</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="42"/>
         <source>Analog</source>
-        <translation type="unfinished">Analog</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analog</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="43"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">Analog Krem</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analog Krem</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="44"/>
@@ -4383,23 +4604,27 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/Settings.qml" line="45"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCD Arc</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>LCD Arc</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="136"/>
         <source>(no device selected)</source>
-        <translation type="unfinished">(hiçbir cihaz seçilmedi)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>(hiçbir cihaz seçilmedi)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="137"/>
         <location filename="../qml/Settings.qml" line="264"/>
         <source>%1 (not found)</source>
-        <translation type="unfinished">%1 (bulunamadı)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 (bulunamadı)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="260"/>
         <source>(no port selected)</source>
-        <translation type="unfinished">(hiçbir bağlantı noktası seçilmedi)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>(hiçbir bağlantı noktası seçilmedi)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="436"/>
@@ -4419,12 +4644,14 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/Settings.qml" line="680"/>
         <source>No macros defined</source>
-        <translation type="unfinished">Hiçbir makro tanımlanmadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hiçbir makro tanımlanmadı</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="681"/>
         <source>Select a macro</source>
-        <translation type="unfinished">Bir makro seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bir makro seçin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="755"/>
@@ -4439,7 +4666,8 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/Settings.qml" line="757"/>
         <source>UI Colors</source>
-        <translation type="unfinished">UI Renkleri</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>UI Renkleri</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="758"/>
@@ -4469,13 +4697,15 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/Settings.qml" line="763"/>
         <source>Shortcuts</source>
-        <translation type="unfinished">Kısayollar</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kısayollar</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="764"/>
         <location filename="../qml/Settings.qml" line="3989"/>
         <source>Macros</source>
-        <translation type="unfinished">Makrolar</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makrolar</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="765"/>
@@ -4485,43 +4715,50 @@ wfview aynı radyo için kurulu olanın yerine, sürümü aynı veya daha yeni o
     <message>
         <location filename="../qml/Settings.qml" line="809"/>
         <source>Radio</source>
-        <translation type="unfinished">Radyo</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="859"/>
         <source>Move the selected radio profile up.</source>
-        <translation type="unfinished">Seçilen radyo profilini yukarı taşıyın.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seçilen radyo profilini yukarı taşıyın.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="872"/>
         <source>Move the selected radio profile down.</source>
-        <translation type="unfinished">Seçilen radyo profilini aşağı kaydırın.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seçilen radyo profilini aşağı kaydırın.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="885"/>
         <source>Update</source>
-        <translation type="unfinished">Güncelleme</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Güncelleme</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="888"/>
         <source>Store the current radio settings in the selected radio profile.</source>
-        <translation type="unfinished">Mevcut radyo ayarlarını seçilen radyo profiline kaydedin.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Mevcut radyo ayarlarını seçilen radyo profiline kaydedin.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="895"/>
         <source>Create a new radio profile from the current radio settings.</source>
-        <translation type="unfinished">Mevcut radyo ayarlarından yeni bir radyo profili oluşturun.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Mevcut radyo ayarlarından yeni bir radyo profili oluşturun.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="900"/>
         <location filename="../qml/Settings.qml" line="4049"/>
         <source>Delete</source>
-        <translation type="unfinished">Silmek</translation>
+        <translation>Sil</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="903"/>
         <source>Delete the selected radio profile.</source>
-        <translation type="unfinished">Seçilen radyo profilini silin.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seçilen radyo profilini silin.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="917"/>
@@ -4703,14 +4940,16 @@ Bunun etkili olması için Ayarları Kaydetmeniz ve wfview&apos;i yeniden başla
     <message>
         <location filename="../qml/Settings.qml" line="1050"/>
         <source>Local audio controls apply to network and USB audio paths. </source>
-        <translation type="unfinished">Yerel ses kontrolleri, ağ ve USB ses yolları için geçerlidir. </translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yerel ses kontrolleri, ağ ve USB ses yolları için geçerlidir. </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1051"/>
         <source>If you&apos;re running your own radio server, see the  &quot;Radio Server&quot; page.
 
 </source>
-        <translation type="unfinished">Kendi radyo sunucunuzu çalıştırıyorsanız, &quot;Radyo Sunucusu&quot; sayfasına bakın.
+        <translatorcomment>done</translatorcomment>
+        <translation>Kendi radyo sunucunuzu çalıştırıyorsanız, &quot;Radyo Sunucusu&quot; sayfasına bakın.
 
 </translation>
     </message>
@@ -4719,82 +4958,93 @@ Bunun etkili olması için Ayarları Kaydetmeniz ve wfview&apos;i yeniden başla
         <source>ONLY use Manual CI-V when Transceive mode is not supported (older radios).
 
 </source>
-        <translation type="unfinished">ONLY alıcı-veri modu desteklenmediğinde (eski telsizlerde) Manuel CI-V kullanın.
+        <translation>SADECE alıcı-veri modu desteklenmediğinde (eski telsizlerde) Manuel CI-V kullanın.
 
 </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1053"/>
         <source>You MUST disconnect from the radio before making any changes, </source>
-        <translation type="unfinished">Herhangi bir değişiklik yapmadan önce MUST radyo bağlantısını kesmelisiniz </translation>
+        <translation>Herhangi bir değişiklik yapmadan önce radyo bağlantısını ÖZELLİKLE kesmelisiniz </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1054"/>
         <source>using the Connect/Disconnect button below.</source>
-        <translation type="unfinished">Aşağıdaki Bağlan/Bağlantıyı Kes düğmesini kullanarak.</translation>
+        <translation>Aşağıdaki Bağlan/Bağlantıyı Kes düğmesi kullanılıyor.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1062"/>
         <source>Local Audio</source>
-        <translation type="unfinished">Yerel Ses</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yerel Ses</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1112"/>
         <source>Select your computer&apos;s speaker or headphones</source>
-        <translation type="unfinished">Bilgisayarınızın hoparlörünü veya kulaklığını seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bilgisayarınızın hoparlörünü veya kulaklığını seçin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1126"/>
         <source>Select your computer&apos;s microphone</source>
-        <translation type="unfinished">Bilgisayarınızın mikrofonunu seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bilgisayarınızın mikrofonunu seçin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1131"/>
         <location filename="../qml/Settings.qml" line="1182"/>
         <source>Rescan</source>
-        <translation type="unfinished">Yeniden tarama</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yeniden tara</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1134"/>
         <source>Look for audio devices again, for example after plugging one in.</source>
+        <translatorcomment>review</translatorcomment>
         <translation type="unfinished">Örneğin, bir cihazı prize taktıktan sonra, ses cihazlarını tekrar arayın.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1185"/>
         <source>Look for serial ports again, for example after plugging in a radio.</source>
+        <translatorcomment>review</translatorcomment>
         <translation type="unfinished">Örneğin bir radyo bağladıktan sonra seri portları tekrar arayın.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1245"/>
         <source>USB Audio</source>
-        <translation type="unfinished">USB Ses</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>USB Sesi</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1247"/>
         <source>Enables USB audio processing and redirect
 for USB radios</source>
-        <translation type="unfinished">USB ses işleme ve yönlendirmeyi etkinleştirir.
+        <translatorcomment>done</translatorcomment>
+        <translation>USB ses işleme ve yönlendirmeyi etkinleştirir.
 USB radyolar için</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1252"/>
         <source>Radio RX Audio</source>
-        <translation type="unfinished">Radyo RX Ses</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo RX Sesi</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1279"/>
         <source>Select the USB AUDIO CODEC device for your radio&apos;s receive audio</source>
-        <translation type="unfinished">Telsizinizin ses alımı için USB AUDIO CODEC cihazını seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Telsizinizin ses alımı için USB AUDIO CODEC cihazını seçin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1283"/>
         <source>Radio TX Audio</source>
-        <translation type="unfinished">Radyo TX Ses</translation>
+        <translation>Radyo TX Sesi</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1310"/>
         <source>Select the USB AUDIO CODEC device for your radio&apos;s transmit audio</source>
-        <translation type="unfinished">Telsizinizin iletim sesi için USB AUDIO CODEC cihazını seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Telsizinizin iletim sesi için USB AUDIO CODEC cihazını seçin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1379"/>
@@ -5267,42 +5517,49 @@ USB radyolar için</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2993"/>
         <source>Disabled</source>
-        <translation type="unfinished">Engelli</translation>
+        <translation>Devre Dışı</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3010"/>
         <source>Status: %1</source>
-        <translation type="unfinished">Durum: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Durum: %1</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3024"/>
         <source>Press &quot;Connect to Radio&quot; before starting the server</source>
-        <translation type="unfinished">Sunucuyu başlatmadan önce &quot;Radyoya Bağlan&quot; düğmesine basın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sunucuyu başlatmadan önce &quot;Radyoya Bağlan&quot; düğmesine basın</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3025"/>
         <source>To make changes to the server settings, first press &quot;Disconnect from Radio&quot;</source>
-        <translation type="unfinished">Sunucu ayarlarında değişiklik yapmak için öncelikle &quot;Radyodan Bağlantıyı Kes&quot; seçeneğine basın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sunucu ayarlarında değişiklik yapmak için öncelikle &quot;Radyodan Bağlantıyı Kes&quot; seçeneğine basın</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3035"/>
         <source>Server Status</source>
-        <translation type="unfinished">Sunucu Durumu</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sunucu Durumu</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3044"/>
         <source>Status:</source>
-        <translation type="unfinished">Durum:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Durum:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3053"/>
         <source>Users logged in:</source>
-        <translation type="unfinished">Giriş yapmış kullanıcılar:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Giriş yapmış kullanıcılar:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3056"/>
         <source>Logins since start:</source>
-        <translation type="unfinished">Başlangıçtan bu yana yapılan girişler:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Başlangıçtan bu yana yapılan girişler:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3083"/>
@@ -5699,7 +5956,7 @@ Yüzde doksan = ömrünün sadece yüzde onu kaldığında solmaya başlama</tra
     <message>
         <location filename="../qml/Settings.qml" line="4240"/>
         <source>Also lets MCP clients change the radio and wfview: frequency, mode, settings, raw commands and PTT (transmit). Leave off for read-only diagnostics.</source>
-        <translation type="unfinished">Ayrıca MCP istemcilerinin radyo ve wfview değiştirmesine olanak tanır: frekans, mod, ayarlar, ham komutlar ve PTT (iletim). Yalnızca okuma amaçlı teşhis için kapalı bırakın.</translation>
+        <translation type="unfinished">Ayrıca MCP istemcilerinin radyo ve wfview değiştirmesine olanak tanır: frekans, mod, ayarlar, saf komutlar ve PTT (iletim). Yalnızca okuma amaçlı teşhis için kapalı bırakın.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4253"/>
@@ -6219,7 +6476,8 @@ Böyle bir durumda wfview çıkacaktır ve programı yeniden başlatmanız gerek
     <message>
         <location filename="../qml/Settings.qml" line="2426"/>
         <source>Current transmit modulation source</source>
-        <translation type="unfinished">Mevcut iletim modülasyon kaynağı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Mevcut iletim modülasyon kaynağı</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2433"/>
@@ -6244,46 +6502,53 @@ Böyle bir durumda wfview çıkacaktır ve programı yeniden başlatmanız gerek
     <message>
         <location filename="../qml/Settings.qml" line="2503"/>
         <source>On Connect</source>
-        <translation type="unfinished">Connect&apos;te</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Connect&apos;te</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2514"/>
         <source>Set transmit mod input sources on connect</source>
-        <translation type="unfinished">Bağlantı sırasında iletim modülü giriş kaynaklarını ayarlayın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlantı sırasında iletim modülü giriş kaynaklarını ayarlayın</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2519"/>
         <location filename="../qml/Settings.qml" line="2571"/>
         <source>Data Off:</source>
-        <translation type="unfinished">Veri Kapalı:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Veri Kapalı:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2525"/>
         <location filename="../qml/Settings.qml" line="2577"/>
         <source>Data On:</source>
-        <translation type="unfinished">Veriler Hakkında:</translation>
+        <translation>Veri Açık:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2531"/>
         <location filename="../qml/Settings.qml" line="2583"/>
         <source>(connect to a radio to choose sources)</source>
-        <translation type="unfinished">(Kaynak seçmek için radyoya bağlanın)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>(Kaynak seçmek için radyoya bağlanın)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2546"/>
         <location filename="../qml/Settings.qml" line="2591"/>
         <source>Execute macro</source>
-        <translation type="unfinished">Makroyu çalıştır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makroyu çalıştır</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2555"/>
         <source>On Disconnect</source>
-        <translation type="unfinished">Bağlantı Kesildiğinde</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlantı Kesildiğinde</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2566"/>
         <source>Set transmit mod input sources on disconnect</source>
-        <translation type="unfinished">Bağlantı kesildiğinde iletim modülü giriş kaynaklarını ayarlayın</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bağlantı kesildiğinde iletim modülü giriş kaynaklarını ayarlayın</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2602"/>
@@ -6333,278 +6598,314 @@ Böyle bir durumda wfview çıkacaktır ve programı yeniden başlatmanız gerek
     <message>
         <location filename="../qml/Settings.qml" line="241"/>
         <source>Select the codec for the TX/RX audio here. If you&apos;re running your own server with wfview or wfserver, there are some additional selections below.</source>
-        <translation type="unfinished">TX / RX ses için codec&apos;i buradan seçin. Eğer wfview veya wfserver ile kendi sunucunuzu çalıştırıyorsanız, aşağıda bazı ek seçenekler bulunmaktadır.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>TX / RX ses için codec&apos;i buradan seçin. Eğer wfview veya wfserver ile kendi sunucunuzu çalıştırıyorsanız, aşağıda bazı ek seçenekler bulunmaktadır.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1507"/>
         <source>Codec</source>
-        <translation type="unfinished">Kodek</translation>
+        <translation>Codec</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1637"/>
         <source>Language</source>
-        <translation type="unfinished">Dil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dil</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1655"/>
         <source>Waterfall and Spectrum</source>
-        <translation type="unfinished">Şelale ve Spektrum</translation>
+        <translation>Waterfall  ve Spektrum</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1682"/>
         <source>Adjustable Passband</source>
-        <translation type="unfinished">Ayarlanabilir Geçiş Bandı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ayarlanabilir Geçiş Bandı</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1684"/>
         <source>Allows dragging the passband edges in the spectrum to change the filter width.</source>
-        <translation type="unfinished">Spektrumdaki geçiş bandı kenarlarını sürükleyerek filtre genişliğini değiştirmeye olanak tanır.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Spektrumdaki geçiş bandı kenarlarını sürükleyerek filtre genişliğini değiştirmeye olanak tanır.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1700"/>
         <source>Peak hold with configurable decay</source>
-        <translation type="unfinished">Ayarlanabilir sönümleme ile tepe tutma</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ayarlanabilir sönümleme ile tepe tutma</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1701"/>
         <source>Average of recent spectrum data</source>
-        <translation type="unfinished">Son spektrum verilerinin ortalaması</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Son spektrum verilerinin ortalaması</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1704"/>
         <source>Peak Lifetime</source>
-        <translation type="unfinished">Zirve Yaşam Boyu</translation>
+        <translation>Tepe noktası süresi</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1704"/>
         <source>Average Count</source>
-        <translation type="unfinished">Ortalama Sayı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ortalama Sayım</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1721"/>
         <source>Lower values decay rapidly; Higher values decay slowly. Maximum setting does not decay.</source>
-        <translation type="unfinished">Düşük değerler hızla azalır; yüksek değerler yavaşça azalır. Maksimum ayar azalmaz.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Düşük değerler hızla azalır; yüksek değerler yavaşça azalır. Maksimum ayar azalmaz.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1722"/>
         <source>Number of spectral frames to average (2-160)</source>
-        <translation type="unfinished">Ortalama alınacak spektral kare sayısı (2-160)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ortalama alınacak spektral kare sayısı (2-160)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1733"/>
         <source>Show band limits</source>
-        <translation type="unfinished">Bant sınırlarını göster</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Bant sınırlarını göster</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1743"/>
         <source>0dB is bottom</source>
-        <translation type="unfinished">0 dB en düşük seviyedir</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>0 dB en düşük seviyedir</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1747"/>
         <source>Label the spectrum amplitude scale with 0 dB at the bottom. When unchecked, 0 dB is the top of the radio&apos;s range and lower values are negative.</source>
-        <translation type="unfinished">Spektrum genlik ölçeğini altta 0 dB olarak etiketleyin. İşaretlenmediğinde, 0 dB radyonun aralığının üst sınırını temsil eder ve daha düşük değerler negatiftir.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Spektrum genlik ölçeğini altta 0 dB olarak etiketleyin. İşaretlenmediğinde, 0 dB radyonun aralığının üst sınırını temsil eder ve daha düşük değerler negatiftir.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1755"/>
         <source>Metering</source>
-        <translation type="unfinished">Ölçümleme</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ölçümleme</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1764"/>
         <source>Meter Primary / Secondary:</source>
-        <translation type="unfinished">Sayaç Birincil / İkincil:</translation>
+        <translation>Birincil / İkincil Sayaç: </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1771"/>
         <location filename="../qml/Settings.qml" line="1791"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>S+Power</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1815"/>
         <source>S-Meter on top</source>
-        <translation type="unfinished">Üstte S-metre</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Üstte S-metre</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1819"/>
         <source>Show the S-meter in the receiver title bar instead of beside the frequency display</source>
-        <translation type="unfinished">S-metre göstergesini frekans ekranının yanında değil, alıcı başlık çubuğunda gösterin</translation>
+        <translation>S-metre göstergesini frekans ekranının yanında değil, alıcı başlık çubuğunda göster</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1828"/>
         <source>Additional Meters Larger</source>
+        <translatorcomment>needs review in context with claude</translatorcomment>
         <translation type="unfinished">Ek Metreler Daha Büyük</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1832"/>
         <source>Draw the additional meters larger, with a larger font</source>
-        <translation type="unfinished">Ek metreleri daha büyük ve daha büyük yazı tipiyle çizin</translation>
+        <translation>Ek metreleri daha büyük ve daha büyük font (yazı tipi) ile çizin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1842"/>
         <source>Additional meter style:</source>
-        <translation type="unfinished">Ek sayaç stili:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ek sayaç stili:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1851"/>
         <source>Two separate additional meters</source>
-        <translation type="unfinished">İki ayrı ilave sayaç</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İki ayrı ilave sayaç</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1852"/>
         <source>One vintage meter replaces both additional meters; right-click it to choose what it shows</source>
-        <translation type="unfinished">Eski tip bir sayaç, diğer iki sayacın yerini alıyor; ne göstereceğini seçmek için üzerine sağ tıklayın</translation>
+        <translation>Eski tip bir sayaç, diğer iki sayacın yerini alır; ne göstereceğini seçmek için üzerine sağ tıklayın</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1869"/>
         <source>Pop-out meter</source>
-        <translation type="unfinished">Açılır kapanır sayaç</translation>
+        <translation>Sayacı pencereye taşı</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1873"/>
         <source>Show a meter in its own window; right-click it to choose what it shows</source>
-        <translation type="unfinished">Sayaç ayrı bir pencerede göster; ne göstereceğini seçmek için üzerine sağ tıklayın</translation>
+        <translation>Sayacı başka bir pencerede göster; ne gösterdiğini görmek icin sağ tıklayın</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1887"/>
         <source>Show secondary VFO meter</source>
-        <translation type="unfinished">İkinci VFO ölçüm cihazını göster</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>İkinci VFO ölçüm cihazını göster</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1893"/>
         <source>Add a meter for the second receiver (dual-receiver radios only)</source>
-        <translation type="unfinished">İkinci alıcı için bir ölçüm cihazı ekleyin (yalnızca çift alıcılı telsizler için)</translation>
+        <translation>İkinci alıcı için bir ölçüm cihazı ekleyin (yalnızca dual-receiver telsizler için)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1901"/>
         <source>Frequency and Region</source>
-        <translation type="unfinished">Frekans ve Bölge</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekans ve Bölge</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1967"/>
         <source>Font</source>
-        <translation type="unfinished">Yazı Tipi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yazı Tipi</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1972"/>
         <source>Custom...</source>
-        <translation type="unfinished">Gelenek...</translation>
+        <translation>Özel...</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1998"/>
         <source>Font used for the frequency display. Choose Custom... to pick any installed font.</source>
-        <translation type="unfinished">Frekans gösterimi için kullanılan yazı tipi. Yüklü yazı tiplerinden herhangi birini seçmek için &quot;Özel...&quot; seçeneğini kullanın.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekans gösterimi için kullanılan yazı tipi. Yüklü yazı tiplerinden herhangi birini seçmek için &quot;Özel...&quot; seçeneğini kullanın.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2004"/>
         <source>Select frequency display font</source>
-        <translation type="unfinished">Frekans görüntüleme yazı tipini seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekans görüntüleme yazı tipini seçin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2016"/>
         <source>ITU Region, used to display band limits.</source>
-        <translation type="unfinished">ITU Bölgesi, bant sınırlarını göstermek için kullanılır.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ITU Bölgesi, bant sınırlarını göstermek için kullanılır.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2017"/>
         <source>Region 1 comprises Europe, Africa, the Commonwealth of Independent States, Mongolia, and the Middle East west of the Persian Gulf, including Iraq.</source>
-        <translation type="unfinished">1. Bölge, Avrupa, Afrika, Bağımsız Devletler Topluluğu, Moğolistan ve Irak da dahil olmak üzere Basra Körfezi&apos;nin batısındaki Orta Doğu&apos;yu kapsamaktadır.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>1. Bölge, Avrupa, Afrika, Bağımsız Devletler Topluluğu, Moğolistan ve Irak da dahil olmak üzere Basra Körfezi&apos;nin batısındaki Orta Doğu&apos;yu kapsamaktadır.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2018"/>
         <source>Region 2 covers the Americas including Greenland, and some of the eastern Pacific Islands.</source>
-        <translation type="unfinished">2. Bölge, Grönland da dahil olmak üzere Amerika kıtasını ve Doğu Pasifik adalarının bir kısmını kapsar.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>2. Bölge, Grönland da dahil olmak üzere Amerika kıtasını ve Doğu Pasifik adalarının bir kısmını kapsar.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2019"/>
         <source>Region 3 contains most of non-FSU Asia east of and including Iran, and most of Oceania.</source>
-        <translation type="unfinished">3. Bölge, İran&apos;ın doğusunda kalan ve İran&apos;ı da içeren eski Sovyetler Birliği dışı Asya&apos;nın büyük bir bölümünü ve Okyanusya&apos;nın büyük bir bölümünü kapsar.</translation>
+        <translatorcomment>Literally impossible to get it any shorter</translatorcomment>
+        <translation>3. Bölge, İran&apos;ın doğusunda kalan ve İran&apos;ı da içeren eski Sovyetler Birliği dışı Asya&apos;nın büyük bir bölümünü ve Okyanusya&apos;nın büyük bir bölümünü kapsar.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2020"/>
         <source>(Text paraphrased from Wikipedia)</source>
-        <translation type="unfinished">(Metin Vikipedi&apos;den özetlenmiştir)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>(Metin Vikipedi&apos;den özetlenmiştir)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2058"/>
         <source>Other</source>
-        <translation type="unfinished">Diğer</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Diğer</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2078"/>
         <source>Digits below tuning step are zero</source>
-        <translation type="unfinished">Ayarlama adımının altındaki rakamlar sıfırdır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ayarlama adımının altındaki rakamlar sıfırdır</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2098"/>
         <source>Mini RX Buttons</source>
-        <translation type="unfinished">Mini RX Düğmeleri</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Mini RX Düğmeleri</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2102"/>
         <source>Use compact menu buttons to open the Bands and RX Settings panels</source>
-        <translation type="unfinished">Bantlar ve RX Ayarları panellerini açmak için kompakt menü düğmelerini kullanın</translation>
+        <translation>Bantlar ve RX Ayarları panellerini açmak için kompakt menü düğmelerini kullan</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2110"/>
         <source>Show tuning dial</source>
-        <translation type="unfinished">Ayar kadranını göster</translation>
+        <translation>Tuning kadranını göster</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2114"/>
         <source>Show the main tuning knob. Uncheck to recover space in the controls area.</source>
-        <translation type="unfinished">Ana akort düğmesini gösterin. Kontrol alanında yer açmak için işareti kaldırın.</translation>
+        <translation>Ana Tune Potansını Göster. Kontrol alanında yer açmak için işareti kaldırın.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2118"/>
         <source>Wide RIT slider</source>
-        <translation type="unfinished">Geniş RIT kaydırıcısı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Geniş RIT kaydırıcısı</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2122"/>
         <source>Replace the RIT knob with a wide, fine-step slider and an exact entry box. Useful for satellite operation.</source>
-        <translation type="unfinished">RIT düğmesini geniş, ince adımlı bir sürgü ve hassas giriş kutusuyla değiştirin. Uydu işletimi için kullanışlıdır.</translation>
+        <translation>RIT düğmesini geniş, ince adımlı bir sürgü ve hassas girdi kutusuyla değiştirin. Uydu işletimi için kullanışlıdır.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2126"/>
         <source>Always save settings on exit</source>
-        <translation type="unfinished">Çıkışta ayarları her zaman kaydedin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Çıkışta ayarları her zaman kaydet</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2130"/>
         <source>Save changed settings automatically when wfview exits, without asking.</source>
-        <translation type="unfinished">wfview kapatıldığında, sormaksızın değiştirilen ayarları otomatik olarak kaydet.</translation>
+        <translation>wfview kapatıldığında, sormadan ayarları otomatik olarak kaydet.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2170"/>
         <source>Reverse scroll wheel</source>
-        <translation type="unfinished">Ters kaydırma tekerleği</translation>
+        <translatorcomment>assuming its the mouse scroll wheel for lets say adjusting the tuning on the vfo.</translatorcomment>
+        <translation>Fare Tekerleğini ters çevir</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2174"/>
         <source>Reverse the mouse-wheel direction when adjusting sliders and dials</source>
-        <translation type="unfinished">Kaydırıcıları ve kadranları ayarlarken fare tekerleğinin yönünü tersine çevirin</translation>
+        <translation>Slider ve Kadranları ayarlarken fare tekerleğinin yönünü tersine çevirin</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2182"/>
         <source>Larger digits and primary meter</source>
-        <translation type="unfinished">Daha büyük rakamlar ve ana sayaç</translation>
+        <translation>Daha büyük rakam ve ana sayaç</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2186"/>
         <source>Make the frequency display and the S/power meter 50% larger</source>
-        <translation type="unfinished">Frekans göstergesini ve S/güç ölçerini %50 daha büyük yapın</translation>
+        <translation>Frekans göstergesini ve S/güç ölçerini 50% daha büyük yapın</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2190"/>
         <source>Warn about audio device problems</source>
-        <translation type="unfinished">Ses cihazı sorunları hakkında uyarıda bulunun</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ses cihazı sorunları hakkında uyarıda bulunun</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2194"/>
         <source>Show a warning when the selected audio input or output device is blank, cannot be found, or cannot be opened.</source>
-        <translation type="unfinished">Seçilen ses giriş veya çıkış aygıtı boş olduğunda, bulunamadığında veya açılamadığında bir uyarı göster.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seçilen ses giriş veya çıkış aygıtı boş olduğunda, bulunamadığında veya açılamadığında bir uyarı göster.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2624"/>
@@ -6639,19 +6940,21 @@ Böyle bir durumda wfview çıkacaktır ve programı yeniden başlatmanız gerek
     <message>
         <location filename="../qml/Settings.qml" line="2665"/>
         <source>PTT Timeout</source>
-        <translation type="unfinished">PTT Zaman Aşımı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>PTT Zaman Aşımı</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2669"/>
         <source>Sets a timer (within wfview) for the maximum transmission length.
 Not actually a radio setting.</source>
-        <translation type="unfinished">(wfview içinde) maksimum iletim süresi için bir zamanlayıcı ayarlar.
+        <translatorcomment>done</translatorcomment>
+        <translation>(wfview içinde) maksimum iletim süresi için bir zamanlayıcı ayarlar.
 Aslında bu bir radyo ayarı değil.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2681"/>
         <source>seconds</source>
-        <translation type="unfinished">saniyeler</translation>
+        <translation>saniye</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2706"/>
@@ -6666,12 +6969,13 @@ Aslında bu bir radyo ayarı değil.</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2720"/>
         <source>Suppress serial port warnings</source>
-        <translation type="unfinished">Seri port uyarılarını bastır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Seri port uyarılarını bastır</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2725"/>
         <source>While the server is enabled, do not show a warning when the radio&apos;s serial port cannot be opened. wfview keeps retrying the port, for headless or unattended servers.</source>
-        <translation type="unfinished">Sunucu etkin durumdayken, radyonun seri portu açılamadığında uyarı göstermeyin. wfview , başsız veya gözetimsiz sunucular için portu tekrar tekrar denemeye devam eder.</translation>
+        <translation>Sunucu akfitken radyonun seri portları açılamadığında uyarı gösterme. Wfview, Başlıksız ve Bakılmayan sunucular için portu tekrardan dener.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2733"/>
@@ -6681,12 +6985,13 @@ Aslında bu bir radyo ayarı değil.</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2756"/>
         <source>CAT Port</source>
-        <translation>CAT Bağlantı Noktası</translation>
+        <translation>CAT port</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2756"/>
         <source>CI-V Port</source>
-        <translation type="unfinished">CI-V Bağlantı Noktası</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>CI-V port</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2769"/>
@@ -6696,22 +7001,25 @@ Aslında bu bir radyo ayarı değil.</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2781"/>
         <source>Scope Port</source>
-        <translation type="unfinished">Kapsam Limanı</translation>
+        <translation>Scope Port</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2800"/>
         <source>Listen Interface</source>
-        <translation type="unfinished">Dinleme Arayüzü</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dinleme Arayüzü</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2810"/>
         <source>Select the interface used by the built-in UDP server.</source>
-        <translation type="unfinished">Dahili UDP sunucusu tarafından kullanılan arayüzü seçin.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dahili UDP sunucusu tarafından kullanılan arayüzü seçin.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2815"/>
         <source>Automatic prefers a non-loopback IPv4 address, then falls back to IPv6.</source>
-        <translation type="unfinished">Otomatik ayar, döngüsel olmayan bir IPv4 adresini tercih eder, ardından IPv6&apos;ya geri döner.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Otomatik ayar, döngüsel olmayan bir IPv4 adresini tercih eder, ardından IPv6&apos;ya geri döner.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2823"/>
@@ -6738,12 +7046,14 @@ Aslında bu bir radyo ayarı değil.</translation>
         <location filename="../qml/Settings.qml" line="3447"/>
         <location filename="../qml/Settings.qml" line="4311"/>
         <source>Status</source>
-        <translation type="unfinished">Durum</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Durum</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2975"/>
         <source>(saved)</source>
-        <translation type="unfinished">(kaydedildi)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>(kaydedildi)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2990"/>
@@ -6886,7 +7196,7 @@ Aslında bu bir radyo ayarı değil.</translation>
         <location filename="../qml/Settings.qml" line="2897"/>
         <location filename="../qml/Settings.qml" line="3385"/>
         <source>Remove</source>
-        <translation>Kaldırmak</translation>
+        <translation>Kaldır</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3174"/>
@@ -7319,160 +7629,186 @@ Aslında bu bir radyo ayarı değil.</translation>
         <location filename="../src/SettingsController.cpp" line="929"/>
         <location filename="../src/SettingsController.cpp" line="2998"/>
         <source>None</source>
-        <translation type="unfinished">Hiçbiri</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hiçbiri</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="537"/>
         <source>Automatic (IPv4 preferred)</source>
-        <translation type="unfinished">Otomatik (IPv4 tercih edilir)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Otomatik (IPv4 tercih edilir)</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="580"/>
         <source>Unavailable (%1)</source>
-        <translation type="unfinished">Kullanılamıyor (%1)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kullanılamıyor (%1)</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="603"/>
         <source>Radio %1</source>
-        <translation type="unfinished">Radyo %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Radyo %1</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="868"/>
         <source>Manual ...</source>
-        <translation type="unfinished">Kılavuz...</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kullanma Kılavuzu...</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="874"/>
         <source>Auto</source>
-        <translation type="unfinished">Oto</translation>
+        <translation>Otomatik</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="908"/>
         <source>Select one of a virtual serial port pair</source>
-        <translation type="unfinished">Sanal seri port çiftlerinden birini seçin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sanal seri port çiftlerinden birini seçin</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="941"/>
         <source>pty devices located in: %1</source>
-        <translation type="unfinished">pty cihazları şu konumda bulunuyor: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>pty cihazları şu konumda bulunuyor: %1</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="1148"/>
         <location filename="../src/SettingsController.cpp" line="3077"/>
         <location filename="../src/SettingsController.cpp" line="3105"/>
         <source>Macro %1</source>
-        <translation type="unfinished">Makro %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makro %1</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="2999"/>
         <source>Debug Window</source>
-        <translation type="unfinished">Hata Ayıklama Penceresi</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hata Ayıklama Penceresi</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3000"/>
         <source>Raise Main Window</source>
-        <translation type="unfinished">Ana Pencereyi Yükselt</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ana Pencereyi Yükselt</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3001"/>
         <source>Open Settings</source>
-        <translation type="unfinished">Ayarları aç</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Ayarları aç</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3002"/>
         <source>Toggle Fullscreen</source>
-        <translation type="unfinished">Tam ekranı aç/kapat</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Tam ekranı aç/kapat</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3003"/>
         <source>Quit wfview</source>
-        <translation type="unfinished">wfview çık</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfview&apos;dan çık</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3004"/>
         <source>Close Window</source>
-        <translation type="unfinished">Pencereyi Kapat</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Pencereyi Kapat</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3005"/>
         <source>Open Memories</source>
-        <translation type="unfinished">Açık Anılar</translation>
+        <translation>Açık Hafiza</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3006"/>
         <source>Open CW Sender</source>
-        <translation type="unfinished">Açık CW Gönderici</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Açık CW Gönderici</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3007"/>
         <source>Pop Out Receiver</source>
-        <translation type="unfinished">Açılır Alıcı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Pop Out Alıcı</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3008"/>
         <source>Pop In Receiver</source>
-        <translation type="unfinished">Pop In Alıcı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Pop In Alıcı</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3009"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">Frekansı Girin</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frekansı Girin</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3012"/>
         <source>Macro %1: %2</source>
-        <translation type="unfinished">Makro %1 : %2</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Makro %1 : %2</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3402"/>
         <source>— wfview server —</source>
-        <translation type="unfinished">— wfview sunucusu —</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>— wfview sunucusu —</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="5"/>
         <source>LPCM 1ch 16bit</source>
-        <translation type="unfinished">LPCM 1 kanal 16 bit</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>LPCM 1 kanal 16 bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="6"/>
         <source>PCM 1ch 8bit</source>
-        <translation type="unfinished">PCM 1 kanal 8 bit</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>PCM 1 kanal 8 bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="7"/>
         <source>uLaw 1ch 8bit</source>
-        <translation type="unfinished">uLaw 1ch 8bit</translation>
+        <translation>uLaw 1 kanal 8bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="8"/>
         <source>LPCM 2ch 16bit</source>
-        <translation type="unfinished">LPCM 2 kanal 16 bit</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>LPCM 2 kanal 16 bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="9"/>
         <source>uLaw 2ch 8bit</source>
-        <translation type="unfinished">uLaw 2ch 8bit</translation>
+        <translation>uLaw 2 kanal 8bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="10"/>
         <source>PCM 2ch 8bit</source>
-        <translation type="unfinished">PCM 2 kanal 8 bit</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>PCM 2 kanal 8 bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="11"/>
         <location filename="../src/radio/lancodecs.cpp" line="15"/>
         <source>ADPCM 1ch</source>
-        <translation type="unfinished">ADPCM 1 kanal</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ADPCM 1 kanal</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="13"/>
         <source>Opus 1ch</source>
-        <translation type="unfinished">Opus 1 kanal</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Opus 1 kanal</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="14"/>
         <source>Opus 2ch</source>
-        <translation type="unfinished">Opus 2ch</translation>
+        <translation>Opus 2 kanal</translation>
     </message>
 </context>
 <context>
@@ -7480,37 +7816,41 @@ Aslında bu bir radyo ayarı değil.</translation>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="118"/>
         <source>Undo</source>
-        <translation type="unfinished">Geri al</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Geri al</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="123"/>
         <source>Redo</source>
-        <translation type="unfinished">Tekrarla</translation>
+        <translation>Tekrarla</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="129"/>
         <source>Cut</source>
-        <translation type="unfinished">Kesmek</translation>
+        <translation>Kes</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="134"/>
         <source>Copy</source>
-        <translation type="unfinished">Kopyala</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kopyala</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="139"/>
         <source>Paste</source>
-        <translation type="unfinished">Yapıştır</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Yapıştır</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="144"/>
         <source>Delete</source>
-        <translation type="unfinished">Silmek</translation>
+        <translation>Sil</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="152"/>
         <source>Select All</source>
-        <translation type="unfinished">Tümünü Seç</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Tümünü Seç</translation>
     </message>
 </context>
 <context>
@@ -7872,17 +8212,20 @@ Aslında bu bir radyo ayarı değil.</translation>
     <message>
         <location filename="../src/radio/icomserver.cpp" line="55"/>
         <source>Could not use UDP port %1 (Control) on %2</source>
-        <translation type="unfinished">%2 üzerinde %1 (Kontrol) UDP bağlantı noktası kullanılamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 üzerinde %1 (Kontrol) UDP bağlantı noktası kullanılamadı</translation>
     </message>
     <message>
         <location filename="../src/radio/icomserver.cpp" line="70"/>
         <source>Could not use UDP port %1 (CI-V) on %2</source>
-        <translation type="unfinished">%2 üzerinde %1 (CI-V) UDP portu kullanılamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 üzerinde %1 (CI-V) UDP portu kullanılamadı</translation>
     </message>
     <message>
         <location filename="../src/radio/icomserver.cpp" line="85"/>
         <source>Could not use UDP port %1 (Audio) on %2</source>
-        <translation type="unfinished">%2 üzerinde %1 (Ses) UDP portunu kullanamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 üzerinde %1 (Ses) UDP portunu kullanamadı</translation>
     </message>
 </context>
 <context>
@@ -7890,7 +8233,8 @@ Aslında bu bir radyo ayarı değil.</translation>
     <message>
         <location filename="../src/radio/kenwoodserver.cpp" line="21"/>
         <source>Could not use TCP port %1 on %2: %3</source>
-        <translation type="unfinished">TCP portu %1 %2 üzerinde kullanılamadı: %3</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>TCP portu %1 %2 üzerinde kullanılamadı: %3</translation>
     </message>
 </context>
 <context>
@@ -9488,7 +9832,8 @@ Do you want to change it? (0=transparent, 255=opaque)</source>
     <message>
         <location filename="../src/vsphandler.cpp" line="175"/>
         <source>Read failed: %1</source>
-        <translation type="unfinished">Okuma başarısız oldu: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Okuma başarısız oldu: %1</translation>
     </message>
 </context>
 <context>
@@ -9788,22 +10133,26 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="93"/>
         <source>Could not use UDP port %1 (control) on %2: %3</source>
-        <translation type="unfinished">%2 : %3 üzerinde %1 (kontrol) UDP portunu kullanamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 : %3 üzerinde %1 (kontrol) UDP portunu kullanamadı</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="99"/>
         <source>Could not use UDP port %1 (CAT) on %2: %3</source>
-        <translation type="unfinished">%2 üzerinde %1 (CAT) UDP portu kullanılamadı: %3</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 üzerinde %1 (CAT) UDP portu kullanılamadı: %3</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="105"/>
         <source>Could not use UDP port %1 (audio) on %2: %3</source>
-        <translation type="unfinished">%2 : %3 üzerinde %1 (ses) UDP portunu kullanamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 : %3 üzerinde %1 (ses) UDP portunu kullanamadı</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="111"/>
         <source>Could not use UDP port %1 (scope) on %2: %3</source>
-        <translation type="unfinished">%2 : %3 üzerinde %1 (kapsam) UDP portunu kullanamadı</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%2 : %3 üzerinde %1 (kapsam) UDP portunu kullanamadı</translation>
     </message>
 </context>
 </TS>
