@@ -1295,7 +1295,8 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="95"/>
         <source>Automatic (detected language is %1)</source>
-        <translation type="unfinished">Automatisch (erkannte Sprache ist %1)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Automatisch (erkannte Sprache ist %1)</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="96"/>
@@ -1310,7 +1311,8 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="113"/>
         <source>Language:</source>
-        <translation type="unfinished">Sprache:</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sprache:</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="114"/>
@@ -1326,7 +1328,8 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="147"/>
         <source>Language</source>
-        <translation type="unfinished">Sprache</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sprache</translation>
     </message>
 </context>
 <context>
@@ -2127,22 +2130,26 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="263"/>
         <source>Style</source>
-        <translation type="unfinished">Stil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Stil</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="270"/>
         <source>Modern</source>
-        <translation type="unfinished">Modern</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Modern</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="271"/>
         <source>Analog</source>
-        <translation type="unfinished">Analog</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analog</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="272"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">Analog Cream</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analoge Creme</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="273"/>
@@ -2152,7 +2159,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="274"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCD Arc</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>LCD Arc</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="438"/>
@@ -2167,7 +2175,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="480"/>
         <source>Always save</source>
-        <translation type="unfinished">Immer speichern</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Immer speichern</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="489"/>
@@ -2198,22 +2207,25 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="574"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">Frequenz eingeben</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frequenz eingeben</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="661"/>
         <source>Enter desired frequency</source>
-        <translation type="unfinished">Geben Sie die gewünschte Frequenz ein</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Geben Sie die gewünschte Frequenz ein</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="683"/>
         <source>Go</source>
-        <translation>Los</translation>
+        <translation>Starten</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1048"/>
         <source>Serial port problem</source>
-        <translation type="unfinished">Problem mit der seriellen Schnittstelle</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Problem mit der seriellen Schnittstelle</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1112"/>
@@ -2226,7 +2238,8 @@ Durchsuchte Speicherorte:
         <location filename="../qml/MainWindow.qml" line="1123"/>
         <location filename="../qml/MainWindow.qml" line="1168"/>
         <source>Welcome to wfview version 3</source>
-        <translation type="unfinished">Willkommen bei wfview Version 3</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Willkommen bei wfview Version 3</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1176"/>
@@ -2236,27 +2249,32 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="1183"/>
         <source>Once you have verified your settings, press &apos;Save Settings&apos; to disable this note</source>
-        <translation type="unfinished">Nachdem Sie Ihre Einstellungen überprüft haben, drücken Sie auf „Einstellungen speichern“, um diesen Hinweis zu deaktivieren</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Nachdem Sie Ihre Einstellungen überprüft haben, drücken Sie auf „Einstellungen speichern“, um diesen Hinweis zu deaktivieren</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1194"/>
         <source>Ok</source>
-        <translation type="unfinished">OK</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1208"/>
         <source>Rig files not found</source>
-        <translation type="unfinished">Rig-Dateien nicht gefunden</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Rig-Dateien nicht gefunden</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1249"/>
         <source>wfview could not find any rig files.</source>
-        <translation type="unfinished">wfview konnte keine Rig-Dateien finden.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfview konnte keine Rig-Dateien finden.</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1278"/>
         <source>Audio device problem</source>
-        <translation type="unfinished">Problem mit dem Audiogerät</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Problem mit dem Audiogerät</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1357"/>
@@ -2266,12 +2284,14 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="1371"/>
         <source>Suppress this warning</source>
-        <translation type="unfinished">Diese Warnung unterdrücken</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Diese Warnung unterdrücken</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1373"/>
         <source>Can be turned back on in Settings → User Interface → Other.</source>
-        <translation type="unfinished">Kann unter Einstellungen → Benutzeroberfläche → Sonstiges wieder aktiviert werden.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kann unter Einstellungen → Benutzeroberfläche → Sonstiges wieder aktiviert werden.</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1386"/>
@@ -2292,7 +2312,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="2072"/>
         <source>Disconnected</source>
-        <translation type="unfinished">Getrennt</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Getrennt</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2141"/>
@@ -2320,7 +2341,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="2284"/>
         <source>Hz</source>
-        <translation type="unfinished">Hz</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Hz</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2351"/>
@@ -2365,7 +2387,7 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="2496"/>
         <source>Tune</source>
-        <translation>Abstimmen</translation>
+        <translation>Frequenz anpassen</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2503"/>
@@ -2384,7 +2406,7 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="2518"/>
         <source>Memories</source>
-        <translation>Speicher</translation>
+        <translation>Speicherkanäle</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2574"/>
@@ -2404,22 +2426,22 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="2600"/>
         <source>Split</source>
-        <translation>Split</translation>
+        <translation>Aufspaltungsfrequenzen</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2612"/>
         <source>Main/Sub</source>
-        <translation>Main/Sub</translation>
+        <translation>Haupt/Neben</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2618"/>
         <source>Main&lt;&gt;Sub</source>
-        <translation>Main&lt;&gt;Sub</translation>
+        <translation>Haupt&lt;&gt;Neben</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2624"/>
         <source>Main=Sub</source>
-        <translation>Main=Sub</translation>
+        <translation>Haupt=Neben</translation>
     </message>
     <message>
         <source>Other Controls</source>
@@ -2473,12 +2495,13 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="181"/>
         <source>No calibration found</source>
-        <translation type="unfinished">Keine Kalibrierung gefunden</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Keine Kalibrierung gefunden</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="210"/>
         <source>Double-click or right-click to add meter</source>
-        <translation>Doppel- oder Rechtsklick, um ein Instrument hinzuzufügen</translation>
+        <translation>Doppel- oder Rechtsklicken, um einen Zähler hinzuzufügen.</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2535"/>
@@ -2488,7 +2511,7 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MainWindow.qml" line="2708"/>
         <source>Log</source>
-        <translation>Protokoll</translation>
+        <translation>Protokollliste</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2716"/>
@@ -7415,7 +7438,7 @@ für USB-Funkgeräte</translation>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="118"/>
         <source>Undo</source>
-        <translation>Rückgängig</translation>
+        <translation>rückgängig machen</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="123"/>
@@ -7440,7 +7463,8 @@ für USB-Funkgeräte</translation>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="144"/>
         <source>Delete</source>
-        <translation type="unfinished">Löschen</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Löschen</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="152"/>
