@@ -1577,12 +1577,13 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="799"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translation>S+Ausgangsleistung</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="821"/>
         <source>Debug Window</source>
-        <translation type="unfinished">Debug-Fenster</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Debug-Fenster</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="826"/>
@@ -1592,22 +1593,26 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="827"/>
         <source>Open Settings</source>
-        <translation type="unfinished">Einstellungen öffnen</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Einstellungen öffnen</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="828"/>
         <source>Toggle Fullscreen</source>
-        <translation type="unfinished">Vollbildmodus umschalten</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Vollbildmodus umschalten</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="829"/>
         <source>Quit wfview</source>
-        <translation type="unfinished">wfview beenden</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfview beenden</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="830"/>
         <source>Close Window</source>
-        <translation type="unfinished">Fenster schließen</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Fenster schließen</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="831"/>
@@ -1632,7 +1637,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="835"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">Frequenz eingeben</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Frequenz eingeben</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="898"/>
@@ -1642,7 +1648,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="899"/>
         <source>CI-V command bytes, e.g. 0x14 0x0A 0x01 0x28</source>
-        <translation type="unfinished">CI-V-Befehlsbytes, z. B. 0x14 0x0A 0x01 0x28</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>CI-V-Befehlsbytes, z. B. 0x14 0x0A 0x01 0x28</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="916"/>
@@ -1654,7 +1661,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
         <location filename="../src/MainController.cpp" line="916"/>
         <location filename="../src/MainController.cpp" line="917"/>
         <source>General</source>
-        <translation type="unfinished">Allgemein</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Allgemein</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="917"/>
@@ -1676,12 +1684,14 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="921"/>
         <source>Receive (PTT off)</source>
-        <translation type="unfinished">Empfangen (PTT aus)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Empfangen (PTT aus)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="922"/>
         <source>Toggle PTT</source>
-        <translation type="unfinished">PTT umschalten</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>PTT umschalten</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="925"/>
@@ -1692,7 +1702,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
         <location filename="../src/MainController.cpp" line="925"/>
         <location filename="../src/MainController.cpp" line="927"/>
         <source>Restore</source>
-        <translation type="unfinished">Wiederherstellen</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Wiederherstellen</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="927"/>
@@ -1722,7 +1733,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="959"/>
         <source>Antenna number, e.g. 2</source>
-        <translation type="unfinished">Antennennummer, z. B. 2</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Antennennummer, z. B. 2</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="961"/>
@@ -1752,7 +1764,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="971"/>
         <source>Value, or blank to send the command alone</source>
-        <translation type="unfinished">Wert angeben oder leer lassen, um den Befehl allein zu senden</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Wert angeben oder leer lassen, um den Befehl allein zu senden</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="972"/>
@@ -1762,7 +1775,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="1099"/>
         <source>unknown command</source>
-        <translation type="unfinished">unbekannter Befehl</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>unbekannter Befehl</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1111"/>
@@ -1834,7 +1848,8 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="1365"/>
         <source>empty command</source>
-        <translation type="unfinished">leerer Befehl</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>leerer Befehl</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1731"/>
@@ -1854,7 +1869,7 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="2774"/>
         <source>Invalid repeater offset</source>
-        <translation>Ungültige Relaisablage</translation>
+        <translation>Ungültiger Repeater-Offset</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2789"/>
@@ -1880,17 +1895,20 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="4102"/>
         <source>Disabled</source>
-        <translation type="unfinished">Deaktiviert</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Deaktiviert</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4105"/>
         <source>Running</source>
-        <translation type="unfinished">Läuft</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Läuft</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4107"/>
         <source>Not running: %1</source>
-        <translation type="unfinished">Läuft nicht: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Läuft nicht: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4108"/>
@@ -1905,12 +1923,14 @@ Bei Icom-Funkgeräten geben Sie die Befehlsbytes hexadezimal ein, z. B. 0x14 0x0
     <message>
         <location filename="../src/MainController.cpp" line="4113"/>
         <source>Not running: waiting for the radio to be connected</source>
-        <translation type="unfinished">Läuft nicht: Warte auf die Verbindung zum Funkgerät</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Läuft nicht: Warte auf die Verbindung zum Funkgerät</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4114"/>
         <source>Not running: waiting for the radio to be identified</source>
-        <translation type="unfinished">Läuft nicht: Warte darauf, dass das Funkgerät identifiziert wird</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Läuft nicht: Warte darauf, dass das Funkgerät identifiziert wird</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4409"/>
@@ -1924,17 +1944,20 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="4574"/>
         <source>Connecting...</source>
-        <translation type="unfinished">Verbindung wird hergestellt...</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Verbindung wird hergestellt...</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4575"/>
         <source>Connected, no traffic</source>
-        <translation type="unfinished">Verbunden, kein Datenverkehr</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Verbunden, kein Datenverkehr</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4576"/>
         <source>Connected, traffic received</source>
-        <translation type="unfinished">Verbunden, Datenverkehr empfangen</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Verbunden, Datenverkehr empfangen</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4577"/>
@@ -1944,7 +1967,8 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="4578"/>
         <source>Not connected</source>
-        <translation type="unfinished">Nicht verbunden</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Nicht verbunden</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4960"/>
@@ -1962,27 +1986,32 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="4970"/>
         <source>That port isn&apos;t present on this computer. The radio may be off, unplugged, or connected to a different port.</source>
-        <translation type="unfinished">Dieser Anschluss ist an diesem Computer nicht vorhanden. Das Funkgerät ist möglicherweise ausgeschaltet, nicht angeschlossen oder an einen anderen Anschluss angeschlossen.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dieser Anschluss ist an diesem Computer nicht vorhanden. Das Funkgerät ist möglicherweise ausgeschaltet, nicht angeschlossen oder an einen anderen Anschluss angeschlossen.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4976"/>
         <source>This user does not have permission to use the port. Add your user to the group that owns the port (usually dialout or uucp), then log out and back in.</source>
-        <translation type="unfinished">Dieser Benutzer hat keine Berechtigung zur Nutzung des Ports. Fügen Sie Ihren Benutzer der Gruppe hinzu, der der Port gehört (normalerweise dialout oder uucp), und melden Sie sich anschließend ab und wieder an.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dieser Benutzer hat keine Berechtigung zur Nutzung des Ports. Fügen Sie Ihren Benutzer der Gruppe hinzu, der der Port gehört (normalerweise dialout oder uucp), und melden Sie sich anschließend ab und wieder an.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4980"/>
         <source>This user does not have permission to use the port.</source>
-        <translation type="unfinished">Dieser Benutzer hat keine Berechtigung, den Port zu benutzen.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dieser Benutzer hat keine Berechtigung, den Port zu benutzen.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5191"/>
         <source>audio output device (speaker/headphones)</source>
-        <translation type="unfinished">Audioausgabegerät (Lautsprecher/Kopfhörer)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Audioausgabegerät (Lautsprecher/Kopfhörer)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5194"/>
         <source>audio input device (microphone)</source>
-        <translation type="unfinished">Audioeingabegerät (Mikrofon)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Audioeingabegerät (Mikrofon)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5197"/>
@@ -1997,12 +2026,14 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="5203"/>
         <source>audio input device</source>
-        <translation type="unfinished">Audioeingabegerät</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Audioeingabegerät</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5203"/>
         <source>audio output device</source>
-        <translation type="unfinished">Audioausgabegerät</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Audioausgabegerät</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5210"/>
@@ -2027,7 +2058,8 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="5233"/>
         <source>Reason: %1</source>
-        <translation type="unfinished">Grund: %1</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Grund: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5235"/>
@@ -2037,7 +2069,8 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="5237"/>
         <source>The device may be in use by another program, or may not support the required audio format.</source>
-        <translation type="unfinished">Das Gerät wird möglicherweise von einem anderen Programm verwendet oder unterstützt das erforderliche Audioformat nicht.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Das Gerät wird möglicherweise von einem anderen Programm verwendet oder unterstützt das erforderliche Audioformat nicht.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5265"/>
@@ -2047,7 +2080,8 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="5266"/>
         <source>wfview cannot use the serial port for connecting to the radio.</source>
-        <translation type="unfinished">wfview kann die serielle Schnittstelle nicht zur Verbindung mit dem Funkgerät verwenden.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>wfview kann die serielle Schnittstelle nicht zur Verbindung mit dem Funkgerät verwenden.</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5269"/>
@@ -2082,12 +2116,14 @@ Es ist kein TCP-Cluster-Server ausgewählt.
     <message>
         <location filename="../src/MainController.cpp" line="7819"/>
         <source>%1 (no rig files)</source>
-        <translation type="unfinished">%1 (keine Rig-Dateien)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 (keine Rig-Dateien)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="7820"/>
         <source>%1 (folder not found)</source>
-        <translation type="unfinished">%1 (Ordner nicht gefunden)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>%1 (Ordner nicht gefunden)</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="7836"/>
@@ -2859,22 +2895,26 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../src/commhandler.cpp" line="11"/>
         <source>The serial port was not created.</source>
-        <translation type="unfinished">Die serielle Schnittstelle wurde nicht erstellt.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Die serielle Schnittstelle wurde nicht erstellt.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="16"/>
         <source>Permission denied, or the port is already in use by another program.</source>
-        <translation type="unfinished">Zugriff verweigert, oder der Port wird bereits von einem anderen Programm verwendet.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Zugriff verweigert, oder der Port wird bereits von einem anderen Programm verwendet.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="18"/>
         <source> Your user may need to be in the group that owns the port (usually dialout or uucp).</source>
-        <translation type="unfinished"> Ihr Benutzer muss möglicherweise Mitglied der Gruppe sein, der der Port gehört (normalerweise dialout oder uucp).</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation> Ihr Benutzer muss möglicherweise Mitglied der Gruppe sein, der der Port gehört (normalerweise dialout oder uucp).</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="22"/>
         <source>That port is not present. The radio may be off, unplugged, or connected to a different port.</source>
-        <translation type="unfinished">Dieser Anschluss ist nicht vorhanden. Das Funkgerät ist möglicherweise ausgeschaltet, nicht angeschlossen oder an einen anderen Anschluss angeschlossen.</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Dieser Anschluss ist nicht vorhanden. Das Funkgerät ist möglicherweise ausgeschaltet, nicht angeschlossen oder an einen anderen Anschluss angeschlossen.</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="25"/>
@@ -2889,7 +2929,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../src/commhandler.cpp" line="34"/>
         <source> (System message: %1)</source>
-        <translation type="unfinished"> (Systemmeldung: %1)</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation> (Systemmeldung: %1)</translation>
     </message>
 </context>
 <context>
@@ -7515,7 +7556,7 @@ für USB-Funkgeräte</translation>
     <message>
         <location filename="../src/radio/kenwoodserver.cpp" line="21"/>
         <source>Could not use TCP port %1 on %2: %3</source>
-        <translation>TCP-Port %1 auf %2 konnte nicht verwendet werden: %3</translation>
+        <translation>TCP-Port %1 auf %2 %3 konnte nicht verwendet werden</translation>
     </message>
 </context>
 <context>
@@ -7538,22 +7579,22 @@ für USB-Funkgeräte</translation>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="93"/>
         <source>Could not use UDP port %1 (control) on %2: %3</source>
-        <translation>UDP-Port %1 (Steuerung) auf %2 konnte nicht verwendet werden: %3</translation>
+        <translation>UDP-Port %1 (Steuerung) auf %2 %3 konnte nicht verwendet werden</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="99"/>
         <source>Could not use UDP port %1 (CAT) on %2: %3</source>
-        <translation>UDP-Port %1 (CAT) auf %2 konnte nicht verwendet werden: %3</translation>
+        <translation>UDP-Port %1 (CAT) auf %2  %3 konnte nicht verwendet werden</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="105"/>
         <source>Could not use UDP port %1 (audio) on %2: %3</source>
-        <translation>UDP-Port %1 (Audio) auf %2 konnte nicht verwendet werden: %3</translation>
+        <translation>UDP-Port %1 (Audio) auf %2 %3 konnte nicht verwendet werden</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="111"/>
         <source>Could not use UDP port %1 (scope) on %2: %3</source>
-        <translation>UDP-Port %1 (Scope) auf %2 konnte nicht verwendet werden: %3</translation>
+        <translation>UDP-Port %1 (Scope) auf %2 %3 konnte nicht verwendet werden</translation>
     </message>
 </context>
 </TS>
