@@ -2731,22 +2731,26 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="32"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>S+Power</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="33"/>
         <source>SWR</source>
-        <translation type="unfinished">SWR</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>SWR</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="34"/>
         <source>ALC</source>
-        <translation type="unfinished">ALC</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>ALC</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="35"/>
         <source>Compression</source>
-        <translation type="unfinished">Kompression</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Kompression</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="36"/>
@@ -2761,17 +2765,19 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="41"/>
         <source>Modern</source>
-        <translation type="unfinished">Modern</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Modern</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="42"/>
         <source>Analog</source>
-        <translation type="unfinished">Analog</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Analog</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="43"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">Analog Cream</translation>
+        <translation>Analog Creme</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="44"/>
@@ -2781,22 +2787,26 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="45"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCD Arc</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>LCD Arc</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="74"/>
         <source>Primary</source>
-        <translation type="unfinished">Primär</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Primär</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="75"/>
         <source>Secondary</source>
-        <translation type="unfinished">Sekundär</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Sekundär</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="120"/>
         <source>Style</source>
-        <translation type="unfinished">Stil</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Stil</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="143"/>
@@ -2809,7 +2819,7 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../src/MeterItem.cpp" line="157"/>
         <source>Double-click to set meter</source>
-        <translation>Doppelklicken, um das Instrument festzulegen</translation>
+        <translation>Doppelklicken, um den Zähler einzustellen</translation>
     </message>
 </context>
 <context>
@@ -2817,7 +2827,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MeterPanel.qml" line="168"/>
         <source>No calibration found</source>
-        <translation type="unfinished">Keine Kalibrierung gefunden</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Keine Kalibrierung gefunden</translation>
     </message>
     <message>
         <location filename="../qml/MeterPanel.qml" line="230"/>
@@ -2830,12 +2841,12 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="44"/>
         <source>Meter</source>
-        <translation>Instrument</translation>
+        <translation>Zähler</translation>
     </message>
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="107"/>
         <source>MAIN</source>
-        <translation>MAIN</translation>
+        <translation>HAUPT</translation>
     </message>
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="129"/>
@@ -2977,12 +2988,12 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="730"/>
         <source>Custom Edge</source>
-        <translation>Eigener Fix-Bereich</translation>
+        <translation>Individuelle Kante</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="737"/>
         <source>To Fixed</source>
-        <translation>In Fix-Modus</translation>
+        <translation>Zum festen Modus</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="746"/>
@@ -3015,7 +3026,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="200"/>
         <source>No calibration found</source>
-        <translation type="unfinished">Keine Kalibrierung gefunden</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Keine Kalibrierung gefunden</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="489"/>
@@ -3030,12 +3042,14 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="538"/>
         <source>A</source>
-        <translation type="unfinished">A</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>A</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="546"/>
         <source>B</source>
-        <translation type="unfinished">B</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>B</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="689"/>
@@ -3050,17 +3064,19 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="721"/>
         <source>Fixed edge range</source>
-        <translation>Fix-Bereich (Eckfrequenzen)</translation>
+        <translation>Fester Randbereich</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="769"/>
         <source>Operating mode</source>
-        <translation type="unfinished">Betriebsart</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Betriebsart</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="785"/>
         <source>Data mode</source>
-        <translation type="unfinished">Datenmodus</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Datenmodus</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="801"/>
@@ -3070,7 +3086,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="818"/>
         <source>Filter shape</source>
-        <translation type="unfinished">Filterform</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Filterform</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="834"/>
@@ -3135,7 +3152,7 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="1432"/>
         <source>Theme</source>
-        <translation>Design</translation>
+        <translation>Thema</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1456"/>
@@ -3195,7 +3212,7 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="1741"/>
         <source>AF Gain</source>
-        <translation>NF-Verstärkung</translation>
+        <translation>Audio-Verstärkung</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1768"/>
@@ -3205,7 +3222,7 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="1796"/>
         <source>Attenuator</source>
-        <translation>Abschwächer</translation>
+        <translation>Dämpfungsglied</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1994"/>
@@ -3235,12 +3252,12 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="2387"/>
         <source>Edge to replace:</source>
-        <translation>Zu ersetzender Fix-Bereich:</translation>
+        <translation>Zu ersetzende Kante:</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2408"/>
         <source>Custom Fixed Edge</source>
-        <translation>Eigener Fix-Bereich</translation>
+        <translation>spezielle feste Kante</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2428"/>
@@ -3260,7 +3277,8 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="2434"/>
         <source>End is above %1 MHz</source>
-        <translation type="unfinished">Das Ende liegt über %1 MHz</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Das Ende liegt über %1 MHz</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2438"/>
@@ -3275,12 +3293,14 @@ Durchsuchte Speicherorte:
     <message>
         <location filename="../qml/Receiver.qml" line="2483"/>
         <source>Start frequency (MHz):</source>
-        <translation type="unfinished">Startfrequenz (MHz):</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Startfrequenz (MHz):</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2496"/>
         <source>End frequency (MHz):</source>
-        <translation type="unfinished">Endfrequenz (MHz):</translation>
+        <translatorcomment>done</translatorcomment>
+        <translation>Endfrequenz (MHz):</translation>
     </message>
     <message>
         <source>Start frequency (kHz):</source>
