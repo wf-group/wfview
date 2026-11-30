@@ -3,7 +3,9 @@
 
 #include "audiohandlertciinput.h"
 #include "audiohandlertcioutput.h"
+#ifdef WFSHARE_SUPPORT
 #include "iaxclientsession.h"
+#endif
 #include "icomserver.h"
 #include "kenwoodserver.h"
 #include "lancodecs.h"
@@ -4434,6 +4436,9 @@ void MainController::clearClusterOutput()
 
 void MainController::testWfShareConnection()
 {
+#ifndef WFSHARE_SUPPORT
+    qWarning(logSystem()) << "wfshare test unavailable: wfshare support was not compiled into this build";
+#else
     if (!prefs) {
         qWarning(logSystem()) << "wfshare test failed: settings are not loaded";
         return;
@@ -4501,6 +4506,7 @@ void MainController::testWfShareConnection()
     });
 
     session->connectToServer(host, port, username, password, calledNumber);
+#endif
 }
 
 void MainController::resetUsbControllers()

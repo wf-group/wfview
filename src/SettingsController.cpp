@@ -786,8 +786,10 @@ QVariantMap SettingsController::defaultReceiverSettings(int index) const
     result["Detached"] = false;
     result["BandDrawerLocked"] = false;
     result["BandDrawerOpen"] = false;
-    result["ControlDrawerLocked"] = false;
-    result["ControlDrawerOpen"] = false;
+    // Show and lock the Main receiver settings drawer by default so new
+    // users see it.
+    result["ControlDrawerLocked"] = (index == 0);
+    result["ControlDrawerOpen"] = (index == 0);
     result["DetachedFullScreen"] = false;
     result["DetachedX"] = 0;
     result["DetachedY"] = 0;
@@ -1528,6 +1530,10 @@ void SettingsController::load()
                                             settings->value("IaxPassword", defPrefs.wfSharePassword)).toString();
     prefs.wfShareCalledNumber = settings->value("WfShareCalledNumber",
                                                 settings->value("IaxCalledNumber", defPrefs.wfShareCalledNumber)).toString();
+#ifndef WFSHARE_SUPPORT
+    // wfshare was not compiled in: never use it, but leave the stored setting alone.
+    prefs.wfShareEnabled = false;
+#endif
     settings->endGroup();
 
     settings->beginGroup("Server");
@@ -2122,7 +2128,9 @@ void SettingsController::save()
     settings->endGroup();
 
     settings->beginGroup("Experimental");
+#ifdef WFSHARE_SUPPORT
     settings->setValue("WfShareEnabled", prefs.wfShareEnabled);
+#endif
     settings->setValue("WfShareDirectMode", prefs.wfShareDirectMode);
     settings->setValue("WfShareHost", prefs.wfShareHost);
     settings->setValue("WfSharePort", prefs.wfSharePort);
@@ -2691,7 +2699,7 @@ void SettingsController::setDefPrefs()
             // Dark
             p->presetName->append("Dark");
             // Dark scheme - improved with better 3D effects and link colors
-            p->window = QColor(0x31, 0x31, 0x31, 255);           // Dark gray background
+            p->window = QColor(0x3d, 0x38, 0x46, 255);           // Dark slate background
             p->windowText = QColor(0xef, 0xf0, 0xf1, 255);       // Off-white text
             p->base = QColor(0x2d, 0x2d, 0x2d, 255);
             //p->base = QColor(0x23, 0x26, 0x29, 255);             // Darker gray for input fields
@@ -2715,13 +2723,16 @@ void SettingsController::setDefPrefs()
             p->plotBackground = QColor(0,0,0,255);
             p->axisColor = QColor(Qt::white);
             p->textColor = QColor(255,255,255,255);
-            p->gridColor = QColor(0,0,0,255);
+            p->gridColor = QColor(0x3d,0x38,0x46,255);
             p->spectrumFill = QColor("transparent");
             p->spectrumLine = QColor(Qt::yellow);
             p->underlayLine = QColor(0x96,0x33,0xff,0xff);
             p->underlayFill = QColor(20+200/4.0*1,70*(1.6-1/4.0), 150, 150);
+            p->useUnderlayFillGradient = true;
+            p->underlayFillTop = QColor(Qt::white);
+            p->underlayFillBot = QColor(Qt::black);
             p->tuningLine = QColor(0xff,0x55,0xff,0xff);
-            p->passband = QColor(0x32,0xff,0xff,0x80);
+            p->passband = QColor(0x32,0xff,0xff,0x2f);
             p->pbt = QColor(0x32,0xff,0x00,0x00);
 
             p->meterLevel = QColor(0x14,0x8c,0xd2).darker();
@@ -2736,14 +2747,14 @@ void SettingsController::setDefPrefs()
             p->wfGrid = QColor("transparent");
             p->wfText = QColor(Qt::white);
             p->clusterSpots = QColor(Qt::red);
-            p->clusterSpotLine = QColor(Qt::yellow);
+            p->clusterSpotLine = QColor(0x00,0xff,0x0c);
             p->buttonOff = QColor("transparent");
             p->buttonOn = QColor(0x50,0x50,0x50);
 
-            p->freqBackground = QColor(0x1f,0x1d,0x1d);
-            p->freqForeground = QColor(Qt::white);
-            p->freqUnits = QColor(Qt::gray);
-            p->freqInactive = QColor(0x43,0x43,0x43);
+            p->freqBackground = QColor(Qt::black);
+            p->freqForeground = QColor(0xff,0x78,0x00);          // Amber digits
+            p->freqUnits = QColor(0x60,0x44,0x01);
+            p->freqInactive = QColor(0x60,0x44,0x01);
             p->freqHighlight = QColor(0x5a,0x5a,0x5a);
             break;
         }

@@ -17,6 +17,8 @@ CONFIG += c++17
 include(version.pri)
 
 DEFINES += BUILD_WFSERVER
+# wfserver always includes wfshare (IAX) station support.
+DEFINES += WFSHARE_SUPPORT
 
 # FTDI support requires the library from https://ftdichip.com/software-examples/ft4222h-software-examples/
 DEFINES += FTDI_SUPPORT

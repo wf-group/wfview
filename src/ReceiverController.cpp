@@ -127,8 +127,21 @@ void ReceiverController::updateModeSensitiveUiSpecs()
 
 void ReceiverController::updatePassband()
 {
-    if (frequencyA == 0 || passbandWidth <= 0.0)
+    if (frequencyA == 0)
         return;
+
+    if (passbandWidth <= 0.0) {
+        // Unknown width (for example a filter reply this mode cannot decode).
+        // Clear the passband rather than leaving the previous one stranded at
+        // its old frequency while the tuning line moves.
+        if (!qFuzzyIsNull(passbandLow) || !qFuzzyIsNull(passbandHigh)) {
+            passbandLow = 0.0;
+            passbandHigh = 0.0;
+            emit passbandChanged();
+            updatePbt();
+        }
+        return;
+    }
 
     double freq = (frequencyA/1000000.0);
     const bool kenwood = rigCaps && rigCaps->manufacturer == manufKenwood;
@@ -138,9 +151,10 @@ void ReceiverController::updatePassband()
     switch (mode.mk)
     {
     case modeLSB:
+    case modeLSB_D:
     case modeRTTY_R:
     case modePSK_R:
-        if (kenwood && mode.mk == modeLSB) {
+        if (kenwood && (mode.mk == modeLSB || mode.mk == modeLSB_D)) {
             const double shift = kenwoodShiftMHz();
             pbHigh = freq - shift + (passbandWidth / 2.0);
             pbLow = pbHigh - passbandWidth;
@@ -151,6 +165,17 @@ void ReceiverController::updatePassband()
             pbLow = freq - passbandCenterFrequency - (passbandWidth / 2);
             pbHigh = freq - passbandCenterFrequency + (passbandWidth / 2);
         }
+        break;
+    case modeAM:
+    case modeAM_D:
+    case modeAMN:
+    case modeFM:
+    case modeDATAFM:
+    case modeDATAFMN:
+    case modeWFM:
+        // Double-sideband modes: the passband is centered on the carrier.
+        pbLow = freq - (passbandWidth / 2.0);
+        pbHigh = freq + (passbandWidth / 2.0);
         break;
     case modeCW:
         if (passbandWidth < 0.0006) {
@@ -173,7 +198,7 @@ void ReceiverController::updatePassband()
         }
         break;
     default:
-        if (kenwood && mode.mk == modeUSB) {
+        if (kenwood && (mode.mk == modeUSB || mode.mk == modeUSB_D)) {
             const double shift = kenwoodShiftMHz();
             pbLow = freq + shift - (passbandWidth / 2.0);
             pbHigh = pbLow + passbandWidth;
@@ -202,7 +227,8 @@ double ReceiverController::kenwoodShiftMHz() const
     if (!haveIfShift)
         return passbandWidth / 2.0;
 
-    if (mode.mk == modeLSB || mode.mk == modeUSB) {
+    if (mode.mk == modeLSB || mode.mk == modeUSB ||
+        mode.mk == modeLSB_D || mode.mk == modeUSB_D) {
         if (ifShift <= 0)
             return 0.000050;
         if (ifShift == 1)
@@ -227,7 +253,7 @@ int ReceiverController::pbtDefaultValue(const funcType &func) const
 
 bool ReceiverController::pbtLowerSideMode() const
 {
-    return mode.mk == modeLSB || mode.mk == modeCW || mode.mk == modeRTTY;
+    return mode.mk == modeLSB || mode.mk == modeLSB_D || mode.mk == modeCW || mode.mk == modeRTTY;
 }
 
 double ReceiverController::pbtNeutralOffsetMHz() const
@@ -362,6 +388,8 @@ void ReceiverController::updatePassbandModeParameters(const modeInfo &m)
         break;
     case modeLSB:
     case modeUSB:
+    case modeLSB_D:
+    case modeUSB_D:
     case modePSK:
     case modePSK_R:
         if (rigCaps->manufacturer == manufIcom)
@@ -774,8 +802,12 @@ void ReceiverController::receiveMode(modeInfo m, uchar vfo)
 
         mode = confirmed;
         updateModeSensitiveUiSpecs();
-        if (modeValueChanged)
+        if (modeValueChanged) {
+            // The passband shape depends on the mode (e.g. AM/FM are centered
+            // on the carrier), so recompute it now that the new mode is stored.
+            updatePassband();
             emit modeChanged();
+        }
         if (filterValueChanged)
             emit filterChanged();
         if (dataValueChanged)

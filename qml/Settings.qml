@@ -4094,6 +4094,7 @@ ApplicationWindow {
                         GroupBox {
                             title: qsTr("wfshare Remote Access")
                             Layout.fillWidth: true
+                            visible: MainController.wfShareAvailable
 
                             GridLayout {
                                 anchors.fill: parent

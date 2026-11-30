@@ -2714,6 +2714,7 @@ ApplicationWindow {
                 }
                 Button {
                     text: qsTr("Rig Creator")
+                    visible: win.settingAsBool(MainController.settings.options["Interface.RigCreatorEnable"], false)
                     onClicked: {
                         const w = rigCreatorComponent.createObject(win)
                         if (w) {

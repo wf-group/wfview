@@ -40,7 +40,7 @@ enum FctlUnit {
 #define FCTL_MIN_DIGITS 4
 
 // Built-in font used when no font is set, or the chosen font is unavailable
-#define FCTL_DEFAULT_FONT "Smooth"
+#define FCTL_DEFAULT_FONT "VFD"
 
 class FreqCtrlQuick : public QQuickPaintedItem
 {
@@ -219,9 +219,9 @@ private:
     void drawDigits(QPainter &Painter);
     void incDigit();
     void decDigit();
-    void incFreq();
-    void decFreq();
-    void zeroBelowTuningStep();
+    void incFreq(bool fromMouse = false);
+    void decFreq(bool fromMouse = false);
+    void zeroBelowTuningStep(bool fromMouse);
     void clearFreq();
     void cursorHome();
     void cursorEnd();

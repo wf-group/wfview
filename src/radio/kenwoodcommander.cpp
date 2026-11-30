@@ -383,6 +383,64 @@ int cwPitchStepsFromHz(int hz)
     return qMax(0, qRound(double(hz - cwPitchBaseHz) / cwPitchStepHz));
 }
 
+// SL (Filter Width) IDs are mode-dependent; the rig file's Widths table maps
+// each mode register's IDs to a passband width in Hz.
+bool filterWidthHzFromId(const std::vector<widthsType> &widths, uchar modeReg, int id, ushort *hz)
+{
+    for (const auto &w : widths) {
+        if (((w.bands >> modeReg) & 0x01) && w.num == id) {
+            *hz = w.hz;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Nearest table ID for a width in Hz, or -1 if the mode has no table entries.
+int filterWidthIdFromHz(const std::vector<widthsType> &widths, uchar modeReg, int hz)
+{
+    int bestId = -1;
+    int bestDiff = 0;
+    for (const auto &w : widths) {
+        if (!((w.bands >> modeReg) & 0x01))
+            continue;
+        const int diff = qAbs(int(w.hz) - hz);
+        if (bestId < 0 || diff < bestDiff) {
+            bestId = w.num;
+            bestDiff = diff;
+        }
+    }
+    return bestId;
+}
+
+bool isAmOrFmMode(rigMode_t mk)
+{
+    return mk == modeAM || mk == modeAM_D || mk == modeFM || mk == modeDATAFM;
+}
+
+// In AM/FM the SH command sets the receive high-cut frequency rather than an IF
+// shift (TS-890 PC command reference, SH). Returns the high cut in Hz for an
+// SH ID, or 0 if the ID or mode has no high cut.
+int amFmHighCutHzFromId(rigMode_t mk, int id)
+{
+    if (mk == modeAM || mk == modeAM_D) {
+        // 000-010: 2.0-3.0 kHz in 100 Hz steps, then 3.5, 4.0, 5.0 kHz.
+        static const int amHigh[] = { 3500, 4000, 5000 };
+        if (id >= 0 && id <= 10)
+            return 2000 + (id * 100);
+        if (id >= 11 && id <= 13)
+            return amHigh[id - 11];
+    } else if (mk == modeFM || mk == modeDATAFM) {
+        // 000-020: 1000-3000 Hz in 100 Hz steps, then 3400, 4000, 5000 Hz.
+        static const int fmHigh[] = { 3400, 4000, 5000 };
+        if (id >= 0 && id <= 20)
+            return 1000 + (id * 100);
+        if (id >= 21 && id <= 23)
+            return fmHigh[id - 21];
+    }
+    return 0;
+}
+
 QByteArray joinTerminatedCommands(const QList<QByteArray> &commands)
 {
     QByteArray data;
@@ -1007,60 +1065,37 @@ void kenwoodCommander::parseData(QByteArray data)
             setTransmitting(false, receiver);
             break;
         case funcIFShift:
+        {
+            const ushort id = d.mid(0,type.bytes).toUShort();
+            const auto m = queue->getCache(funcSelectedMode,receiver).value.value<modeInfo>();
+            if (type.data.startsWith("SH") && isAmOrFmMode(m.mk)) {
+                // In AM/FM, SH is the receive high cut, not a shift. Report the
+                // passband (carrier +/- high cut) as the filter width so it is
+                // handled like any other radio's AM/FM filter width.
+                // TODO: add low cut support (SL in AM/FM is the low-cut
+                // frequency, which notches out carrier +/- low cut).
+                const int highCut = amFmHighCutHzFromId(m.mk, id);
+                if (highCut > 0) {
+                    func = funcFilterWidth;
+                    value.setValue<ushort>(ushort(highCut * 2));
+                }
+                break;
+            }
+            value = QVariant::fromValue<ushort>(id);
+            break;
+        }
         case funcPBTInner:
         case funcPBTOuter:
             value.setValue<ushort>(d.mid(0,type.bytes).toUShort());
             break;
         case funcFilterWidth: {
-            // We need to work out which mode first:
-            short width=0;
-            uchar v = d.toShort();
-            auto m = queue->getCache(funcSelectedMode,receiver).value.value<modeInfo>();
-            if (m.mk == modeLSB || m.mk == modeUSB || m.mk == modeLSB_D || m.mk == modeUSB_D)
-            {
-                if (v == 0)
-                    width = 50;
-                else if (v == 1)
-                    width = 80;
-                else if (v >1 && v <10)
-                    width = v * 50;
-                else
-                    width = (v-5)*100;
-            }
-            else if (m.mk == modeCW || m.mk == modeCW_R)
-            {
-                if (v == 0)
-                    width = 50;
-                else if (v == 1)
-                    width = 80;
-                else if (v > 1 && v < 10)
-                    width = v * 50;
-                else if (v > 9 && v < 15)
-                    width = (v-5)*100;
-                else
-                    width = (v-13)*500;
-            }
-            else if (m.mk == modeRTTY || m.mk == modeRTTY_R)
-            {
-                if (v < 6)
-                    width = (v+5)*50;
-                else
-                    width = (v-4)*500;
-            }
-            else if (m.mk == modePSK || m.mk == modePSK_R)
-            {
-                if (v == 0)
-                    width = 50;
-                else if (v == 1)
-                    width = 80;
-                else if (v >1 && v <11)
-                    width = v * 50;
-                else
-                    width = (v-11)*200;
-            }
-
-            value.setValue<ushort>(width);
-            //qInfo() << "Got filter width" << width << "original" << d.toUShort();
+            // SL is a passband width only in SSB/CW/FSK/PSK; the rig file's
+            // Widths table has no entries for AM/FM, where SL is the low cut
+            // (the AM/FM width comes from SH, above), so nothing is reported.
+            const auto m = queue->getCache(funcSelectedMode,receiver).value.value<modeInfo>();
+            ushort width = 0;
+            if (filterWidthHzFromId(rigCaps.widths, m.reg, d.toInt(), &width))
+                value = QVariant::fromValue<ushort>(width);
             break;
         }
         case funcMeterType:
@@ -1753,55 +1788,15 @@ void kenwoodCommander::receiveCommand(funcs func, QVariant value, uchar receiver
             {
                 if (func == funcFilterWidth)
                 {
-                    // We need to work out which mode first:
-                    ushort width=value.value<ushort>();
-                    char val = 0;
-                    auto m = queue->getCache(funcSelectedMode,receiver).value.value<modeInfo>();
-                    if (m.mk == modeLSB || m.mk == modeUSB || m.mk == modeLSB_D || m.mk == modeUSB_D)
-                    {
-                        if (width < 60)
-                            val = 0;
-                        else if (width < 100)
-                            val = 1;
-                        else if (width >= 100  && width < 600)
-                            val = width / 50;
-                        else
-                            val = (width / 100) + 5;
+                    const ushort width = value.value<ushort>();
+                    const auto m = queue->getCache(funcSelectedMode,receiver).value.value<modeInfo>();
+                    const int id = filterWidthIdFromHz(rigCaps.widths, m.reg, width);
+                    if (id < 0) {
+                        // No width table for this mode (e.g. AM/FM, where SL is the low cut).
+                        qInfo(logRig()) << "Not sending filter width" << width << "- no width table for mode" << m.name;
+                        return;
                     }
-                    else if (m.mk == modeCW || m.mk == modeCW_R)
-                    {
-                        if (width < 60)
-                            val = 0;
-                        else if (width < 100)
-                            val = 1;
-                        else if (width >= 100 && width < 600)
-                            val = width / 50;
-                        else if (width >= 600 && width < 1500)
-                            val = (width / 100) + 5;
-                        else
-                            val = (width / 500) + 13;
-
-                    }
-                    else if (m.mk == modeRTTY || m.mk == modeRTTY_R)
-                    {
-                        if (width < 1000)
-                            val = (width / 50) - 5;
-                        else
-                            val = (width / 500) + 4;
-                    }
-                    else if (m.mk == modePSK || m.mk == modePSK_R)
-                    {
-                        if (width < 60)
-                            val = 0;
-                        else if (width < 100)
-                            val = 1;
-                        else if (width >= 100 && width < 600)
-                            val = width / 50;
-                        else
-                            val = (width / 200) + 11;
-                    }
-                    //qInfo() << "Got filter width" << width << "original" << d.toUShort();
-                    payload.append(QString::number(val).rightJustified(cmd.bytes, QChar('0')).toLatin1());
+                    payload.append(QString::number(id).rightJustified(cmd.bytes, QChar('0')).toLatin1());
                 }
                 else if (func == funcCwPitch)
                 {

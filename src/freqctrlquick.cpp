@@ -821,14 +821,14 @@ void FreqCtrlQuick::mousePressEvent(QMouseEvent *event)
                 {
                     if (m_LRMouseFreqSel)
                     {
-                        incFreq();
+                        incFreq(true);
                     }
                     else
                     {
                         if (pt.y() < m_DigitInfo[i].dQRect.bottom() / 2) // top half?
-                            incFreq();
+                            incFreq(true);
                         else
-                            decFreq();                                   // bottom half
+                            decFreq(true);                                   // bottom half
                     }
                 }
             }
@@ -842,7 +842,7 @@ void FreqCtrlQuick::mousePressEvent(QMouseEvent *event)
             {
                 if (m_LRMouseFreqSel)
                 {
-                    decFreq();
+                    decFreq(true);
                 }
                 else
                 {
@@ -933,9 +933,9 @@ void FreqCtrlQuick::wheelEvent(QWheelEvent *event)
         {
             emit wheelTuning();
             if (numSteps > 0)
-                incFreq();
+                incFreq(true);
             else if (numSteps < 0)
-                decFreq();
+                decFreq(true);
         }
     }
     event->setAccepted(true);
@@ -1479,14 +1479,14 @@ void FreqCtrlQuick::incDigit()
 }
 
 // Increment the frequency by this digit active in edit mode
-void FreqCtrlQuick::incFreq()
+void FreqCtrlQuick::incFreq(bool fromMouse)
 {
     if (m_ActiveEditDigit >= 0)
     {
         if (m_DigitInfo[m_ActiveEditDigit].editmode)
         {
             m_freq += m_DigitInfo[m_ActiveEditDigit].incval;
-            zeroBelowTuningStep();
+            zeroBelowTuningStep(fromMouse);
             setFrequency(m_freq);
             m_LastEditDigit = m_ActiveEditDigit;
         }
@@ -1539,14 +1539,14 @@ void FreqCtrlQuick::decDigit()
 }
 
 // Decrement the frequency by this digit active in edit mode
-void FreqCtrlQuick::decFreq()
+void FreqCtrlQuick::decFreq(bool fromMouse)
 {
     if (m_ActiveEditDigit >= 0)
     {
         if (m_DigitInfo[m_ActiveEditDigit].editmode)
         {
             m_freq -= m_DigitInfo[m_ActiveEditDigit].incval;
-            zeroBelowTuningStep();
+            zeroBelowTuningStep(fromMouse);
             setFrequency(m_freq);
             m_LastEditDigit = m_ActiveEditDigit;
         }
@@ -1555,16 +1555,22 @@ void FreqCtrlQuick::decFreq()
 
 // When enabled, set digits below the tuning step to zero, but only when the
 // active digit is at or above the tuning step and below the MHz digit.
-void FreqCtrlQuick::zeroBelowTuningStep()
+// For mouse clicks and scrolling, the digits below the digit under the
+// mouse are zeroed as well (still only below the MHz digit).
+void FreqCtrlQuick::zeroBelowTuningStep(bool fromMouse)
 {
-    if (!m_ResetLowerDigits || m_TuningStep < 2 || m_ActiveEditDigit < 0)
+    if (!m_ResetLowerDigits || m_ActiveEditDigit < 0)
         return;
 
     const qint64 weight = m_DigitInfo[m_ActiveEditDigit].weight;
-    if (weight < m_TuningStep || weight >= 1000000)
+    if (weight >= 1000000)
         return;
 
-    m_freq -= m_freq % m_TuningStep;
+    if (fromMouse && weight > 1)
+        m_freq -= m_freq % weight;
+
+    if (m_TuningStep >= 2 && weight >= m_TuningStep)
+        m_freq -= m_freq % m_TuningStep;
 }
 
 // Clear the selected digit and the digits below (i.e. set them to 0)

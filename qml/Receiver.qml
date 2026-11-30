@@ -469,10 +469,10 @@ Control {
 
                                 frequency: controller ? controller.frequencyA : 0
 
-                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "#1f1d1d"
-                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "white"
-                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "gray"
-                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#434343"
+                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "black"
+                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "#ff7800"
+                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "#604401"
+                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#604401"
                                 highlightColor: MainController.settings ? MainController.settings.options["Color.FreqHighlight"] : "#5a5a5a"
                                 fontName: MainController.settings ? MainController.settings.options["Interface.FreqFont"] : ""
                                 resetLowerDigits: controller ? controller.tuningFloorZeros : false
@@ -644,10 +644,10 @@ Control {
 
                                 frequency: controller ? controller.frequencyB : 0
 
-                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "#1f1d1d"
-                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "white"
-                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "gray"
-                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#434343"
+                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "black"
+                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "#ff7800"
+                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "#604401"
+                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#604401"
                                 highlightColor: MainController.settings ? MainController.settings.options["Color.FreqHighlight"] : "#5a5a5a"
                                 fontName: MainController.settings ? MainController.settings.options["Interface.FreqFont"] : ""
                                 resetLowerDigits: controller ? controller.tuningFloorZeros : false
@@ -2528,7 +2528,7 @@ Control {
         bandPanel.open = boolReceiverSetting("BandDrawerOpen", bandPanel.locked) || bandPanel.locked
         bandPanel.slide = bandPanel.open ? bandPanel.width : 0
 
-        sidePanel.locked = boolReceiverSetting("ControlDrawerLocked", false)
+        sidePanel.locked = boolReceiverSetting("ControlDrawerLocked", root.receiverIndex === 0)
         sidePanel.open = boolReceiverSetting("ControlDrawerOpen", sidePanel.locked) || sidePanel.locked
         sidePanel.slide = sidePanel.open ? sidePanel.width : 0
         root.receiverFullScreen = boolReceiverSetting("DetachedFullScreen", false)

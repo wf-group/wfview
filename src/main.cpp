@@ -941,7 +941,9 @@ int main(int argc, char *argv[])
 #endif
     qRegisterMetaType<QList<radio_cap_packet>>();
     qRegisterMetaType<networkStatus>();
+#ifdef WFSHARE_SUPPORT
     qRegisterMetaType<IaxStats>();
+#endif
     qRegisterMetaType<networkAudioLevels>();
     qRegisterMetaType<codecType>();
     qRegisterMetaType<errorType>();

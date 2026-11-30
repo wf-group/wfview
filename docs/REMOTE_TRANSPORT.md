@@ -20,6 +20,26 @@ It separates payload type with `RadioTransportChannel` values such as
 because Icom and Yaesu use several UDP-like channels, while Kenwood LAN is
 currently closer to a TCP stream.
 
+## Building with wfshare
+
+wfshare is not compiled into wfview by default. To include it, pass
+`CONFIG+=wfshare` to qmake:
+
+```sh
+qmake "CONFIG+=wfshare" ../wfview.pro
+make -j
+```
+
+This adds the IAX sources (`iaxclientsession.cpp`, `iaxradiotransport.cpp`) and
+defines `WFSHARE_SUPPORT`. Without it, the "wfshare Remote Access" group in
+Settings › Experimental is hidden and wfshare stays off even if a saved
+`Experimental/WfShareEnabled=true` setting is present. That saved value is kept
+as it is, so switching back to a wfshare build turns the feature on again. Re-run qmake
+after changing `CONFIG`.
+
+wfserver always builds with wfshare support (`wfserver.pro` defines
+`WFSHARE_SUPPORT` unconditionally), so no extra flag is needed there.
+
 ## wfshare Encapsulation
 
 wfshare should encapsulate radio payloads as opaque channel frames. For

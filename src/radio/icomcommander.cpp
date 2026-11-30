@@ -4,7 +4,10 @@
 #include "audiohandler.h"
 #include "audiopacketcodec.h"
 #include "icomscopeframeassembler.h"
+#include "radiotransport.h"
+#ifdef WFSHARE_SUPPORT
 #include "iaxradiotransport.h"
+#endif
 #include "rigidentities.h"
 #include "logcategories.h"
 #include "printhex.h"
@@ -33,6 +36,7 @@ QString civDebugHex(const QByteArray &data)
     return QString::fromLatin1(data.toHex(' ')).toUpper();
 }
 
+#ifdef WFSHARE_SUPPORT
 void applyIaxStatsToNetworkStatus(const IaxStats &stats, networkStatus *status)
 {
     if (status == nullptr)
@@ -48,6 +52,7 @@ void applyIaxStatsToNetworkStatus(const IaxStats &stats, networkStatus *status)
                           .arg(stats.oSeqnoGaps, 3)
                           .arg(stats.invalidIaxFrames, 3);
 }
+#endif
 
 }
 
@@ -230,6 +235,18 @@ void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
                                      quint16 port, QString username, QString password, QString calledNumber,
                                      audioSetup rxSetup, audioSetup txSetup)
 {
+#ifndef WFSHARE_SUPPORT
+    Q_UNUSED(rigList)
+    Q_UNUSED(rigCivAddr)
+    Q_UNUSED(host)
+    Q_UNUSED(port)
+    Q_UNUSED(username)
+    Q_UNUSED(password)
+    Q_UNUSED(calledNumber)
+    Q_UNUSED(rxSetup)
+    Q_UNUSED(txSetup)
+    qWarning(logRig()) << "wfshare support was not compiled into this build (qmake CONFIG+=wfshare)";
+#else
     this->rigList = rigList;
     civAddr = rigCivAddr;
     usingNativeLAN = false;
@@ -346,6 +363,7 @@ void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
     endpoint.password = password;
     endpoint.options.insert(QStringLiteral("calledNumber"), calledNumber);
     wfShareTransport->connectTransport(endpoint);
+#endif
 }
 
 void icomCommander::setLocalAudioVolume(quint8 level)
@@ -447,7 +465,9 @@ void icomCommander::closeWfShare()
 
     wfShareAudioRxFrames = 0;
     wfShareAudioTxFrames = 0;
+#ifdef WFSHARE_SUPPORT
     wfShareStats = IaxStats();
+#endif
     wfShareStatus = networkStatus();
 }
 

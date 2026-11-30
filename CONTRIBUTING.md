@@ -12,14 +12,14 @@ If you wish to make a source-code change to wfview:
 4. If you used AI, follow the AI guidelines below. 
 5. Create a github account. 
 6. Create an [Issue](https://github.com/wf-group/wfview/issues), so that we may expect your PR. This is also a chance for the wfview team to see if it might be an issue we have already addressed. Write your issue (and PR) to be read by a human.
-7. Please limit the rate of issue and PR creation. Combine similar issues and PRs together by theme or section of code. We human-audit all submitted code, so be aware of the limitations of our time. 
+7. Please limit the rate of issue and PR creation. Combine similar issues and PRs together by theme or section of code. We human-audit all submitted code, so be aware of the limitations of our time. Do not combine unrelated code changes together. Don't throw in small fixes for unrelated items together. 
 8. If your Issue includes changes to the appearance of the application, show some screenshots to demonstrate what you're considering.
 9. Update the language translations if possible. wfview includes [a tool](tools/wfview_translate.py) for this which uses a google translate API to run. The Google Translate API is basically free of charge for small works (ie, under 500,000 words). The tool can be run to only update the untranslated words, in bulk, for each language. 
 10. After creating the Issue, and optionally after a day of delay for contemplation, [open the PR](https://github.com/wf-group/wfview/pulls). 
 
 ## Coding Philosophy 
 
-1. Rig agnostic: we want to keep the vast majority of wfview free from manufacturer-specific or rig-specific code branching. If you discover something within the main bulk of wfview that needs to work differently for a radio, see about adding that difference to rigCaps and then into either the manufacturer-specific driver or into the rig files (and also into Rig Creator).
+1. Rig agnostic: we want to keep the vast majority of wfview free from manufacturer-specific or rig-specific code branching. If you discover something within the main bulk of wfview that needs to work differently for a radio, see about adding that difference to rigCaps and then into either the manufacturer-specific driver ('commander' as we call them) or into the rig files (and also into Rig Creator). Do not flood wfview with manufacturer-specific code! 
 2. Sensitivities: wfview contains code that was fought hard for. Please keep that in mind. Don't change code that you don't understand or cannot test. "Touch nothing but the lamp" is your guidance here. 
 3. Works for everyone: We want the experience of wfview to be quite similar for all operating systems, desktop environments, and radios. Try and use Qt's built-in OS-agnostic helpers for things like file paths. Exceptions include OS-specific font, color, and file handling dialogs, for example. 
 4. MCP: The MCP server is your built-in runtime path into the guts of wfview for an agent to help you debug and diagnose issues. Make good use of it! Examine the timing, errors, cache state, and so on while running. If you add a feature that could use some monitoring during runtime, consider an MCP hook. MCP is a compile-time option, and to the extent possible, your MCP additions should be as well. 
