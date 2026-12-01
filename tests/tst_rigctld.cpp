@@ -21,6 +21,9 @@ private slots:
     void queuesStopMorse();
     void pauseDoesNotBlockEventLoop();
     void closesClientThatNeverSendsNewline();
+    void getClockAnswersFromTheRigsReading();
+    void getClockWaitsForTheRig();
+    void getClockNeedsAClock();
 
 private:
     QByteArray sendRigctlLine(const QByteArray& line);
@@ -201,6 +204,44 @@ void RigCtlDTest::closesClientThatNeverSendsNewline()
         QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
     }
     QCOMPARE(socket.state(), QAbstractSocket::UnconnectedState);
+}
+
+// get_clock answers with the rig's date, time and UTC offset as the rig sent
+// them, in Hamlib's format; never with this computer's clock.
+void RigCtlDTest::getClockAnswersFromTheRigsReading()
+{
+    caps.commands.insert(funcDate, funcType(funcDate, QStringLiteral("System Date"), QByteArray(), 0, 0, false, false, true, true, 0, false));
+    caps.commands.insert(funcTime, funcType(funcTime, QStringLiteral("System Time"), QByteArray(), 0, 0, false, false, true, true, 0, false));
+    caps.commands.insert(funcUTCOffset, funcType(funcUTCOffset, QStringLiteral("UTC Offset"), QByteArray(), 0, 0, false, false, true, true, 0, false));
+    queue->receiveValue(funcDate, QVariant::fromValue<datekind>(datekind{2031, 12, 31}), 0);
+    queue->receiveValue(funcTime, QVariant::fromValue<timekind>(timekind{23, 59, false}), 0);
+    queue->receiveValue(funcUTCOffset, QVariant::fromValue<timekind>(timekind{5, 30, true}), 0);
+
+    const QByteArray response = sendRigctlLine("+\\get_clock");
+    caps.commands.remove(funcDate);
+    caps.commands.remove(funcTime);
+    caps.commands.remove(funcUTCOffset);
+    QVERIFY2(response.contains("RPRT 0"), response.constData());
+    QVERIFY2(response.contains("2031-12-31T23:59:00.000-05:30"), response.constData());
+}
+
+// Before the rig has sent its clock there is nothing to answer with: the
+// client gets a timeout and asks again.
+void RigCtlDTest::getClockWaitsForTheRig()
+{
+    caps.commands.insert(funcDate, funcType(funcDate, QStringLiteral("System Date"), QByteArray(), 0, 0, false, false, true, true, 0, false));
+    caps.commands.insert(funcTime, funcType(funcTime, QStringLiteral("System Time"), QByteArray(), 0, 0, false, false, true, true, 0, false));
+
+    const QByteArray response = sendRigctlLine("\\get_clock");
+    caps.commands.remove(funcDate);
+    caps.commands.remove(funcTime);
+    QVERIFY2(response.contains("RPRT -5"), response.constData());
+}
+
+void RigCtlDTest::getClockNeedsAClock()
+{
+    const QByteArray response = sendRigctlLine("\\get_clock");
+    QVERIFY2(response.contains("RPRT -4"), response.constData());
 }
 
 int runRigCtlDTests(int argc, char **argv)

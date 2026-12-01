@@ -771,36 +771,7 @@ void rigCtlClient::processCommands()
                 }
                 else if (commands_list[i].sstr == 0xf9)
                 {
-                    QDate currentDate = QDate::currentDate();
-                    timekind currentTime{static_cast<quint8>(QTime::currentTime().hour()), static_cast<quint8>(QTime::currentTime().minute()), false};
-                    timekind utcOffset{0, 0, false};
-
-                    if (rigCaps->commands.contains(funcDate)) {
-                        const cacheItem dateItem = queue->getCache(funcDate, 0);
-                        if (dateItem.value.canConvert<datekind>()) {
-                            const datekind d = dateItem.value.value<datekind>();
-                            currentDate = QDate(d.year, d.month, d.day);
-                        }
-                    }
-                    if (rigCaps->commands.contains(funcTime)) {
-                        const cacheItem timeItem = queue->getCache(funcTime, 0);
-                        if (timeItem.value.canConvert<timekind>())
-                            currentTime = timeItem.value.value<timekind>();
-                    }
-                    if (rigCaps->commands.contains(funcUTCOffset)) {
-                        const cacheItem offsetItem = queue->getCache(funcUTCOffset, 0);
-                        if (offsetItem.value.canConvert<timekind>())
-                            utcOffset = offsetItem.value.value<timekind>();
-                    }
-
-                    response.append(QString("%1T%2:%3:00.000%4%5:%6")
-                                        .arg(currentDate.toString("yyyy-MM-dd"))
-                                        .arg(currentTime.hours, 2, 10, QChar('0'))
-                                        .arg(currentTime.minutes, 2, 10, QChar('0'))
-                                        .arg(utcOffset.isMinus ? "-" : "+")
-                                        .arg(utcOffset.hours, 2, 10, QChar('0'))
-                                        .arg(utcOffset.minutes, 2, 10, QChar('0')));
-                    ret = RIG_OK;
+                    ret = getClock(response);
                     break;
                 }
                 else if (commands_list[i].sstr == 0xf8)
@@ -2122,6 +2093,51 @@ QStringList rigCtlClient::buildPrefixes(commandStruct cmd,bool extended)
             prefixes.append("");
     }
     return prefixes;
+}
+
+// get_clock in Hamlib's format, from the rig's date, time and UTC offset in the
+// cache. Reading the cache asks the rig again once the value is a few seconds old;
+// a value the rig has not sent yet answers RIG_ETIMEOUT, so the client retries.
+int rigCtlClient::getClock(QStringList& response)
+{
+    if (rigCaps == nullptr)
+        return -RIG_EINVAL;
+    if (!rigCaps->commands.contains(funcDate) || !rigCaps->commands.contains(funcTime))
+        return -RIG_ENIMPL;
+
+    const bool hasOffset = rigCaps->commands.contains(funcUTCOffset);
+    const cacheItem d = queue->getCache(funcDate, 0);
+    const cacheItem t = queue->getCache(funcTime, 0);
+    const cacheItem o = hasOffset ? queue->getCache(funcUTCOffset, 0) : cacheItem();
+    if (d.value.userType() != qMetaTypeId<datekind>() || t.value.userType() != qMetaTypeId<timekind>()
+        || (hasOffset && o.value.userType() != qMetaTypeId<timekind>()))
+        return -RIG_ETIMEOUT;
+
+    const datekind dk = d.value.value<datekind>();
+    const timekind tk = t.value.value<timekind>();
+    QDate date(dk.year, dk.month, dk.day);
+    if (!date.isValid() || tk.hours > 23 || tk.minutes > 59)
+        return -RIG_EIO;
+
+    // The time is as of the rig's reply, or of the set that wrote it (set_clock,
+    // or setting the radio's time on connect): move it on by the whole minutes since.
+    QDateTime asOf = t.reply;
+    if (t.req.isValid() && (!asOf.isValid() || t.req > asOf))
+        asOf = t.req;
+    qint64 minutes = tk.hours * 60 + tk.minutes;
+    if (asOf.isValid())
+        minutes += qMax<qint64>(0, asOf.secsTo(QDateTime::currentDateTime())) / 60;
+    date = date.addDays(minutes / (24 * 60));
+    const QTime time(int(minutes % (24 * 60)) / 60, int(minutes % 60));
+
+    timekind off{0, 0, false};
+    if (hasOffset)
+        off = o.value.value<timekind>();
+    response.append(QString("%1T%2:00.000%3%4:%5")
+                        .arg(date.toString("yyyy-MM-dd"), time.toString("HH:mm"), off.isMinus ? "-" : "+")
+                        .arg(off.hours, 2, 10, QChar('0'))
+                        .arg(off.minutes, 2, 10, QChar('0')));
+    return RIG_OK;
 }
 
 int rigCtlClient::power2mW(QStringList& response, bool extended, const commandStruct cmd, QStringList params )
