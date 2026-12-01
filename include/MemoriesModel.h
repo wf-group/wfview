@@ -66,7 +66,7 @@ public:
     bool isScanning() const { return m_scanning; }
     QString statusText() const { return m_statusText; }
     QStringList groupNames() const { return m_groupNames; }
-    int currentGroup() const { return m_currentGroup; }
+    int currentGroup() const { return m_currentGroupIndex; }
     bool hasMemoryGroups() const { return m_hasMemoryGroups; }
     bool canScan() const { return m_canScan; }
     bool memoryModeActive() const { return m_memoryModeActive; }
@@ -243,7 +243,9 @@ private:
     int m_visibleColumns = 1;
     int m_progress = 0;
     int m_maxProgress = 100;
-    int m_currentGroup = 0;
+    int m_currentGroup = 0;        // Group number sent to the radio (or MEMORY_SATGROUP)
+    int m_currentGroupIndex = 0;   // Index into m_groupNames, as shown in the QML combo
+    QVector<int> m_groupIds;       // Group number for each entry in m_groupNames
     int m_groupMemories = 0;
     quint32 m_lastMemoryRequested = 0; // Must be unsigned int
     int m_timeoutCount = 0;

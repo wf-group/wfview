@@ -248,14 +248,20 @@ void MemoriesModel::initializeModel()
     // Setup memory groups
     m_hasMemoryGroups = m_rigCaps->memGroups > 1;
     m_groupNames.clear();
+    m_groupIds.clear();
     m_groupNames.append("Memory Group");
+    m_groupIds.append(0);
 
+    // The combo index is not the group number: groups start at memStart
+    // (0 on the IC-R8600, 1 on the IC-9700) and Satellite is MEMORY_SATGROUP.
     for (int i = m_rigCaps->memStart; i <= m_rigCaps->memGroups; i++) {
         m_groupNames.append(QString("Group %1").arg(i, 2, 10, QChar('0')));
+        m_groupIds.append(i);
     }
 
     if (m_rigCaps->satMemories && m_rigCaps->commands.contains(funcSatelliteMode)) {
         m_groupNames.append("Satellite");
+        m_groupIds.append(MEMORY_SATGROUP);
     }
 
     m_maxProgress = m_rigCaps->memories;
@@ -278,12 +284,12 @@ void MemoriesModel::populate()
         return;
     }
 
-    const int group = (m_groupNames.count() > 1) ? 1 : 0;
-    if (group != m_currentGroup) {
-        setCurrentGroup(group);
+    const int index = (m_groupNames.count() > 1) ? 1 : 0;
+    if (index != m_currentGroupIndex) {
+        setCurrentGroup(index);
     } else if (!m_loading && m_memories.isEmpty()) {
         // Nothing was loaded previously (for example a timeout right after connecting).
-        loadGroup(group);
+        loadGroup(m_currentGroup);
     }
 }
 
@@ -724,15 +730,25 @@ void MemoriesModel::setCanEdit(bool canEdit)
     }
 }
 
-void MemoriesModel::setCurrentGroup(int group)
+void MemoriesModel::setCurrentGroup(int index)
 {
-    if (m_currentGroup == group)
+    if (index < 0 || index >= m_groupIds.size())
         return;
 
-    m_currentGroup = group;
+    // Entry 0 is only a title when the radio has groups; snap the combo back.
+    if (index == 0 && m_groupIds.size() > 1) {
+        emit currentGroupChanged();
+        return;
+    }
+
+    if (m_currentGroupIndex == index)
+        return;
+
+    m_currentGroupIndex = index;
+    m_currentGroup = m_groupIds.at(index);
     emit currentGroupChanged();
 
-    loadGroup(group);
+    loadGroup(m_currentGroup);
 }
 
 void MemoriesModel::loadGroup(int group)
@@ -1695,8 +1711,10 @@ void MemoriesModel::loadNextMemory()
         m_queue->add(priorityImmediate, queueItem(funcSatelliteMemory,
                                                   QVariant::fromValue<ushort>(m_lastMemoryRequested & 0xffff)));
     } else {
+        // Keep the group in the upper 16 bits; rigs whose MemFormat has an 'a' field
+        // (IC-9700, IC-R8600, IC-705...) send it as part of the request.
         m_queue->add(priorityImmediate, queueItem(funcMemoryContents,
-                                                  QVariant::fromValue<uint>(m_lastMemoryRequested & 0xffff)));
+                                                  QVariant::fromValue<uint>(m_lastMemoryRequested)));
 
         if (m_rigCaps->commands.contains(funcMemoryTag)) {
             m_queue->add(priorityImmediate, queueItem(funcMemoryTag,
