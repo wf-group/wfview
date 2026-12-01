@@ -25,5 +25,6 @@
   </screenshots>
   <url type="homepage">https://wfview.org</url>
   <url type="bugtracker">https://github.com/wf-group/wfview/issues</url>
+  <url type="vcs-browser">https://github.com/wf-group/wfview</url>
   <content_rating type="oars-1.1"/>
 </component>
