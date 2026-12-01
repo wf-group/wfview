@@ -1295,6 +1295,23 @@ int rigCtlClient::getCommand(QStringList& response, bool extended, const command
 
     if (((cmd.flags & ARG_IN) == ARG_IN) && params.size())
     {
+        // set_powerstat goes the way of the power button: a rig that is off does not
+        // answer CI-V and wakes up only behind the preamble powerOn() sends, which a
+        // queued Power Control set lacks. As in Hamlib's Icom backend, only
+        // RIG_POWER_ON (1) switches the rig on; any other status switches it off.
+        if (func == funcPowerControl)
+        {
+            bool ok = false;
+            const int status = params[0].toInt(&ok);
+            if (!ok || parent == nullptr)
+                return -RIG_EINVAL;
+            if (status == 1)
+                emit parent->sendPowerOn();
+            else
+                emit parent->sendPowerOff();
+            return RIG_OK;
+        }
+
         // We are expecting a second argument to the command as it is a set
         QVariant val;
         ret = RIG_OK;
