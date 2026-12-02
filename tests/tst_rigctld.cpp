@@ -23,6 +23,7 @@ private slots:
     void closesClientThatNeverSendsNewline();
     void setPowerstatPressesPowerButton_data();
     void setPowerstatPressesPowerButton();
+    void setPowerstatRejectsBadStatus_data();
     void setPowerstatRejectsBadStatus();
 
 private:
@@ -224,7 +225,7 @@ void RigCtlDTest::closesClientThatNeverSendsNewline()
 
 // set_powerstat must reach the rig the way the power button does (powerOn()
 // sends the wake-up preamble a switched-off rig needs), not as a queued
-// Power Control set. Only RIG_POWER_ON (1) switches on, as in Hamlib's Icom backend.
+// Power Control set. ON (1) and OPERATE (4) switch on, OFF (0) and STANDBY (2) off.
 void RigCtlDTest::setPowerstatPressesPowerButton_data()
 {
     QTest::addColumn<QByteArray>("line");
@@ -233,7 +234,7 @@ void RigCtlDTest::setPowerstatPressesPowerButton_data()
     QTest::newRow("on") << QByteArray("\\set_powerstat 1") << true;
     QTest::newRow("off") << QByteArray("\\set_powerstat 0") << false;
     QTest::newRow("standby") << QByteArray("\\set_powerstat 2") << false;
-    QTest::newRow("operate") << QByteArray("\\set_powerstat 4") << false;
+    QTest::newRow("operate") << QByteArray("\\set_powerstat 4") << true;
 }
 
 void RigCtlDTest::setPowerstatPressesPowerButton()
@@ -251,12 +252,22 @@ void RigCtlDTest::setPowerstatPressesPowerButton()
     QVERIFY(!powerControlQueued());
 }
 
+void RigCtlDTest::setPowerstatRejectsBadStatus_data()
+{
+    QTest::addColumn<QByteArray>("line");
+
+    QTest::newRow("not a number") << QByteArray("\\set_powerstat on");
+    QTest::newRow("unknown") << QByteArray("\\set_powerstat 8");
+    QTest::newRow("no such status") << QByteArray("\\set_powerstat 3");
+}
+
 void RigCtlDTest::setPowerstatRejectsBadStatus()
 {
+    QFETCH(QByteArray, line);
     QSignalSpy powerOn(&server, &rigCtlD::sendPowerOn);
     QSignalSpy powerOff(&server, &rigCtlD::sendPowerOff);
 
-    const QByteArray response = sendRigctlLine("\\set_powerstat on");
+    const QByteArray response = sendRigctlLine(line);
     QVERIFY2(response.contains("RPRT -1"), response.constData());
     QCOMPARE(powerOn.count(), 0);
     QCOMPARE(powerOff.count(), 0);

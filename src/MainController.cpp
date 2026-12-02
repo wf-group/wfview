@@ -2246,11 +2246,12 @@ void MainController::powerOff()
 }
 
 // rigctld's get_powerstat reads the cache, and no rig polls its power state, so
-// the power button records it the way a queued set records its value.
+// the power button records it there, as icomCommander does when it sees the rig
+// come and go. receiveValue() takes the queue's mutex, with a timeout.
 void MainController::recordPowerState(bool on)
 {
     if (queue != nullptr)
-        queue->updateCache(false, funcPowerControl, QVariant::fromValue<bool>(on), 0);
+        queue->receiveValue(funcPowerControl, QVariant::fromValue<bool>(on), 0);
 }
 
 void MainController::toggleTransmit()
