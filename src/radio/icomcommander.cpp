@@ -1834,6 +1834,11 @@ void icomCommander::parseCommand()
         receiver = queue->getState().receiver;
     }
 
+    // The clock belongs to the rig, not to a receiver: keep it where rigctld's
+    // get_clock looks, also when the sub band is selected on a rig without command 29.
+    if (func == funcDate || func == funcTime || func == funcUTCOffset)
+        receiver = 0;
+
 
     freqt test;
     QVector<memParserFormat> memParser;
