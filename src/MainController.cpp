@@ -2236,11 +2236,22 @@ void MainController::buildUiSpecs()
 void MainController::powerOn()
 {
     emit sendPowerOn();
+    recordPowerState(true);
 }
 
 void MainController::powerOff()
 {
     emit sendPowerOff();
+    recordPowerState(false);
+}
+
+// rigctld's get_powerstat reads the cache, and no rig polls its power state, so
+// the power button records it there, as icomCommander does when it sees the rig
+// come and go. receiveValue() takes the queue's mutex, with a timeout.
+void MainController::recordPowerState(bool on)
+{
+    if (queue != nullptr)
+        queue->receiveValue(funcPowerControl, QVariant::fromValue<bool>(on), 0);
 }
 
 void MainController::toggleTransmit()
@@ -4286,6 +4297,8 @@ void MainController::setupRigCtlServer()
     rigCtl = new rigCtlD(this);
     rigCtl->setIntegerFreqs(prefs->rigCtlIntegerFreqs);
     connect(rigCtl, &rigCtlD::setPTT, this, &MainController::handleRigCtlTransmitRequested);
+    connect(rigCtl, &rigCtlD::sendPowerOn, this, &MainController::powerOn);
+    connect(rigCtl, &rigCtlD::sendPowerOff, this, &MainController::powerOff);
     if (rigCtl->startServer(prefs->rigCtlPort) < 0) {
         rigCtl->deleteLater();
         rigCtl = nullptr;
