@@ -583,6 +583,7 @@ private:
     void applyRxAudioProcPrefs(const rxAudioProcessingPrefs& p);
     void prepareRadioClockSync();
     void sendRadioClockSync();
+    void scheduleRadioClockRepeat();
     void setupClusterClient();
     void stopClusterClient();
     void applyClusterSettingsToClient(bool includeTcpEnable);
@@ -801,6 +802,8 @@ private:
     QHash<int, double> m_meterLevels;
     int m_meterLevelsRevision = 0;
     QTimer radioClockSyncTimer;
+    QTimer radioClockRepeatTimer;
+    bool radioClockSyncIsRepeat = false;
     timekind radioClockTime;
     datekind radioClockDate;
     timekind radioClockUtcOffset;

@@ -1061,6 +1061,7 @@ void SettingsController::load()
 
     prefs.useUTC = settings->value("UseUTC", defPrefs.useUTC).toBool();
     prefs.setRadioTime = settings->value("SetRadioTime", defPrefs.setRadioTime).toBool();
+    prefs.setRadioTimeInterval = settings->value("SetRadioTimeInterval", defPrefs.setRadioTimeInterval).toInt();
     prefs.setModSrcOnConnect = settings->value("SetModSrcOnConnect", defPrefs.setModSrcOnConnect).toBool();
     prefs.connectDataOffModSrc = settings->value("ConnectDataOffModSrc", defPrefs.connectDataOffModSrc).toInt();
     prefs.connectDataOnModSrc = settings->value("ConnectDataOnModSrc", defPrefs.connectDataOnModSrc).toInt();
@@ -1918,6 +1919,7 @@ void SettingsController::save()
 
     settings->setValue("UseUTC",prefs.useUTC);
     settings->setValue("SetRadioTime",prefs.setRadioTime);
+    settings->setValue("SetRadioTimeInterval", prefs.setRadioTimeInterval);
     settings->setValue("SetModSrcOnConnect", prefs.setModSrcOnConnect);
     settings->setValue("ConnectDataOffModSrc", prefs.connectDataOffModSrc);
     settings->setValue("ConnectDataOnModSrc", prefs.connectDataOnModSrc);
@@ -2536,6 +2538,7 @@ void SettingsController::setDefPrefs()
     defPrefs.manufacturer = manufIcom;
     defPrefs.useUTC = false;
     defPrefs.setRadioTime = false;
+    defPrefs.setRadioTimeInterval = 0;
     defPrefs.setModSrcOnConnect = false;
     defPrefs.connectDataOffModSrc = 0;
     defPrefs.connectDataOnModSrc = 0;
@@ -3733,6 +3736,9 @@ void SettingsController::buildBindings()
 
     WF_BOOL("Radio.SetRadioTime", prefs.setRadioTime,
             [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_setRadioTime)); });
+
+    WF_I32("Radio.SetRadioTimeInterval", prefs.setRadioTimeInterval,
+            [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_setRadioTimeInterval)); });
 
     WF_BOOL("Radio.SetModSrcOnConnect", prefs.setModSrcOnConnect,
             [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_modSrcOnConnect)); });

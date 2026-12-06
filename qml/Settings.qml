@@ -2542,6 +2542,23 @@ ApplicationWindow {
                                     onClicked: if (controller) controller.setOption("Radio.SetRadioTime", checked)
                                 }
 
+                                RowLayout {
+                                    Layout.leftMargin: 32
+                                    enabled: setRadioTimeChk.checked
+                                    Label { text: qsTr("and again every") }
+                                    SpinBox {
+                                        id: setRadioTimeIntervalSpin
+                                        from: 0
+                                        to: 1440
+                                        value: controller ? Math.max(0, Number(controller.options["Radio.SetRadioTimeInterval"]) || 0) : 0
+                                        editable: true
+                                        ToolTip.visible: hovered
+                                        ToolTip.text: qsTr("For a radio that stays connected: sets its clock again every so many minutes. 0 sets it on connect only.")
+                                        onValueModified: if (controller) controller.setOption("Radio.SetRadioTimeInterval", value)
+                                    }
+                                    Label { text: qsTr("minutes (0: on connect only)") }
+                                }
+
                                 MacroPref {
                                     label: qsTr("Execute macro")
                                     enableKey: "Radio.RunMacroOnConnect"
