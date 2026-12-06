@@ -436,8 +436,10 @@ ApplicationWindow {
     Dialog {
         id: unsavedSettingsDialog
         title: qsTr("Unsaved settings")
-        width: 480
-        height: 150
+        // Sized from the content (plus the layout's 16 px margins) so large
+        // system fonts do not push the buttons out of the dialog.
+        width: Math.max(480, implicitWidth + 32)
+        height: Math.max(150, implicitHeight + 32)
         x: Math.round((win.width - width) / 2)
         y: Math.round((win.height - height) / 2)
         visible: false
@@ -1285,7 +1287,15 @@ ApplicationWindow {
         modal: true
         closePolicy: Popup.NoAutoClose
 
-        property var problems: []
+        // The problem rows are created once, when the window is built, and
+        // are never destroyed: only their text changes. Replacing a Repeater's
+        // model while the dialog is shown or closing (as on a reconnect with
+        // the same bad device) destroyed delegates that were still in use and
+        // crashed wfview. Problems beyond the last slot are folded into it.
+        readonly property int maxProblems: 6
+        property var headlines: ["", "", "", "", "", ""]
+        property var details: ["", "", "", "", "", ""]
+        property int problemCount: 0
 
         background: Rectangle {
             color: win.palette.window
@@ -1295,10 +1305,26 @@ ApplicationWindow {
         }
 
         function addProblem(headline, detail) {
-            var list = problems.slice()
-            list.push({ "headline": headline, "detail": detail })
-            problems = list
+            var h = headlines.slice()
+            var d = details.slice()
+            if (problemCount < maxProblems) {
+                h[problemCount] = headline
+                d[problemCount] = detail
+                problemCount++
+            } else {
+                var last = maxProblems - 1
+                d[last] = (d[last] !== "" ? d[last] + "\n\n" : "") + headline
+                          + (detail !== "" ? "\n" + detail : "")
+            }
+            headlines = h
+            details = d
             win.presentProblemDialog(audioDeviceProblemDialog)
+        }
+
+        function clearProblems() {
+            problemCount = 0
+            headlines = ["", "", "", "", "", ""]
+            details = ["", "", "", "", "", ""]
         }
 
         function present() {
@@ -1315,7 +1341,7 @@ ApplicationWindow {
         }
 
         onClosed: {
-            problems = []
+            clearProblems()
             if (!win.presentNextProblemDialog())
                 win.shrinkAfterDialog()
         }
@@ -1328,14 +1354,16 @@ ApplicationWindow {
             spacing: 12
 
             Repeater {
-                model: audioDeviceProblemDialog.problems
+                // Constant model: the slots are permanent.
+                model: audioDeviceProblemDialog.maxProblems
                 delegate: ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
+                    visible: index < audioDeviceProblemDialog.problemCount
 
                     Label {
                         Layout.fillWidth: true
-                        text: modelData.headline
+                        text: audioDeviceProblemDialog.headlines[index] || ""
                         horizontalAlignment: Text.AlignHCenter
                         font.bold: true
                         color: win.palette.windowText
@@ -1344,7 +1372,7 @@ ApplicationWindow {
                     Label {
                         Layout.fillWidth: true
                         visible: text !== ""
-                        text: modelData.detail
+                        text: audioDeviceProblemDialog.details[index] || ""
                         horizontalAlignment: Text.AlignHCenter
                         color: win.palette.windowText
                         wrapMode: Text.WordWrap
