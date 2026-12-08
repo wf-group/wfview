@@ -1,7 +1,7 @@
-# wfview
+# wfview™
 
 
-[wfview](https://github.com/wf-group/wfview) is an open-soure Ham Radio control application, serving both modern SDR and SDR-hybrid type radios as well as a variety of older radios. Wfview supports modern Kenwood, Icom, and Yaesu radios, and runs on Linux, macOS, and Windows operating systems.
+[wfview](https://github.com/wf-group/wfview)™ is an open-soure Ham Radio control application, serving both modern SDR and SDR-hybrid type radios as well as a variety of older radios. Wfview supports modern Kenwood, Icom, and Yaesu radios, and runs on Linux, macOS, and Windows operating systems.
 
 website - [WFVIEW](https://wfview.org/) wfview.org
 
@@ -25,7 +25,7 @@ Links for Developers:
 - [GitHub beta builds (macOS and linux AppImage)](https://github.com/wf-group/wfview/releases)
 
 
-wfview is copyright 2017-2026 Elliott H. Liggett (W6EL) and Phil Taylor (M0VSE). All rights reserved. wfview source code is licensed via the GNU GPLv3.
+wfview is copyright 2017-2026 Elliott H. Liggett (W6EL) and Phil Taylor (M0VSE). All rights reserved. wfview source code is licensed via the GNU GPLv3. "wfview" and the "W" logo are trademarks of Elliott H. Liggett. 
 
 ## Credits and 3rd party code
 

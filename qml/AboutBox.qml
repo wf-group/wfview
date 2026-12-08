@@ -20,7 +20,7 @@ Item {
     // Helper function to build the about text
     function buildAboutText() {
         let head = "<html><head></head><body>";
-        let copyright = "Copyright 2017-2026 Elliott H. Liggett, W6EL and Phil E. Taylor, M0VSE. All rights reserved.<br/>wfview source code is <a href=\"https://github.com/wf-group/wfview/blob/main/LICENSE\">licensed</a> under the GNU GPLv3.";
+        let copyright = "Copyright 2017-2026 Elliott H. Liggett, W6EL and Phil E. Taylor, M0VSE. All rights reserved. 'wfview' and the 'W' logo are trademarks of Elliott H. Liggett.<br/>wfview source code is <a href=\"https://github.com/wf-group/wfview/blob/main/LICENSE\">licensed</a> under the GNU GPLv3.";
         let scm = "<br/><br/>Source code and issues managed by Roeland Jansen, PA3MET";
         let doctest = "<br/><br/>Testing and development mentorship from Jim Nijkamp, PA8E.";
         
@@ -170,7 +170,9 @@ Item {
             icon.source: "qrc:/resources/wfview.png"  // or use Image if resource path differs
             icon.width: 128
             icon.height: 128
-            
+            // Disable the style's icon tinting so the logo keeps its colors
+            icon.color: "transparent"
+
             background: Rectangle {
                 color: "transparent"
             }
@@ -199,7 +201,7 @@ Item {
             Layout.fillWidth: true
             Layout.leftMargin: 10
             Layout.rightMargin: 10
-            text: "wfview " + wfviewVersion
+            text: "wfview™ " + wfviewVersion
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
         }

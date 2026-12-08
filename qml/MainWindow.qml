@@ -2835,7 +2835,7 @@ ApplicationWindow {
         id: aboutDialog
         width: 700
         height: 621
-        title: qsTr("About wfview")
+        title: qsTr("About wfview™")
         modal: true
         x: Math.round((win.width - width) / 2)
         y: Math.round((win.height - height) / 2)
