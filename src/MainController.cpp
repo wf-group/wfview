@@ -4863,6 +4863,7 @@ void MainController::disconnectRig()
     m_connectMacroTimer.stop();
     stopMacro();
     m_pttTimeoutTimer.stop();
+    stopRadioClockSync();
 
     // disconnect and delete
     resetTxAudioOwnership();
@@ -5403,6 +5404,7 @@ void MainController::receivePortError(errorType err)
     queue->interval(-1);
     m_rxPollInterval_ms = 0;
     setRigModelName(QString());
+    stopRadioClockSync();
     connStatus = connectionStatus_t::connDisconnected;
     emit connStatusChanged();
 }
@@ -5829,6 +5831,7 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
     {
         stopRadioServer();
         resetTxAudioOwnership();
+        stopRadioClockSync();
         setFooterMessageText(QString());
         setRigModelName(QString());
         connStatus = connectionStatus_t::connDisconnected;
@@ -7902,6 +7905,15 @@ void MainController::setFooterMessageText(const QString& text)
     emit footerMessageTextChanged();
 }
 
+void MainController::setFooterMessageText(const QString& text, int expireMs)
+{
+    // Shares the footer error expiry: the text is cleared after expireMs
+    // unless something newer has replaced it by then.
+    setFooterMessageText(text);
+    m_footerErrorText = text;
+    m_footerErrorTimer.start(expireMs);
+}
+
 void MainController::setRigModelName(const QString& modelName)
 {
     if (m_rigModelName == modelName)
@@ -7955,7 +7967,7 @@ void MainController::sendRadioClockSync()
         return;
     }
 
-    setFooterMessageText(tr("Setting radio clock now."));
+    setFooterMessageText(tr("Setting radio clock now."), 10000);
 
     if (rigCaps->commands.contains(funcUTCOffset))
         queue->add(priorityImmediate, queueItem(funcUTCOffset, QVariant::fromValue<timekind>(radioClockUtcOffset)));
@@ -7985,6 +7997,16 @@ void MainController::scheduleRadioClockRepeat()
     // prepareRadioClockSync() waits for the next minute boundary: start it half
     // a minute before the one setRadioTimeInterval minutes after this set.
     radioClockRepeatTimer.start(prefs->setRadioTimeInterval * 60000 - 30000);
+}
+
+void MainController::stopRadioClockSync()
+{
+    // Disconnected: drop any set waiting for its minute boundary and any
+    // pending repeat, so nothing from this connection carries into the next.
+    radioClockSyncTimer.stop();
+    radioClockRepeatTimer.stop();
+    waitingToSetRadioClock = false;
+    radioClockSyncIsRepeat = false;
 }
 
 void MainController::setStepSize(quint64 st)

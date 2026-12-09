@@ -534,6 +534,7 @@ private:
     void buildUiSpecs();
     void setRadioStatusText(const QString& text);
     void setFooterMessageText(const QString& text);
+    void setFooterMessageText(const QString& text, int expireMs);
     void setRigModelName(const QString& modelName);
     funcs modSourceCommand(int dataMode) const;
     const rigInput* findModSourceInput(int dataMode, int reg) const;
@@ -584,6 +585,7 @@ private:
     void prepareRadioClockSync();
     void sendRadioClockSync();
     void scheduleRadioClockRepeat();
+    void stopRadioClockSync();
     void setupClusterClient();
     void stopClusterClient();
     void applyClusterSettingsToClient(bool includeTcpEnable);
@@ -649,7 +651,8 @@ private:
 
     QString windowTitle = "wfview";
     QString m_footerMessageText;
-    // Radio/port errors shown in the footer expire after this timer fires.
+    // Footer text set with an expiry (radio/port errors, transient notices)
+    // is cleared when this timer fires, unless it has been replaced.
     QTimer m_footerErrorTimer;
     QString m_footerErrorText;
     // Audio device warnings already shown for this connection (role:problem).
