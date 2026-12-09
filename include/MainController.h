@@ -533,8 +533,8 @@ private:
 #endif
     void buildUiSpecs();
     void setRadioStatusText(const QString& text);
-    void setFooterMessageText(const QString& text);
-    void setFooterMessageText(const QString& text, int expireMs);
+    // Footer text clears itself after expireSeconds (<= 0: kept until replaced).
+    void setFooterMessageText(const QString& text, int expireSeconds = 10);
     void setRigModelName(const QString& modelName);
     funcs modSourceCommand(int dataMode) const;
     const rigInput* findModSourceInput(int dataMode, int reg) const;
@@ -651,10 +651,8 @@ private:
 
     QString windowTitle = "wfview";
     QString m_footerMessageText;
-    // Footer text set with an expiry (radio/port errors, transient notices)
-    // is cleared when this timer fires, unless it has been replaced.
-    QTimer m_footerErrorTimer;
-    QString m_footerErrorText;
+    // Clears the footer text when its expiry runs out.
+    QTimer m_footerMessageTimer;
     // Audio device warnings already shown for this connection (role:problem).
     QSet<QString> m_reportedAudioProblems;
     // A serial port warning was already given (or deliberately skipped) for

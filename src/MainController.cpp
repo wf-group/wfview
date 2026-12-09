@@ -315,12 +315,11 @@ MainController::MainController(QString settingsFile, QString logFileName, bool d
     m_clusterOutputTimer.setSingleShot(true);
     m_clusterOutputTimer.setInterval(500);
     connect(&m_clusterOutputTimer, &QTimer::timeout, this, &MainController::clusterOutputTextChanged);
-    m_footerErrorTimer.setSingleShot(true);
-    connect(&m_footerErrorTimer, &QTimer::timeout, this, [this]() {
-        // Only clear the error if nothing newer has replaced it.
-        if (m_footerMessageText == m_footerErrorText)
-            setFooterMessageText(QString());
-        m_footerErrorText.clear();
+    // Every footer message restarts this timer, so when it fires the text
+    // shown is the one it was started for.
+    m_footerMessageTimer.setSingleShot(true);
+    connect(&m_footerMessageTimer, &QTimer::timeout, this, [this]() {
+        setFooterMessageText(QString());
     });
     radioClockSyncTimer.setSingleShot(true);
     // The clock is set on the minute: a coarse timer may fire up to 5% early,
@@ -5338,11 +5337,9 @@ void MainController::receivePortError(errorType err)
 
     const QString device = err.device.trimmed();
     if (!message.isEmpty()) {
-        m_footerErrorText = device.isEmpty()
-                                ? tr("ERROR: %1").arg(message)
-                                : tr("ERROR: %1: %2").arg(device, message);
-        setFooterMessageText(m_footerErrorText);
-        m_footerErrorTimer.start(20000);
+        setFooterMessageText(device.isEmpty()
+                                 ? tr("ERROR: %1").arg(message)
+                                 : tr("ERROR: %1: %2").arg(device, message));
     }
 
     if (!prefs || !prefs->wfShareEnabled)
@@ -5798,8 +5795,6 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
             detached[i] = m_settings->receiverSetting(i, QStringLiteral("Detached"), false).toBool();
         connStatus = connectionStatus_t::connConnected;
         // A successful connection supersedes any earlier connection errors.
-        m_footerErrorTimer.stop();
-        m_footerErrorText.clear();
         setFooterMessageText(QString());
         updateAudioRouteState();
         checkAudioDeviceConfiguration();
@@ -7896,22 +7891,21 @@ void MainController::setRadioStatusText(const QString& text)
     emit radioStatusTextChanged();
 }
 
-void MainController::setFooterMessageText(const QString& text)
+void MainController::setFooterMessageText(const QString& text, int expireSeconds)
 {
+    // The text is cleared after expireSeconds unless something newer
+    // replaces it first; expireSeconds <= 0 keeps it until replaced. Setting
+    // the same text again restarts its expiry.
+    if (text.isEmpty() || expireSeconds <= 0)
+        m_footerMessageTimer.stop();
+    else
+        m_footerMessageTimer.start(std::chrono::seconds(expireSeconds));
+
     if (m_footerMessageText == text)
         return;
 
     m_footerMessageText = text;
     emit footerMessageTextChanged();
-}
-
-void MainController::setFooterMessageText(const QString& text, int expireMs)
-{
-    // Shares the footer error expiry: the text is cleared after expireMs
-    // unless something newer has replaced it by then.
-    setFooterMessageText(text);
-    m_footerErrorText = text;
-    m_footerErrorTimer.start(expireMs);
 }
 
 void MainController::setRigModelName(const QString& modelName)
@@ -7967,7 +7961,7 @@ void MainController::sendRadioClockSync()
         return;
     }
 
-    setFooterMessageText(tr("Setting radio clock now."), 10000);
+    setFooterMessageText(tr("Setting radio clock now."));
 
     if (rigCaps->commands.contains(funcUTCOffset))
         queue->add(priorityImmediate, queueItem(funcUTCOffset, QVariant::fromValue<timekind>(radioClockUtcOffset)));
