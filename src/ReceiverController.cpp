@@ -2023,15 +2023,22 @@ void ReceiverController::setBand(availableBands b, bool u)
         if (u) {
             const bandType &t = *it;
             band = t;
-            if(t.bsr == 0)
+            if (t.bsr == 0 || !rigCaps->commands.contains(funcBandStackReg))
             {
-                qDebug(logGui()) << "requested to drop to band that does not have a BSR, using direct mode.";
+                // No BSR for this band, or the radio has no BSR command at all
+                // (a rig file may still list BSR codes per band), so tune
+                // directly to the middle of the band instead.
+                qDebug(logGui()) << "requested to drop to band without a usable BSR, using direct mode.";
                 freqt f;
                 f.Hz = (t.lowFreq+t.highFreq)/2.0;
                 f.MHzDouble = f.Hz/1000000.0;
                 f.VFO = activeVFO;
-                vfoCommandType t = queue->getVfoCommand(vfoMain,receiver,true);
-                queue->add(priorityImmediate,queueItem(t.freqFunc, QVariant::fromValue<freqt>(f),false,t.receiver));
+                // Use vfoA, as setFrequency() does: on radios without command 0x29
+                // (e.g. Kenwood) only vfoA/vfoB map to the selected/unselected
+                // freq commands, and vfoMain would give a funcFreqSet they lack.
+                vfoCommandType cmd = queue->getVfoCommand(vfoA,receiver,true);
+                if (cmd.freqFunc != funcNone)
+                    queue->add(priorityImmediate,queueItem(cmd.freqFunc, QVariant::fromValue<freqt>(f),false,cmd.receiver));
             } else {
                 awaitingBSR = true;
                 bsr.band = t.bsr;
@@ -2076,6 +2083,9 @@ void ReceiverController::receiveBSR(bandStackType& b)
 
 void ReceiverController::storeBsr()
 {
+    if (!rigCaps->commands.contains(funcBandStackReg))
+        return;
+
     // First find which band we are in    
     auto it = std::find_if(rigCaps->bands.begin(), rigCaps->bands.end(),
                            [&](const bandType &bt) {
