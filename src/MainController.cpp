@@ -315,15 +315,31 @@ MainController::MainController(QString settingsFile, QString logFileName, bool d
     m_clusterOutputTimer.setSingleShot(true);
     m_clusterOutputTimer.setInterval(500);
     connect(&m_clusterOutputTimer, &QTimer::timeout, this, &MainController::clusterOutputTextChanged);
-    m_footerErrorTimer.setSingleShot(true);
-    connect(&m_footerErrorTimer, &QTimer::timeout, this, [this]() {
-        // Only clear the error if nothing newer has replaced it.
-        if (m_footerMessageText == m_footerErrorText)
-            setFooterMessageText(QString());
-        m_footerErrorText.clear();
+    // Every footer message restarts this timer, so when it fires the text
+    // shown is the one it was started for.
+    m_footerMessageTimer.setSingleShot(true);
+    connect(&m_footerMessageTimer, &QTimer::timeout, this, [this]() {
+        setFooterMessageText(QString());
     });
     radioClockSyncTimer.setSingleShot(true);
+    // The clock is set on the minute: a coarse timer may fire up to 5% early,
+    // up to 3 s on the wait for the next minute, so the set would come early.
+    radioClockSyncTimer.setTimerType(Qt::PreciseTimer);
     connect(&radioClockSyncTimer, &QTimer::timeout, this, &MainController::sendRadioClockSync);
+    // "Set radio time on connect" can repeat every N minutes, for a rig that
+    // stays connected for days with a clock that drifts.
+    radioClockRepeatTimer.setSingleShot(true);
+    connect(&radioClockRepeatTimer, &QTimer::timeout, this, [this]() {
+        if (connStatus == connectionStatus_t::connConnected && prefs->setRadioTime
+                && prefs->setRadioTimeInterval > 0 && !waitingToSetRadioClock) {
+            radioClockSyncIsRepeat = true;
+            prepareRadioClockSync();
+        }
+    });
+    connect(m_settings.get(), &SettingsController::rsChanged, this, [this](SettingsController::prefRsItems items) {
+        if (items.testFlag(prefRsItem::rs_setRadioTime) || items.testFlag(prefRsItem::rs_setRadioTimeInterval))
+            scheduleRadioClockRepeat();
+    });
 
     connect(m_settings.get(), &SettingsController::colChanged, this, &MainController::colChanged);
     connect(m_settings.get(), &SettingsController::ifChanged, this, &MainController::ifChanged);
@@ -4846,6 +4862,7 @@ void MainController::disconnectRig()
     m_connectMacroTimer.stop();
     stopMacro();
     m_pttTimeoutTimer.stop();
+    stopRadioClockSync();
 
     // disconnect and delete
     resetTxAudioOwnership();
@@ -5320,11 +5337,9 @@ void MainController::receivePortError(errorType err)
 
     const QString device = err.device.trimmed();
     if (!message.isEmpty()) {
-        m_footerErrorText = device.isEmpty()
-                                ? tr("ERROR: %1").arg(message)
-                                : tr("ERROR: %1: %2").arg(device, message);
-        setFooterMessageText(m_footerErrorText);
-        m_footerErrorTimer.start(20000);
+        setFooterMessageText(device.isEmpty()
+                                 ? tr("ERROR: %1").arg(message)
+                                 : tr("ERROR: %1: %2").arg(device, message));
     }
 
     if (!prefs || !prefs->wfShareEnabled)
@@ -5386,6 +5401,7 @@ void MainController::receivePortError(errorType err)
     queue->interval(-1);
     m_rxPollInterval_ms = 0;
     setRigModelName(QString());
+    stopRadioClockSync();
     connStatus = connectionStatus_t::connDisconnected;
     emit connStatusChanged();
 }
@@ -5779,8 +5795,6 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
             detached[i] = m_settings->receiverSetting(i, QStringLiteral("Detached"), false).toBool();
         connStatus = connectionStatus_t::connConnected;
         // A successful connection supersedes any earlier connection errors.
-        m_footerErrorTimer.stop();
-        m_footerErrorText.clear();
         setFooterMessageText(QString());
         updateAudioRouteState();
         checkAudioDeviceConfiguration();
@@ -5812,6 +5826,7 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
     {
         stopRadioServer();
         resetTxAudioOwnership();
+        stopRadioClockSync();
         setFooterMessageText(QString());
         setRigModelName(QString());
         connStatus = connectionStatus_t::connDisconnected;
@@ -6885,6 +6900,7 @@ void MainController::setDefPrefs()
     defprefs->manufacturer = manufIcom;
     defprefs->useUTC = false;
     defprefs->setRadioTime = false;
+    defprefs->setRadioTimeInterval = 0;
     defprefs->forceVfoMode = true;
     defprefs->autoPowerOn=true;
 
@@ -7159,6 +7175,7 @@ void MainController::loadSettings(QString settingsFile)
 
     prefs->useUTC = settings->value("UseUTC", defprefs->useUTC).toBool();
     prefs->setRadioTime = settings->value("SetRadioTime", defprefs->setRadioTime).toBool();
+    prefs->setRadioTimeInterval = settings->value("SetRadioTimeInterval", defprefs->setRadioTimeInterval).toInt();
 
     prefs->rigCreatorEnable = settings->value("RigCreator",false).toBool();
     prefs->region = settings->value("Region",defprefs->region).toString();
@@ -7874,8 +7891,16 @@ void MainController::setRadioStatusText(const QString& text)
     emit radioStatusTextChanged();
 }
 
-void MainController::setFooterMessageText(const QString& text)
+void MainController::setFooterMessageText(const QString& text, int expireSeconds)
 {
+    // The text is cleared after expireSeconds unless something newer
+    // replaces it first; expireSeconds <= 0 keeps it until replaced. Setting
+    // the same text again restarts its expiry.
+    if (text.isEmpty() || expireSeconds <= 0)
+        m_footerMessageTimer.stop();
+    else
+        m_footerMessageTimer.start(std::chrono::seconds(expireSeconds));
+
     if (m_footerMessageText == text)
         return;
 
@@ -7946,6 +7971,36 @@ void MainController::sendRadioClockSync()
         queue->add(priorityHighest, queueItem(funcDate, QVariant::fromValue<datekind>(radioClockDate)));
 
     waitingToSetRadioClock = false;
+    radioClockSyncIsRepeat = false;
+    scheduleRadioClockRepeat();
+}
+
+void MainController::scheduleRadioClockRepeat()
+{
+    radioClockRepeatTimer.stop();
+    // A repeat already waiting for its minute boundary goes too: the setting
+    // has changed. The set on connect is left alone.
+    if (radioClockSyncIsRepeat && waitingToSetRadioClock) {
+        radioClockSyncTimer.stop();
+        waitingToSetRadioClock = false;
+        radioClockSyncIsRepeat = false;
+    }
+    if (connStatus != connectionStatus_t::connConnected || !prefs->setRadioTime || prefs->setRadioTimeInterval <= 0
+            || !rigCaps || !rigCaps->commands.contains(funcTime))
+        return;
+    // prepareRadioClockSync() waits for the next minute boundary: start it half
+    // a minute before the one setRadioTimeInterval minutes after this set.
+    radioClockRepeatTimer.start(prefs->setRadioTimeInterval * 60000 - 30000);
+}
+
+void MainController::stopRadioClockSync()
+{
+    // Disconnected: drop any set waiting for its minute boundary and any
+    // pending repeat, so nothing from this connection carries into the next.
+    radioClockSyncTimer.stop();
+    radioClockRepeatTimer.stop();
+    waitingToSetRadioClock = false;
+    radioClockSyncIsRepeat = false;
 }
 
 void MainController::setStepSize(quint64 st)
