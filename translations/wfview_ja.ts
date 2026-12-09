@@ -79,12 +79,12 @@
     <message>
         <location filename="../qml/AudioProcessing.qml" line="931"/>
         <source>Attack</source>
-        <translation>攻撃</translation>
+        <translation>アタック</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="932"/>
         <source>Hold</source>
-        <translation>所有</translation>
+        <translation>保持</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="935"/>
@@ -280,7 +280,7 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1079"/>
         <source>Bark bands</source>
-        <translation>樹皮帯</translation>
+        <translation>バーク帯域</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1080"/>
@@ -362,7 +362,7 @@ Audio passes through to the equalizer and output gain.</source>
         <location filename="../qml/AudioProcessing.qml" line="985"/>
         <location filename="../qml/AudioProcessing.qml" line="1140"/>
         <source>Enable</source>
-        <translation type="unfinished">有効</translation>
+        <translation>有効</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="800"/>
@@ -372,63 +372,63 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="808"/>
         <source>Waiting for audio (blocks: %1)</source>
-        <translation type="unfinished">音声を待機中（ブロック数： %1 ）</translation>
+        <translation>音声を待機中（ブロック数： %1 ）</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="897"/>
         <location filename="../qml/AudioProcessing.qml" line="1044"/>
         <source>Master Bypass</source>
-        <translation type="unfinished">マスターバイパス</translation>
+        <translation>マスター・バイパス</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="899"/>
         <source>Order</source>
-        <translation type="unfinished">注文</translation>
+        <translation>Order</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="922"/>
         <source>Noise Gate</source>
-        <translation type="unfinished">ノイズゲート</translation>
+        <translation>ノイズゲート</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="974"/>
         <source>Release</source>
-        <translation type="unfinished">リリース</translation>
+        <translation>解除</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="990"/>
         <source>Mute RX audio</source>
-        <translation type="unfinished">RX音声をミュート</translation>
+        <translation>受信音声を消音</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="997"/>
         <source>Level</source>
-        <translation type="unfinished">レベル</translation>
+        <translation>レベル</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1005"/>
         <source>Pause while receiving</source>
-        <translation type="unfinished">受信中に一時停止します</translation>
+        <translation>受信中に一時停止</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1006"/>
         <source>Paused while receiving</source>
-        <translation type="unfinished">受信中に一時停止</translation>
+        <translation>受信中に一時停止</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1046"/>
         <source>Channel</source>
-        <translation type="unfinished">チャネル</translation>
+        <translation>チャネル</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1051"/>
         <source>Sum to Mono</source>
-        <translation type="unfinished">モノに合計</translation>
+        <translation>モノラルへ</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1073"/>
         <source>Speex Noise Reduction</source>
-        <translation type="unfinished">スピードノイズリダクション</translation>
+        <translation>スピードノイズリダクション</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1080"/>
@@ -443,12 +443,12 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1086"/>
         <source>Automatic gain control</source>
-        <translation type="unfinished">自動ゲイン制御</translation>
+        <translation>自動利得制御</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1089"/>
         <source>Voice activity detection</source>
-        <translation type="unfinished">音声アクティビティ検出</translation>
+        <translation>音声アクティビティ検出</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1101"/>
@@ -474,19 +474,19 @@ Audio passes through to the equalizer and output gain.</source>
         <location filename="../qml/AudioProcessing.qml" line="1120"/>
         <location filename="../qml/AudioProcessing.qml" line="1124"/>
         <source>Sample in progress (%1)</source>
-        <translation type="unfinished">サンプル作成中（ %1 ）</translation>
+        <translation>サンプル作成中（ %1 ）</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1121"/>
         <location filename="../qml/AudioProcessing.qml" line="1125"/>
         <source>Sample available</source>
-        <translation type="unfinished">サンプル入手可能</translation>
+        <translation>サンプル入手可能</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1122"/>
         <location filename="../qml/AudioProcessing.qml" line="1126"/>
         <source>No sample available</source>
-        <translation type="unfinished">サンプルは入手できません</translation>
+        <translation>サンプルは入手できません</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1138"/>
@@ -496,12 +496,12 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1169"/>
         <source>Pause while transmitting</source>
-        <translation type="unfinished">送信中に一時停止</translation>
+        <translation>送信中に一時停止</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1170"/>
         <source>Paused while transmitting</source>
-        <translation type="unfinished">送信中に一時停止</translation>
+        <translation>送信中に一時停止</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="177"/>
@@ -511,12 +511,12 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="178"/>
         <source>Low Mid</source>
-        <translation>ローミッド</translation>
+        <translation>Low Mid</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="179"/>
         <source>High Mid</source>
-        <translation>ハイミッド</translation>
+        <translation>High Mid</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="180"/>
@@ -548,7 +548,7 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="209"/>
         <source>Text to send...</source>
-        <translation>送信するテキスト...</translation>
+        <translation>a</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="230"/>
@@ -563,12 +563,12 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="254"/>
         <source>Auto Tune</source>
-        <translation type="unfinished">オートチューン</translation>
+        <translation>オートチューン</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="257"/>
         <source>Ask the radio to tune onto the CW signal being received.</source>
-        <translation type="unfinished">ラジオに受信中のCW信号にチューニングするように指示してください。</translation>
+        <translation>受信中のCW信号に無線機を同調させる</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="272"/>
@@ -578,7 +578,7 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="274"/>
         <source>Send 0 as T and 9 as N. Applies to macro buttons only, not typed text.</source>
-        <translation type="unfinished">0をT、9をNとして送信します。マクロボタンのみに適用され、入力されたテキストには適用されません。</translation>
+        <translation>0をT、9をNとして送信します。マクロボタンのみに適用され、入力されたテキストには適用されません。</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="284"/>
@@ -588,12 +588,12 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="294"/>
         <source>CW Decode</source>
-        <translation type="unfinished">CWデコード</translation>
+        <translation>CWデコード</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="298"/>
         <source>Turn the radio&apos;s CW decoder on or off. Decoded text appears in the left pane.</source>
-        <translation type="unfinished">ラジオのCWデコーダーをオンまたはオフにしてください。復号されたテキストが左側のペインに表示されます。</translation>
+        <translation>無線機のCWデコーダーをオンまたはオフ。復号されたテキストが左側の枠に表示されます。</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="312"/>
@@ -608,7 +608,7 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="346"/>
         <source>WPM:</source>
-        <translation>WFVPH0トークン:</translation>
+        <translation>WPM:</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="360"/>
@@ -618,17 +618,17 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="393"/>
         <source>CW Decode Filter:</source>
-        <translation type="unfinished">CWデコードフィルター：</translation>
+        <translation>CWデコードフィルター：</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="398"/>
         <source>Normal</source>
-        <translation type="unfinished">普通</translation>
+        <translation>普通</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="398"/>
         <source>Narrow</source>
-        <translation type="unfinished">狭い</translation>
+        <translation>狭い</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="408"/>
@@ -638,7 +638,7 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="424"/>
         <source>Break-in:</source>
-        <translation>押し入る：</translation>
+        <translation>ブレークイン：</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="398"/>
@@ -654,22 +654,22 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="426"/>
         <source>Full</source>
-        <translation>満杯</translation>
+        <translation>Full</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="438"/>
         <source>Sidetone</source>
-        <translation>側音</translation>
+        <translation>サイドトーン</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="438"/>
         <source>Sidetone (no RX audio)</source>
-        <translation type="unfinished">サイドトーン（ RX音声なし）</translation>
+        <translation>サイドトーン（ RX音声なし）</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="469"/>
         <source>Decode Threshold:</source>
-        <translation type="unfinished">デコードしきい値:</translation>
+        <translation>デコードしきい値:</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="542"/>
@@ -679,7 +679,7 @@ Audio passes through to the equalizer and output gain.</source>
     <message>
         <location filename="../qml/CWSender.qml" line="554"/>
         <source>Edit Macro </source>
-        <translation>マクロの編集</translation>
+        <translation>マクロの編集 </translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="575"/>
@@ -729,12 +729,12 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="215"/>
         <source>Page</source>
-        <translation>ページ</translation>
+        <translation>ページャ</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="232"/>
         <source>Pages</source>
-        <translation>ページ</translation>
+        <translation>ページング</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="247"/>
@@ -744,17 +744,17 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="270"/>
         <source>Knob clicks per tuning step when tuning frequency</source>
-        <translation type="unfinished">周波数調整時のチューニングステップごとのノブクリック音</translation>
+        <translation>周波数調整時のチューニングステップごとのノブクリック音</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="279"/>
         <source>Ring acceleration</source>
-        <translation type="unfinished">リングアクセラレーション</translation>
+        <translation>ダイヤル加速機能</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="298"/>
         <source>How quickly tuning speeds up as the outer ring is turned further</source>
-        <translation type="unfinished">外側のリングをさらに回すと、チューニング速度がどれだけ速くなるか</translation>
+        <translation>外側のリングを深く回すと、チューニング速度がどれだけ速くなるか</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="307"/>
@@ -774,7 +774,7 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="314"/>
         <source>Medium</source>
-        <translation>中くらい</translation>
+        <translation>中</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="314"/>
@@ -819,22 +819,22 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="346"/>
         <source>Rotate 0</source>
-        <translation>0を回転</translation>
+        <translation>向き 0°</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="346"/>
         <source>Rotate 90</source>
-        <translation>90度回転</translation>
+        <translation>向き 90°</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="346"/>
         <source>Rotate 180</source>
-        <translation>180度回転</translation>
+        <translation>向き 180°</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="346"/>
         <source>Rotate 270</source>
-        <translation>270度回転</translation>
+        <translation>向き 270°</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="370"/>
@@ -866,7 +866,7 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="699"/>
         <source>On:</source>
-        <translation>の上：</translation>
+        <translation>オン：</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="718"/>
@@ -881,7 +881,7 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="756"/>
         <source>LED:</source>
-        <translation>導かれた：</translation>
+        <translation>LED:</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="769"/>
@@ -896,7 +896,7 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="800"/>
         <source>Pressed</source>
-        <translation>プレスされた</translation>
+        <translation>プレスト</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="826"/>
@@ -911,7 +911,7 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="842"/>
         <source>Cancel</source>
-        <translation type="unfinished">キャンセル</translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="847"/>
@@ -921,17 +921,17 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="865"/>
         <source>Select On Color</source>
-        <translation>カラーを選択</translation>
+        <translation>On時の色を選択</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="874"/>
         <source>Select Off Color</source>
-        <translation>オフカラーを選択</translation>
+        <translation>Off時の色を選択</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="898"/>
         <source>Pressed Color</source>
-        <translation>プレスカラー</translation>
+        <translation>プレストの色</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="898"/>
@@ -1042,70 +1042,70 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="9"/>
         <source>Welcome to wfview</source>
-        <translation type="unfinished">wfviewへようこそ</translation>
+        <translation>wfviewへようこそ</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="60"/>
         <source>Icom</source>
-        <translation type="unfinished">ＩＣＯＭ</translation>
+        <translation>アイコム</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="60"/>
         <source>Kenwood</source>
-        <translation>Kenwood</translation>
+        <translation>ケンウッド</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="60"/>
         <source>Yaesu</source>
-        <translation type="unfinished">ＹＡＥＳＵ</translation>
+        <translation>八重洲</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="64"/>
         <source>Serial port name (for example COM3 or /dev/ttyUSB0)</source>
-        <translation type="unfinished">シリアルポート名（例： COM3または/dev/ttyUSB0）</translation>
+        <translation>シリアルポート名（例： COM3または/dev/ttyUSB0）</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="65"/>
         <source>Baud rate, as set in the radio&apos;s menu</source>
-        <translation type="unfinished">ラジオのメニューで設定されたボーレート</translation>
+        <translation>無線機のメニューで設定されたボーレート</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="67"/>
         <source>The radio&apos;s CI-V address, only if it is an older radio without CI-V Transceive</source>
-        <translation type="unfinished">CI-Vアドレス（ CI-Vトランシーブ機能のない旧型無線機の場合のみ）</translation>
+        <translation>CI-Vアドレス（ CI-Vトランシーブ機能のない旧型無線機用設定）</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="72"/>
         <location filename="../qml/FirstTimeSetup.qml" line="76"/>
         <source>Radio IP address</source>
-        <translation type="unfinished">無線IPアドレス</translation>
+        <translation>無線機のIPアドレス</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="73"/>
         <source>KNS administrator username and password</source>
-        <translation type="unfinished">KNS管理者ユーザー名とパスワード</translation>
+        <translation>KNS管理者ユーザー名とパスワード</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="74"/>
         <location filename="../qml/FirstTimeSetup.qml" line="78"/>
         <location filename="../qml/FirstTimeSetup.qml" line="82"/>
         <source>Mic and speaker on THIS PC</source>
-        <translation type="unfinished">THIS PCのマイクとスピーカー</translation>
+        <translation>このPCのマイクとスピーカー</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="77"/>
         <source>CAT, audio and scope port numbers</source>
-        <translation type="unfinished">CAT 、オーディオ、スコープのポート番号</translation>
+        <translation>CAT 、オーディオ、スコープのポート番号</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="80"/>
         <source>Radio IP address and UDP port numbers</source>
-        <translation type="unfinished">無線IPアドレスとUDPポート番号</translation>
+        <translation>無線機のIPアドレスとUDPポート番号</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="81"/>
         <source>Radio network username and password</source>
-        <translation type="unfinished">無線ネットワークのユーザー名とパスワード</translation>
+        <translation>無線機のネットワーク用ユーザー名とパスワード</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="121"/>
@@ -1115,32 +1115,32 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="128"/>
         <source>A few quick questions to get you started. You will then be taken to the Settings so you can enter your radio&apos;s connection details.</source>
-        <translation type="unfinished">まずは簡単な質問にお答えください。その後、設定画面に移動し、無線機の接続情報を入力できます。</translation>
+        <translation>まずは簡単な質問にお答えください。その後、設定画面に移動し、無線機の接続情報を入力できます。</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="135"/>
         <source>Step %1 of %2</source>
-        <translation type="unfinished">ステップ%1 / %2</translation>
+        <translation>ステップ%1 / %2</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="144"/>
         <source>Please select a language</source>
-        <translation type="unfinished">言語を選択してください</translation>
+        <translation>言語を選択してください</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="162"/>
         <source>The language can also be set later in Settings --&gt; User Interface</source>
-        <translation type="unfinished">言語は後から「設定」→「ユーザーインターフェース」でも設定できます</translation>
+        <translation>言語は後から「設定」→「ユーザーインターフェース」でも設定できます</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="172"/>
         <source>What brand is your radio?</source>
-        <translation type="unfinished">お使いのラジオのメーカーは何ですか？</translation>
+        <translation>お使いの無線機のメーカーは何ですか？</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="183"/>
         <source>%1 radio</source>
-        <translation type="unfinished">%1ラジオ</translation>
+        <translation>%1無線機</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="194"/>
@@ -1170,57 +1170,57 @@ Use %1 for sequence number.</source>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="233"/>
         <source>Which ITU region are you in?</source>
-        <translation type="unfinished">あなたはどのITU地域に属していますか？</translation>
+        <translation>あなたはどのITU地域に属していますか？</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="243"/>
         <source>Region %1</source>
-        <translation type="unfinished">地域%1</translation>
+        <translation>地域%1</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="244"/>
         <source>ITU Region %1</source>
-        <translation type="unfinished">ITU地域%1</translation>
+        <translation>ITU地域%1</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="253"/>
         <source>Region 1 comprises Europe, Africa, the Commonwealth of Independent States, Mongolia, and the Middle East west of the Persian Gulf, including Iraq.</source>
-        <translation type="unfinished">第1地域は、ヨーロッパ、アフリカ、独立国家共同体、モンゴル、およびペルシャ湾以西の中東（イラクを含む）で構成される。</translation>
+        <translation>第1地域は、ヨーロッパ、アフリカ、独立国家共同体、モンゴル、およびペルシャ湾以西の中東（イラクを含む）で構成される。</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="254"/>
         <source>Region 2 covers the Americas including Greenland, and some of the eastern Pacific Islands.</source>
-        <translation type="unfinished">第2地域は、グリーンランドを含む南北アメリカ大陸と、東太平洋の島々の一部を管轄する。</translation>
+        <translation>第2地域は、グリーンランドを含む南北アメリカ大陸と、東太平洋の島々の一部を管轄する。</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="255"/>
         <source>Region 3 contains most of non-FSU Asia east of and including Iran, and most of Oceania.</source>
-        <translation type="unfinished">第3地域には、イランを含む東側の旧ソ連諸国以外のアジアの大部分と、オセアニアの大部分が含まれる。</translation>
+        <translation>第3地域には、イランを含む東側の旧ソ連諸国以外のアジアの大部分と、オセアニアの大部分が含まれる。</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="256"/>
         <source>(Text paraphrased from Wikipedia)</source>
-        <translation type="unfinished">（本文はウィキペディアからの引用を要約したものです）</translation>
+        <translation>（本文はウィキペディアからの引用を要約したものです）</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="266"/>
         <source>For your %1 radio, you will need the following information:</source>
-        <translation type="unfinished">%1ラジオについては、以下の情報が必要です</translation>
+        <translation>%1無線機については、以下の情報が必要です</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="294"/>
         <source>Exit wfview</source>
-        <translation type="unfinished">wfviewを終了する</translation>
+        <translation>wfviewを終了する</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="320"/>
         <source>Next Step</source>
-        <translation type="unfinished">次のステップ</translation>
+        <translation>次のステップ</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="321"/>
         <source>Finish Welcome Screen and proceed to Settings</source>
-        <translation type="unfinished">ようこそ画面を完了し、設定に進みます</translation>
+        <translation>ようこそ画面を完了し、設定に進みます</translation>
     </message>
     <message>
         <source>Next Steps:</source>
@@ -1312,7 +1312,7 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="303"/>
         <source>Skip the welcome screen</source>
-        <translation type="unfinished">ウェルカム画面をスキップする</translation>
+        <translation>ウェルカム画面をスキップする</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="319"/>
@@ -1325,17 +1325,17 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../include/RigCreatorController.h" line="93"/>
         <source>the folder %1 is read-only</source>
-        <translation type="unfinished">フォルダ%1は読み取り専用です</translation>
+        <translation>フォルダ%1は読み取り専用です</translation>
     </message>
     <message>
         <location filename="../include/RigCreatorController.h" line="109"/>
         <source>it could not be written</source>
-        <translation type="unfinished">それは書けなかった</translation>
+        <translation>書き込むことができなかった</translation>
     </message>
     <message>
         <location filename="../include/RigCreatorController.h" line="110"/>
         <source>it could not be written as a rig file</source>
-        <translation type="unfinished">リグファイルとして書き込むことができませんでした</translation>
+        <translation>リグファイルとして書き込むことができませんでした</translation>
     </message>
 </context>
 <context>
@@ -1343,38 +1343,38 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="95"/>
         <source>Automatic (detected language is %1)</source>
-        <translation type="unfinished">自動（検出された言語は%1 ）</translation>
+        <translation>自動（検出された言語は%1 ）</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="96"/>
         <source>Automatic language, detected %1</source>
-        <translation type="unfinished">自動言語検出率%1</translation>
+        <translation>自動言語検出率%1</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="103"/>
         <source>Untranslated (English)</source>
-        <translation type="unfinished">未翻訳（英語）</translation>
+        <translation>未翻訳（英語）</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="113"/>
         <source>Language:</source>
-        <translation type="unfinished">言語：</translation>
+        <translation>言語：</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="114"/>
         <source>Use the language chosen in the list</source>
-        <translation type="unfinished">リストで選択した言語を使用してください</translation>
+        <translation>リストで選択した言語を使用してください</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="131"/>
         <location filename="../qml/LanguageChooser.qml" line="146"/>
         <source>Select a language...</source>
-        <translation type="unfinished">言語を選択してください...</translation>
+        <translation>言語を選択してください...</translation>
     </message>
     <message>
         <location filename="../qml/LanguageChooser.qml" line="147"/>
         <source>Language</source>
-        <translation type="unfinished">言語</translation>
+        <translation>言語</translation>
     </message>
 </context>
 <context>
@@ -1407,7 +1407,7 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="255"/>
         <source>Annotation:</source>
-        <translation> 注釈文：</translation>
+        <translation>注釈文：</translation>
     </message>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="271"/>
@@ -1497,17 +1497,17 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="443"/>
         <source>Uploads the visible log text to termbin.com (unencrypted, publicly readable). Check it for personal information first.</source>
-        <translation type="unfinished">表示されるログテキストをtermbin.comにアップロードします（暗号化されておらず、誰でも閲覧可能です）。個人情報が含まれていないか、事前に確認してください。</translation>
+        <translation>表示されるログテキストをtermbin.comにアップロードします（暗号化されておらず、誰でも閲覧可能です）。個人情報が含まれていないか、事前に確認してください。</translation>
     </message>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="453"/>
         <source>Log posted</source>
-        <translation type="unfinished">ログが投稿されました</translation>
+        <translation>ログが投稿されました</translation>
     </message>
     <message>
         <location filename="../qml/LoggingWindow.qml" line="460"/>
         <source>Your log has been posted, and the URL has been copied to the clipboard.</source>
-        <translation type="unfinished">ログが投稿され、 URLがクリップボードにコピーされました。</translation>
+        <translation>ログが投稿され、 URLがクリップボードにコピーされました。</translation>
     </message>
 </context>
 <context>
@@ -1515,32 +1515,32 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/MacroEditor.qml" line="18"/>
         <source>Edit Macro %1</source>
-        <translation type="unfinished">マクロ編集%1</translation>
+        <translation>マクロ編集%1</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="173"/>
         <source>Name</source>
-        <translation type="unfinished">名前</translation>
+        <translation>名前</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="179"/>
         <source>Macro name</source>
-        <translation type="unfinished">マクロ名</translation>
+        <translation>マクロ名</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="181"/>
         <source>Up to %1 characters. Used for the main window button.</source>
-        <translation type="unfinished">最大%1文字。メインウィンドウのボタンに使用されます。</translation>
+        <translation>最大%1文字。メインウィンドウのボタンに使用されます。</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="185"/>
         <source>Show button on main window</source>
-        <translation type="unfinished">メインウィンドウにボタンを表示する</translation>
+        <translation>メインウィンドウにボタンを表示する</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="193"/>
         <source>Steps run from top to bottom. After each step wfview waits for its delay, or for the minimum time between commands if that is longer.</source>
-        <translation type="unfinished">ステップは上から下へと実行されます。各ステップの後、 wfview指定された遅延時間、またはコマンド間の最小時間（いずれか長い方）だけ待機します。</translation>
+        <translation>ステップは上から下へと順に実行されます。各ステップの終了後、wfviewは設定された遅延時間だけ待機します。ただし、コマンド間の最小間隔の方が長い場合は、その最小間隔の時間が経過するまで待機します。</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="199"/>
@@ -1550,71 +1550,71 @@ You will see this dialog box the next time you open wfview.</source>
     <message>
         <location filename="../qml/MacroEditor.qml" line="200"/>
         <source>Command</source>
-        <translation type="unfinished">コマンド</translation>
+        <translation>コマンド</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="201"/>
         <source>Parameter</source>
-        <translation type="unfinished">パラメータ</translation>
+        <translation>パラメータ</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="202"/>
         <source>Delay (ms)</source>
-        <translation type="unfinished">遅延時間（ ms ）</translation>
+        <translation>遅延時間（ ms ）</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="240"/>
         <source>The connected radio does not offer this command.</source>
-        <translation type="unfinished">接続された無線機はこのコマンドを提供していません。</translation>
+        <translation>接続された無線機はこのコマンドを提供していません。</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="271"/>
         <source>Move up</source>
-        <translation type="unfinished">上へ進む</translation>
+        <translation>上へ進む</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="279"/>
         <source>Move down</source>
-        <translation type="unfinished">下へ移動</translation>
+        <translation>下へ移動</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="286"/>
         <source>Remove step</source>
-        <translation type="unfinished">削除手順</translation>
+        <translation>削除手順</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="293"/>
         <source>No steps yet. Use Add Step to add one.</source>
-        <translation type="unfinished">まだ手順がありません。手順を追加するには、「手順を追加」を使用してください。</translation>
+        <translation>まだ手順がありません。手順を追加するには、「手順を追加」を使用してください。</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="301"/>
         <source>Add Step</source>
-        <translation type="unfinished">ステップを追加</translation>
+        <translation>ステップを追加</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="306"/>
         <source>%1 of %2 steps</source>
-        <translation type="unfinished">%1 / %2ステップ</translation>
+        <translation>%1 / %2ステップ</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="345"/>
         <source>Search commands</source>
-        <translation type="unfinished">検索コマンド</translation>
+        <translation>検索コマンド</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="381"/>
         <source>Raw radio commands</source>
-        <translation type="unfinished">生の無線コマンド</translation>
+        <translation>生の無線コマンド</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="397"/>
         <source>Raw radio commands are highly experimental. wfview sends them to the radio without checking them, and the radio&apos;s replies may confuse wfview&apos;s view of the radio.
 
 For Icom radios, enter the command bytes in hex, for example 0x14 0x0A 0x01 0x28 or 140A0128; wfview adds the CI-V address framing. For Kenwood and Yaesu radios, enter the CAT command text, for example FA00007215000;</source>
-        <translation type="unfinished">生の無線コマンドは非常に実験的なものです。wfview wfviewコマンドをチェックせずに無線機に送信するため、無線機からの応答によってwfviewの無線機認識が混乱する可能性があります。
+        <translation>無線機への生コマンド（Rawコマンド）の送信は、非常に実験的な機能です。wfviewは内容をチェックせずにコマンドを無線機へそのまま送信するため、無線機からの応答によってwfview側が認識している無線機の状態に混乱（不整合）が生じる可能性があります。
 
-Icom無線機の場合は、コマンドバイトを 16 進数で入力します。たとえば、0x14 0x0A 0x01 0x28 または140A0128です。wfview wfview CI-Vアドレスフレーミングを追加します。Kenwood およびYaesu無線機の場合は、 CATコマンドテキストを入力します。たとえばKenwood FA00007215000です</translation>
+アイコム（Icom）製無線機の場合は、コマンドバイトを16進数で入力します（例: 0x14 0x0A 0x01 0x28 または 140A0128）。wfviewが自動的にCI-Vアドレスのフレーム構成を付加します。ケンウッド（Kenwood）製および八重洲無線（Yaesu）製無線機の場合は、CATコマンドの文字列を入力します（例: FA00007215000）。</translation>
     </message>
 </context>
 <context>
@@ -1622,72 +1622,72 @@ Icom無線機の場合は、コマンドバイトを 16 進数で入力します
     <message>
         <location filename="../src/MainController.cpp" line="799"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translation>S+Power</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="821"/>
         <source>Debug Window</source>
-        <translation type="unfinished">デバッグウィンドウ</translation>
+        <translation>デバッグウィンドウ</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="826"/>
         <source>Raise Main Window</source>
-        <translation type="unfinished">メインウィンドウを上げる</translation>
+        <translation>メインウィンドウを前面に表示</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="827"/>
         <source>Open Settings</source>
-        <translation type="unfinished">設定を開く</translation>
+        <translation>設定を開く</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="828"/>
         <source>Toggle Fullscreen</source>
-        <translation type="unfinished">全画面表示の切り替え</translation>
+        <translation>全画面表示の切り替え</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="829"/>
         <source>Quit wfview</source>
-        <translation type="unfinished">wfview終了する</translation>
+        <translation>wfviewを終了する</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="830"/>
         <source>Close Window</source>
-        <translation type="unfinished">ウィンドウを閉じる</translation>
+        <translation>ウィンドウを閉じる</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="831"/>
         <source>Open Memories</source>
-        <translation type="unfinished">オープンメモリーズ</translation>
+        <translation>空きメモリー</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="832"/>
         <source>Open CW Sender</source>
-        <translation type="unfinished">オープンCW送信機</translation>
+        <translation>CW送信画面を開く</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="833"/>
         <source>Pop Out Receiver</source>
-        <translation type="unfinished">ポップアウトレシーバー</translation>
+        <translation>受信ウィンドウを開く</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="834"/>
         <source>Pop In Receiver</source>
-        <translation type="unfinished">ポップインレシーバー</translation>
+        <translation>ポップインレシーバー</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="835"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">周波数を入力してください</translation>
+        <translation>周波数を入力してください</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="898"/>
         <source>CAT command, e.g. FA00007215000;</source>
-        <translation type="unfinished">CATコマンド、例： FA00007215000 ;</translation>
+        <translation>CATコマンド、例： FA00007215000 ;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="899"/>
         <source>CI-V command bytes, e.g. 0x14 0x0A 0x01 0x28</source>
-        <translation type="unfinished">CI-Vコマンドバイト、例：0x14 0x0A 0x01 0x28</translation>
+        <translation>CI-Vコマンドバイト、例：0x14 0x0A 0x01 0x28</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="916"/>
@@ -1699,50 +1699,50 @@ Icom無線機の場合は、コマンドバイトを 16 進数で入力します
         <location filename="../src/MainController.cpp" line="916"/>
         <location filename="../src/MainController.cpp" line="917"/>
         <source>General</source>
-        <translation type="unfinished">一般的な</translation>
+        <translation>一般的な</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="917"/>
         <source>Raw radio command</source>
-        <translation type="unfinished">生の無線コマンド</translation>
+        <translation>生の無線コマンド</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="920"/>
         <source>Transmit (PTT on)</source>
-        <translation type="unfinished">送信（ PTTオン）</translation>
+        <translation>送信（ PTTオン）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="920"/>
         <location filename="../src/MainController.cpp" line="921"/>
         <location filename="../src/MainController.cpp" line="922"/>
         <source>Transmit</source>
-        <translation type="unfinished">送&#x3000;信</translation>
+        <translation>送&#x3000;信</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="921"/>
         <source>Receive (PTT off)</source>
-        <translation type="unfinished">受信（ PTTオフ）</translation>
+        <translation>受信（ PTTオフ）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="922"/>
         <source>Toggle PTT</source>
-        <translation type="unfinished">PTT切り替え</translation>
+        <translation>PTT切り替え</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="925"/>
         <source>Restore mode</source>
-        <translation type="unfinished">復元モード</translation>
+        <translation>復元モード</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="925"/>
         <location filename="../src/MainController.cpp" line="927"/>
         <source>Restore</source>
-        <translation type="unfinished">復元</translation>
+        <translation>復元</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="927"/>
         <source>Restore TX power</source>
-        <translation type="unfinished">TX電源を復旧する</translation>
+        <translation>送信出力を復旧する</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="934"/>
@@ -1752,134 +1752,134 @@ Icom無線機の場合は、コマンドバイトを 16 進数で入力します
     <message>
         <location filename="../src/MainController.cpp" line="955"/>
         <source>Frequency in MHz, e.g. 7.215</source>
-        <translation type="unfinished">周波数はMHz 、例：7.215</translation>
+        <translation>周波数はMHz 、例：7.215</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="957"/>
         <source>Mode, e.g. LSB</source>
-        <translation type="unfinished">モード、例： LSB</translation>
+        <translation>モード、例： LSB</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="957"/>
         <source>Mode: %1</source>
-        <translation type="unfinished">モード: %1</translation>
+        <translation>モード: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="959"/>
         <source>Antenna number, e.g. 2</source>
-        <translation type="unfinished">アンテナ番号（例：2）</translation>
+        <translation>アンテナ番号（例：2）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="961"/>
         <source>on, off, or tune</source>
-        <translation type="unfinished">オン、オフ、またはチューニング</translation>
+        <translation>オン、オフ、またはチューニング</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="963"/>
         <source>on (transmit) or off (receive)</source>
-        <translation type="unfinished">オン（送信）またはオフ（受信）</translation>
+        <translation>オン（送信）またはオフ（受信）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="965"/>
         <source>Percent, e.g. 25%</source>
-        <translation type="unfinished">パーセント、例：25%</translation>
+        <translation>パーセント、例：25%</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="967"/>
         <source>on or off</source>
-        <translation type="unfinished">オンまたはオフ</translation>
+        <translation>オンまたはオフ</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="969"/>
         <source>Value %1 to %2, or a percent such as 50%</source>
-        <translation type="unfinished">値%1 ～ %2 、または 50% などのパーセント</translation>
+        <translation>値%1 ～ %2 、または 50% などのパーセント</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="971"/>
         <source>Value, or blank to send the command alone</source>
-        <translation type="unfinished">値を指定するか、空白にするとコマンドのみが送信されます</translation>
+        <translation>値を指定するか、空白にするとコマンドのみが送信されます</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="972"/>
         <source>Radio</source>
-        <translation type="unfinished">無線</translation>
+        <translation>無線機</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1099"/>
         <source>unknown command</source>
-        <translation type="unfinished">不明なコマンド</translation>
+        <translation>不明なコマンド</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1111"/>
         <location filename="../src/MainController.cpp" line="1335"/>
         <source>no radio connected</source>
-        <translation type="unfinished">ラジオが接続されていません</translation>
+        <translation>無線機が接続されていません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1115"/>
         <source>the rig file has no such command</source>
-        <translation type="unfinished">リグファイルにはそのようなコマンドはありません</translation>
+        <translation>リグファイルにはそのようなコマンドはありません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1125"/>
         <source>frequency must be in MHz, e.g. 7.215</source>
-        <translation type="unfinished">周波数はMHzで指定する必要があります（例：7.215）</translation>
+        <translation>周波数はMHzで指定する必要があります（例：7.215）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1129"/>
         <source>frequency is locked</source>
-        <translation type="unfinished">周波数がロックされています</translation>
+        <translation>周波数がロックされています</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1160"/>
         <source>the radio has no mode named &quot;%1&quot;</source>
-        <translation type="unfinished">ラジオには「 %1 」という名前のモードはありません</translation>
+        <translation>無線機には「%1」という名前のモードはありません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1186"/>
         <source>unknown antenna &quot;%1&quot;</source>
-        <translation type="unfinished">不明なアンテナ &quot; %1 &quot;</translation>
+        <translation>不明なアンテナ &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1201"/>
         <source>use on, off, or tune</source>
-        <translation type="unfinished">オン、オフ、または調整して使用します</translation>
+        <translation>オン、オフ、または調整して使用します</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1210"/>
         <location filename="../src/MainController.cpp" line="1254"/>
         <source>use on or off</source>
-        <translation type="unfinished">オンまたはオフで使用する</translation>
+        <translation>オンまたはオフで使用する</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1268"/>
         <source>value must be a number</source>
-        <translation type="unfinished">値は数値でなければなりません</translation>
+        <translation>値は数値でなければなりません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1273"/>
         <source>percent must be from 0 to 100</source>
-        <translation type="unfinished">パーセントは0～100の範囲でなければなりません</translation>
+        <translation>パーセントは0～100の範囲でなければなりません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1311"/>
         <source>this command uses %1 values, which macros cannot set; use a raw command</source>
-        <translation type="unfinished">このコマンドは%1値を使用しますが、マクロでは設定できません。生のコマンドを使用してください</translation>
+        <translation>このコマンドは%1値を使用しますが、マクロでは設定できません。生のコマンドを使用してください</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1316"/>
         <source>value is out of range</source>
-        <translation type="unfinished">値が範囲外です</translation>
+        <translation>値が範囲外です</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1347"/>
         <source>raw Icom commands must be pairs of hex digits</source>
-        <translation type="unfinished">Icom生コマンドは16進数のペアでなければなりません</translation>
+        <translation>Icom生コマンドは16進数のペアでなければなりません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1365"/>
         <source>empty command</source>
-        <translation type="unfinished">空のコマンド</translation>
+        <translation>空のコマンド</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1731"/>
@@ -1889,232 +1889,234 @@ Icom無線機の場合は、コマンドバイトを 16 進数で入力します
     <message>
         <location filename="../src/MainController.cpp" line="1844"/>
         <source>Setting transmit mod input sources</source>
-        <translation type="unfinished">送信モード入力ソースの設定</translation>
+        <translation>送信モード入力ソースの設定</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1860"/>
         <source>Running macro &quot;%1&quot;</source>
-        <translation type="unfinished">マクロ「 %1 」を実行中</translation>
+        <translation>マクロ「%1」を実行中</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2774"/>
         <source>Invalid repeater offset</source>
-        <translation type="unfinished">無効なリピーターオフセット</translation>
+        <translation>無効なリピーターオフセット</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2789"/>
         <source>Cannot set split before a receive frequency is available</source>
-        <translation type="unfinished">受信周波数が利用可能になるまでは、スプリットを設定することはできません</translation>
+        <translation>受信周波数が利用可能になるまでは、スプリットを設定することはできません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2795"/>
         <source>Invalid split offset</source>
-        <translation type="unfinished">無効な分割オフセット</translation>
+        <translation>無効なスプリットのオフセット値</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2807"/>
         <location filename="../src/MainController.cpp" line="2834"/>
         <source>The split transmit frequency can&apos;t be set on this radio from here</source>
-        <translation type="unfinished">この無線機では、ここから送信周波数の分割設定はできません</translation>
+        <translation>この無線機では、ここから送信周波数のスプリット設定はできません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="2825"/>
         <source>Invalid split transmit frequency</source>
-        <translation type="unfinished">無効な分割送信周波数</translation>
+        <translation>無効なスプリット送信周波数</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4102"/>
         <source>Disabled</source>
-        <translation type="unfinished">無効</translation>
+        <translation>無効</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4105"/>
         <source>Running</source>
-        <translation type="unfinished">ランニング</translation>
+        <translation>実行</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4107"/>
         <source>Not running: %1</source>
-        <translation type="unfinished">実行されていません: %1</translation>
+        <translation>実行されていません: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4108"/>
         <source>Starting</source>
-        <translation type="unfinished">起動</translation>
+        <translation>起動</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4111"/>
         <source>Not running: the server is only available when the radio is connected by a serial (USB) port</source>
-        <translation type="unfinished">動作していません：サーバーは、無線機がシリアル（ USB ）ポートで接続されている場合にのみ利用可能です</translation>
+        <translation>動作していません：サーバーは、無線機がシリアル（ USB ）ポートで接続されている場合にのみ利用可能です</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4113"/>
         <source>Not running: waiting for the radio to be connected</source>
-        <translation type="unfinished">実行されていません：無線機が接続されるのを待っています</translation>
+        <translation>実行されていません：無線機が接続されるのを待っています</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4114"/>
         <source>Not running: waiting for the radio to be identified</source>
-        <translation type="unfinished">実行されていません: 無線機の識別を待っています</translation>
+        <translation>実行されていません: 無線機の識別を待っています</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4409"/>
         <source>
 No TCP cluster server is selected.
 </source>
-        <translation>TCP クラスター サーバーが選択されていません。</translation>
+        <translation>
+TCP クラスター サーバーが選択されていません.
+</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4574"/>
         <source>Connecting...</source>
-        <translation type="unfinished">接続中...</translation>
+        <translation>接続中...</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4575"/>
         <source>Connected, no traffic</source>
-        <translation type="unfinished">接続済み、トラフィックなし</translation>
+        <translation>接続済み、トラフィックなし</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4576"/>
         <source>Connected, traffic received</source>
-        <translation type="unfinished">接続済み、トラフィック受信済み</translation>
+        <translation>接続済み、トラフィック受信済み</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4577"/>
         <source>NC, Error</source>
-        <translation type="unfinished">NC 、エラー</translation>
+        <translation>NC 、エラー</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4578"/>
         <source>Not connected</source>
-        <translation type="unfinished">接続されていません</translation>
+        <translation>接続されていません</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4960"/>
         <source>The port was set to auto, but no serial ports are available on this computer. The radio may be off, unplugged, or its USB driver may not be installed.</source>
-        <translation type="unfinished">ポートは自動設定になっていますが、このコンピュータにはシリアルポートがありません。無線機器の電源がオフになっているか、接続が外れているか、またはUSBドライバがインストールされていない可能性があります。</translation>
+        <translation>ポートは自動設定になっていますが、このコンピュータにはシリアルポートがありません。無線機器の電源がオフになっているか、接続が外れているか、またはUSBドライバがインストールされていない可能性があります。</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/MainController.cpp" line="4965"/>
         <source>The port was set to auto, but %n serial ports were found and none could be identified as the radio. Select the radio&apos;s port by name.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>ポートは自動設定でしたが、 %nシリアルポートが検出され、いずれも無線機として識別できませんでした。無線機のポートを名前で選択してください。</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4970"/>
         <source>That port isn&apos;t present on this computer. The radio may be off, unplugged, or connected to a different port.</source>
-        <translation type="unfinished">このコンピューターにはそのポートがありません。無線機器の電源がオフになっているか、電源プラグが抜けているか、別のポートに接続されている可能性があります。</translation>
+        <translation>このコンピューターにはそのポートがありません。無線機器の電源がオフになっているか、電源プラグが抜けているか、別のポートに接続されている可能性があります。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4976"/>
         <source>This user does not have permission to use the port. Add your user to the group that owns the port (usually dialout or uucp), then log out and back in.</source>
-        <translation type="unfinished">このユーザーにはポートを使用する権限がありません。ポートを所有するグループ（通常はdialoutまたはuucp）にユーザーを追加し、ログアウトしてから再度ログインしてください。</translation>
+        <translation>このユーザーにはポートを使用する権限がありません。ポートを所有するグループ（通常はdialoutまたはuucp）にユーザーを追加し、ログアウトしてから再度ログインしてください。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4980"/>
         <source>This user does not have permission to use the port.</source>
-        <translation type="unfinished">このユーザーには、このポートを使用する権限がありません。</translation>
+        <translation>このユーザーには、このポートを使用する権限がありません。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5191"/>
         <source>audio output device (speaker/headphones)</source>
-        <translation type="unfinished">音声出力装置（スピーカー／ヘッドホン）</translation>
+        <translation>音声出力装置（スピーカー／ヘッドホン）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5194"/>
         <source>audio input device (microphone)</source>
-        <translation type="unfinished">音声入力装置（マイク）</translation>
+        <translation>音声入力装置（マイク）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5197"/>
         <source>radio USB audio input device (receive audio from the radio)</source>
-        <translation type="unfinished">ラジオ用USBオーディオ入力デバイス（ラジオから音声を受信する）</translation>
+        <translation>無線機用USBオーディオ入力デバイス（無線機から音声を受信する）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5200"/>
         <source>radio USB audio output device (transmit audio to the radio)</source>
-        <translation type="unfinished">ラジオ用USBオーディオ出力デバイス（ラジオに音声を送信する）</translation>
+        <translation>無線機用USBオーディオ出力デバイス（無線機に音声を送信する）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5203"/>
         <source>audio input device</source>
-        <translation type="unfinished">音声入力デバイス</translation>
+        <translation>音声入力デバイス</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5203"/>
         <source>audio output device</source>
-        <translation type="unfinished">音声出力デバイス</translation>
+        <translation>音声出力デバイス</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5210"/>
         <source>The selected %1 was blank. No device has been chosen.</source>
-        <translation type="unfinished">選択された%1は空白でした。デバイスが選択されていません。</translation>
+        <translation>選択された%1は空白でした。デバイスが選択されていません。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5213"/>
         <source>The selected %1 could not be found.</source>
-        <translation type="unfinished">選択された%1が見つかりませんでした。</translation>
+        <translation>選択された%1が見つかりませんでした。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5216"/>
         <source>The selected %1 could not be used.</source>
-        <translation type="unfinished">選択された%1は使用できませんでした。</translation>
+        <translation>選択された%1は使用できませんでした。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5231"/>
         <source>Specified Device: &quot;%1&quot;</source>
-        <translation type="unfinished">指定デバイス: &quot; %1 &quot;</translation>
+        <translation>指定デバイス: &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5233"/>
         <source>Reason: %1</source>
-        <translation type="unfinished">理由： %1</translation>
+        <translation>理由： %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5235"/>
         <source>The device may have been unplugged, renamed, or is in use by a different audio system.</source>
-        <translation type="unfinished">その機器は、電源プラグが抜かれたか、名前が変更されたか、あるいは別のオーディオシステムで使用されている可能性があります。</translation>
+        <translation>その機器は、電源プラグが抜かれたか、名前が変更されたか、あるいは別のオーディオシステムで使用されている可能性があります。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5237"/>
         <source>The device may be in use by another program, or may not support the required audio format.</source>
-        <translation type="unfinished">デバイスが他のプログラムで使用されているか、必要なオーディオ形式をサポートしていない可能性があります。</translation>
+        <translation>デバイスが他のプログラムで使用されているか、必要なオーディオ形式をサポートしていない可能性があります。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5265"/>
         <source>wfview cannot use the serial port for running the radio server.</source>
-        <translation type="unfinished">wfview無線サーバーを実行するためにシリアルポートを使用できません。</translation>
+        <translation>wfview無線サーバーを実行するためにシリアルポートを使用できません。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5266"/>
         <source>wfview cannot use the serial port for connecting to the radio.</source>
-        <translation type="unfinished">wfview無線機への接続にシリアルポートを使用できません。</translation>
+        <translation>wfview無線機への接続にシリアルポートを使用できません。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5269"/>
         <source>Serial port: &quot;%1&quot;</source>
-        <translation type="unfinished">シリアルポート: &quot; %1 &quot;</translation>
+        <translation>シリアルポート: &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5272"/>
         <source>To use a different port, disconnect from the radio, go to Settings → Radio Access, and select a new serial device. Then connect again.</source>
-        <translation type="unfinished">別のポートを使用するには、無線機との接続を解除し、「設定」→「無線アクセス」に進み、新しいシリアルデバイスを選択してください。その後、再度接続してください。</translation>
+        <translation>別のポートを使用するには、無線機との接続を解除し、「設定」→「無線アクセス」に進み、新しいシリアルデバイスを選択してください。その後、再度接続してください。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5276"/>
         <source>For an unattended server, this warning can be turned off in Settings → Radio Server; wfview will then keep retrying the port.</source>
-        <translation type="unfinished">無人サーバーの場合、この警告は「設定」→「無線サーバー」で無効にできます。そうすると、 wfviewポートへの接続を繰り返し試行します。</translation>
+        <translation>無人サーバーの場合、この警告は「設定」→「無線サーバー」で無効にできます。そうすると、 wfviewポートへの接続を繰り返し試行します。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5318"/>
         <source>ERROR: %1</source>
-        <translation>ERROR: %1</translation>
+        <translation>エラー: %1</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5319"/>
         <source>ERROR: %1: %2</source>
-        <translation>ERROR: %1: %2</translation>
+        <translation>エラー: %1: %2</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="5434"/>
@@ -2124,12 +2126,12 @@ No TCP cluster server is selected.
     <message>
         <location filename="../src/MainController.cpp" line="7819"/>
         <source>%1 (no rig files)</source>
-        <translation type="unfinished">%1 （リグファイルなし）</translation>
+        <translation>%1 （リグファイルなし）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="7820"/>
         <source>%1 (folder not found)</source>
-        <translation type="unfinished">%1 （フォルダが見つかりません）</translation>
+        <translation>%1 （フォルダが見つかりません）</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="7836"/>
@@ -2137,7 +2139,7 @@ No TCP cluster server is selected.
 
 Locations searched:
 %1</source>
-        <translation type="unfinished">リグ定義ファイルが見つからなかったため、 wfview無線機を識別または制御できません。wfview wfview再インストールすると、これらのファイルが復元されるはずです。
+        <translation>リグ定義ファイルが見つからなかったため、 wfview無線機を識別または制御できません。wfviewを再インストールすると、これらのファイルが復元されるはずです。
 
 検索対象地域：
 %1</translation>
@@ -2150,7 +2152,7 @@ Locations searched:
     <message>
         <location filename="../src/MainController.cpp" line="7923"/>
         <source>Setting radio clock at the next minute boundary.</source>
-        <translation>次の分を境に電波時計を設定します。</translation>
+        <translation>次の正分（00秒）に無線機の時計を合わせます。</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="7933"/>
@@ -2172,22 +2174,22 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="263"/>
         <source>Style</source>
-        <translation type="unfinished">スタイル</translation>
+        <translation>スタイル</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="270"/>
         <source>Modern</source>
-        <translation type="unfinished">モダンな</translation>
+        <translation>モダン</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="271"/>
         <source>Analog</source>
-        <translation type="unfinished">アナログ</translation>
+        <translation>アナログ</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="272"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">アナログクリーム</translation>
+        <translation>アナログ・クリーム</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="273"/>
@@ -2197,7 +2199,7 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="274"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCDアーク</translation>
+        <translation>LCDアーク</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="438"/>
@@ -2212,7 +2214,7 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="480"/>
         <source>Always save</source>
-        <translation type="unfinished">常に保存</translation>
+        <translation>常に保存</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="489"/>
@@ -2233,101 +2235,101 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="514"/>
         <source>Disconnecting</source>
-        <translation type="unfinished">接続解除中</translation>
+        <translation>接続解除中</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="556"/>
         <source>Executing closing commands, please wait...</source>
-        <translation type="unfinished">終了コマンドを実行中です。しばらくお待ちください。</translation>
+        <translation>終了コマンドを実行中です。しばらくお待ちください。</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="574"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">周波数を入力してください</translation>
+        <translation>周波数を入力してください</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="661"/>
         <source>Enter desired frequency</source>
-        <translation type="unfinished">希望の周波数を入力してください</translation>
+        <translation>希望の周波数を入力してください</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="683"/>
         <source>Go</source>
-        <translation type="unfinished">QSY</translation>
+        <translation>QSY</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1048"/>
         <source>Serial port problem</source>
-        <translation type="unfinished">シリアルポートの問題</translation>
+        <translation>シリアルポートの問題</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1112"/>
         <location filename="../qml/MainWindow.qml" line="1267"/>
         <location filename="../qml/MainWindow.qml" line="1377"/>
         <source>OK</source>
-        <translation type="unfinished">実行</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1123"/>
         <location filename="../qml/MainWindow.qml" line="1168"/>
         <source>Welcome to wfview version 3</source>
-        <translation type="unfinished">wfviewバージョン3へようこそ</translation>
+        <translation>wfviewバージョン3へようこそ</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1176"/>
         <source>Please take a moment to review your audio, network and serial settings before connecting to your radio</source>
-        <translation type="unfinished">無線機に接続する前に、オーディオ、ネットワーク、シリアル設定を少し時間を取って確認してください</translation>
+        <translation>無線機に接続する前に、オーディオ、ネットワーク、シリアル設定を少し時間を取って確認してください</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1183"/>
         <source>Once you have verified your settings, press &apos;Save Settings&apos; to disable this note</source>
-        <translation type="unfinished">設定を確認したら、「設定を保存」を押してこの通知を無効にしてください</translation>
+        <translation>設定を確認したら、「設定を保存」を押してこの通知を無効にしてください</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1194"/>
         <source>Ok</source>
-        <translation type="unfinished">わかりました</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1208"/>
         <source>Rig files not found</source>
-        <translation type="unfinished">リグファイルが見つかりません</translation>
+        <translation>リグファイルが見つかりません</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1249"/>
         <source>wfview could not find any rig files.</source>
-        <translation type="unfinished">wfviewリグファイルを見つけることができませんでした。</translation>
+        <translation>wfviewリグファイルを見つけることができませんでした。</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1278"/>
         <source>Audio device problem</source>
-        <translation type="unfinished">オーディオ機器の問題</translation>
+        <translation>オーディオ機器の問題</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1357"/>
         <source>Audio for this connection will not work until this is fixed. To fix it, disconnect from the radio, open Settings → Radio Access, and re-select the audio device. Then connect again.</source>
-        <translation type="unfinished">この接続では、問題が解決されるまで音声が再生されません。解決するには、ラジオから切断し、「設定」→「ラジオアクセス」を開いて、オーディオデバイスを再度選択してください。その後、再度接続してください。</translation>
+        <translation>この接続では、問題が解決されるまで音声が再生されません。解決するには、無線機から切断し、「設定」→「無線機アクセス」を開いて、オーディオデバイスを再度選択してください。その後、再度接続してください。</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1371"/>
         <source>Suppress this warning</source>
-        <translation type="unfinished">この警告を非表示にする</translation>
+        <translation>この警告を非表示にする</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1373"/>
         <source>Can be turned back on in Settings → User Interface → Other.</source>
-        <translation type="unfinished">設定 → ユーザーインターフェース → その他で再度有効にできます。</translation>
+        <translation>設定 → ユーザーインターフェース → その他で再度有効にできます。</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1386"/>
         <location filename="../qml/MainWindow.qml" line="1417"/>
         <source>PTT Timeout</source>
-        <translation type="unfinished">PTTタイムアウト</translation>
+        <translation>PTTタイムアウト</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1425"/>
         <source>The PTT timeout can be disabled in Settings → Radio Settings.</source>
-        <translation type="unfinished">PTTタイムアウトは、「設定」→「無線機設定」で無効にできます。</translation>
+        <translation>PTTタイムアウトは、「設定」→「無線機設定」で無効にできます。</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1892"/>
@@ -2337,7 +2339,7 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="2072"/>
         <source>Disconnected</source>
-        <translation type="unfinished">接続が切断されました</translation>
+        <translation>接続が切断されました</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2141"/>
@@ -2365,17 +2367,17 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="2284"/>
         <source>Hz</source>
-        <translation type="unfinished">Hz</translation>
+        <translation>Hz</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2351"/>
         <source>RX audio</source>
-        <translation type="unfinished">RXオーディオ</translation>
+        <translation>RX音</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2355"/>
         <source>Vol</source>
-        <translation>巻</translation>
+        <translation>VOL</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2376"/>
@@ -2385,17 +2387,17 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="2399"/>
         <source>Mon</source>
-        <translation>月</translation>
+        <translation>Mon</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2442"/>
         <source>TX audio</source>
-        <translation type="unfinished">TXオーディオ</translation>
+        <translation>TX音</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2478"/>
         <source>Receive</source>
-        <translation>受け取る</translation>
+        <translation>受信</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2478"/>
@@ -2429,12 +2431,12 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="2518"/>
         <source>Memories</source>
-        <translation>思い出</translation>
+        <translation>メモリー</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2535"/>
         <source>Run macro %1</source>
-        <translation type="unfinished">マクロ%1を実行</translation>
+        <translation>マクロ%1を実行</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2574"/>
@@ -2523,17 +2525,17 @@ Locations searched:
     <message>
         <location filename="../qml/MainWindow.qml" line="181"/>
         <source>No calibration found</source>
-        <translation type="unfinished">キャリブレーションが見つかりません</translation>
+        <translation>キャリブレーションが見つかりません</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="210"/>
         <source>Double-click or right-click to add meter</source>
-        <translation type="unfinished">メーターを追加するには、ダブルクリックまたは右クリックしてください</translation>
+        <translation>メーターを追加するには、ダブルクリックまたは右クリックしてください</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2708"/>
         <source>Log</source>
-        <translation>ログ表示</translation>
+        <translation>ログ</translation>
     </message>
     <message>
         <source>Frequency</source>
@@ -2580,66 +2582,66 @@ Locations searched:
     <message>
         <location filename="../src/McpController.cpp" line="163"/>
         <source>Stopped</source>
-        <translation type="unfinished">停止しました</translation>
+        <translation>停止しました</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="165"/>
         <source>MCP is not available in this build</source>
-        <translation type="unfinished">このビルドではMCPは利用できません</translation>
+        <translation>このビルドではMCPは利用できません</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="173"/>
         <source>Not running: port %1 is out of range (1-65535)</source>
-        <translation type="unfinished">実行されていません: ポート%1が範囲外です(1-65535)</translation>
+        <translation>実行されていません: ポート%1が範囲外です(1-65535)</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="197"/>
         <source>Not running: %1</source>
-        <translation type="unfinished">実行されていません: %1</translation>
+        <translation>実行されていません: %1</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="205"/>
         <source>Listening on http://%1:%2/mcp (%3%4)</source>
-        <translation type="unfinished">http:// %1 : %2 /mcp (%3 %4) でリッスンしています</translation>
+        <translation>http://%1:%2/mcp (%3%4) でリッスンしています</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="208"/>
         <source>read-write</source>
-        <translation type="unfinished">読み書き</translation>
+        <translation>読み書き</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="208"/>
         <source>read-only</source>
-        <translation type="unfinished">読み取り専用</translation>
+        <translation>読み取り専用</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="209"/>
         <source>, token required</source>
-        <translation type="unfinished">トークンが必要です</translation>
+        <translation>、トークンが必要です</translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="249"/>
         <source>No clients yet</source>
-        <translation type="unfinished">まだクライアントはいません</translation>
+        <translation>まだクライアントはいません</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/McpController.cpp" line="255"/>
         <source>%1%2: %3, %n request(s), last %4</source>
-        <translation type="unfinished">
-            <numerusform>%1 %2 : %3 、 %n件のリクエスト、最後の%4</numerusform>
+        <translation>
+            <numerusform>%1%2: %3 、 %n件のリクエスト、 最後の %4</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/McpController.cpp" line="258"/>
         <source>%n open connection(s)</source>
-        <translation type="unfinished">
-            <numerusform>%nオープン接続</numerusform>
+        <translation>
+            <numerusform>オープン接続数%n</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/McpController.cpp" line="258"/>
         <source>idle</source>
-        <translation type="unfinished">アイドル</translation>
+        <translation>アイドル</translation>
     </message>
 </context>
 <context>
@@ -2652,7 +2654,7 @@ Locations searched:
     <message>
         <location filename="../qml/Memories.qml" line="169"/>
         <source>Reload</source>
-        <translation type="unfinished">リロード</translation>
+        <translation>再読み込み</translation>
     </message>
     <message>
         <location filename="../qml/Memories.qml" line="177"/>
@@ -2702,7 +2704,7 @@ Locations searched:
     <message>
         <location filename="../qml/Memories.qml" line="472"/>
         <source>Recall</source>
-        <translation>想起</translation>
+        <translation>呼び返す</translation>
     </message>
     <message>
         <location filename="../qml/Memories.qml" line="577"/>
@@ -2742,7 +2744,7 @@ Locations searched:
         <location filename="../src/MemoriesModel.cpp" line="277"/>
         <location filename="../src/MemoriesModel.cpp" line="296"/>
         <source>Radio not ready, press Reload to try again</source>
-        <translation type="unfinished">ラジオが準備できていません。もう一度試すには「再読み込み」を押してください</translation>
+        <translation>無線機が準備できていません。もう一度試すには「再読み込み」を押してください</translation>
     </message>
 </context>
 <context>
@@ -2750,52 +2752,52 @@ Locations searched:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="31"/>
         <source>None</source>
-        <translation type="unfinished">なし</translation>
+        <translation>なし</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="32"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translation>S+Power</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="33"/>
         <source>SWR</source>
-        <translation type="unfinished">SWR</translation>
+        <translation>SWR</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="34"/>
         <source>ALC</source>
-        <translation type="unfinished">ALC</translation>
+        <translation>ALC</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="35"/>
         <source>Compression</source>
-        <translation type="unfinished">圧縮</translation>
+        <translation>コンプレッサー</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="36"/>
         <source>Voltage</source>
-        <translation type="unfinished">電圧</translation>
+        <translation>電圧</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="37"/>
         <source>Current</source>
-        <translation type="unfinished">現在</translation>
+        <translation>電流</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="41"/>
         <source>Modern</source>
-        <translation type="unfinished">モダンな</translation>
+        <translation>モダン</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="42"/>
         <source>Analog</source>
-        <translation type="unfinished">アナログ</translation>
+        <translation>アナログ</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="43"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">アナログクリーム</translation>
+        <translation>アナログクリーム</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="44"/>
@@ -2805,27 +2807,27 @@ Locations searched:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="45"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCDアーク</translation>
+        <translation>LCDアーク</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="74"/>
         <source>Primary</source>
-        <translation type="unfinished">主要な</translation>
+        <translation>プライマリー</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="75"/>
         <source>Secondary</source>
-        <translation type="unfinished">二次</translation>
+        <translation>セカンダリー</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="120"/>
         <source>Style</source>
-        <translation type="unfinished">スタイル</translation>
+        <translation>スタイル</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="143"/>
         <source>Show secondary VFO meter</source>
-        <translation type="unfinished">セカンダリVFOメーターを表示</translation>
+        <translation>セカンダリVFOメーターを表示</translation>
     </message>
 </context>
 <context>
@@ -2841,12 +2843,12 @@ Locations searched:
     <message>
         <location filename="../qml/MeterPanel.qml" line="168"/>
         <source>No calibration found</source>
-        <translation type="unfinished">キャリブレーションが見つかりません</translation>
+        <translation>キャリブレーションが見つかりません</translation>
     </message>
     <message>
         <location filename="../qml/MeterPanel.qml" line="230"/>
         <source>Right-click to choose meters</source>
-        <translation type="unfinished">右クリックしてメーターを選択</translation>
+        <translation>右クリックしてメーターを選択</translation>
     </message>
 </context>
 <context>
@@ -2854,7 +2856,7 @@ Locations searched:
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="44"/>
         <source>Meter</source>
-        <translation type="unfinished">メーター</translation>
+        <translation>メーター</translation>
     </message>
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="107"/>
@@ -2872,37 +2874,37 @@ Locations searched:
     <message>
         <location filename="../src/commhandler.cpp" line="11"/>
         <source>The serial port was not created.</source>
-        <translation type="unfinished">シリアルポートが作成されませんでした。</translation>
+        <translation>シリアルポートが作成されませんでした。</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="16"/>
         <source>Permission denied, or the port is already in use by another program.</source>
-        <translation type="unfinished">アクセス許可が拒否されたか、ポートが既に別のプログラムによって使用されています。</translation>
+        <translation>アクセス許可が拒否されたか、ポートが既に別のプログラムによって使用されています。</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="18"/>
         <source> Your user may need to be in the group that owns the port (usually dialout or uucp).</source>
-        <translation type="unfinished"> ユーザーは、ポートを所有するグループ（通常はdialoutまたはuucp）に属している必要がある場合があります。</translation>
+        <translation> ユーザーは、ポートを所有するグループ（通常はdialoutまたはuucp）に属している必要がある場合があります。</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="22"/>
         <source>That port is not present. The radio may be off, unplugged, or connected to a different port.</source>
-        <translation type="unfinished">そのポートは存在しません。無線機の電源がオフになっているか、電源プラグが抜けているか、別のポートに接続されている可能性があります。</translation>
+        <translation>そのポートは存在しません。無線機の電源がオフになっているか、電源プラグが抜けているか、別のポートに接続されている可能性があります。</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="25"/>
         <source>The port is already open.</source>
-        <translation type="unfinished">港は既に開港している。</translation>
+        <translation>ポートは使用中です。</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="28"/>
         <source>The port could not be opened.</source>
-        <translation type="unfinished">港を開けることができませんでした。</translation>
+        <translation>ポートを開けませんでした。</translation>
     </message>
     <message>
         <location filename="../src/commhandler.cpp" line="34"/>
         <source> (System message: %1)</source>
-        <translation type="unfinished"> (システムメッセージ: %1)</translation>
+        <translation> (システムメッセージ: %1)</translation>
     </message>
 </context>
 <context>
@@ -2935,7 +2937,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="221"/>
         <source>Compression</source>
-        <translation>圧縮</translation>
+        <translation>コンプレッサー</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="222"/>
@@ -2945,7 +2947,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="223"/>
         <source>Current</source>
-        <translation>現在</translation>
+        <translation>電流</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="224"/>
@@ -2965,7 +2967,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="227"/>
         <source>TxAudio</source>
-        <translation>TxAudio</translation>
+        <translation>Txオーディオ</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="303"/>
@@ -3011,7 +3013,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="746"/>
         <source>Hold</source>
-        <translation>所有</translation>
+        <translation>待機</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="846"/>
@@ -3022,13 +3024,13 @@ Locations searched:
         <location filename="../qml/Receiver.qml" line="950"/>
         <location filename="../qml/Receiver.qml" line="1214"/>
         <source>Unlock drawer</source>
-        <translation>引き出しのロックを解除する</translation>
+        <translation>ドロワーのロックを解除する</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="950"/>
         <location filename="../qml/Receiver.qml" line="1214"/>
         <source>Lock drawer</source>
-        <translation>引き出しをロックする</translation>
+        <translation>ドロワーのロック</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="303"/>
@@ -3039,12 +3041,12 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="200"/>
         <source>No calibration found</source>
-        <translation type="unfinished">キャリブレーションが見つかりません</translation>
+        <translation>キャリブレーションが見つかりません</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="489"/>
         <source>Memory mode active. Switch to VFO mode for tuning</source>
-        <translation type="unfinished">メモリーモードが有効です。チューニングするにはVFOモードに切り替えてください</translation>
+        <translation>メモリーモードが有効です。チューニングするにはVFOモードに切り替えてください</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="532"/>
@@ -3054,52 +3056,52 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="538"/>
         <source>A</source>
-        <translation type="unfinished">A</translation>
+        <translation>A</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="546"/>
         <source>B</source>
-        <translation type="unfinished">B</translation>
+        <translation>B</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="689"/>
         <source>Scope display mode</source>
-        <translation type="unfinished">スコープ表示モード</translation>
+        <translation>スコープ表示モード</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="705"/>
         <source>Center-mode span</source>
-        <translation type="unfinished">センターモードスパン</translation>
+        <translation>センターモードスパン</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="721"/>
         <source>Fixed edge range</source>
-        <translation type="unfinished">固定エッジ範囲</translation>
+        <translation>固定エッジ範囲</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="769"/>
         <source>Operating mode</source>
-        <translation type="unfinished">動作モード</translation>
+        <translation>動作モード</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="785"/>
         <source>Data mode</source>
-        <translation type="unfinished">データモード</translation>
+        <translation>データモード</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="801"/>
         <source>IF filter selection</source>
-        <translation type="unfinished">IFフィルターの選択</translation>
+        <translation>IFフィルターの選択</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="818"/>
         <source>Filter shape</source>
-        <translation type="unfinished">フィルタ形状</translation>
+        <translation>フィルタ形状</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="834"/>
         <source>Roofing filter</source>
-        <translation type="unfinished">屋根フィルター</translation>
+        <translation>ルーフィングフィルター</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="992"/>
@@ -3119,7 +3121,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="1004"/>
         <source>Store</source>
-        <translation>店</translation>
+        <translation>記憶</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1267"/>
@@ -3134,7 +3136,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="1288"/>
         <source>Ref</source>
-        <translation>基準レベル</translation>
+        <translation>Ref</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1318"/>
@@ -3149,7 +3151,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="1382"/>
         <source>Floor</source>
-        <translation>床</translation>
+        <translation>Floor</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1413"/>
@@ -3219,7 +3221,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="1741"/>
         <source>AF Gain</source>
-        <translation>受信音量</translation>
+        <translation>AF音量</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1768"/>
@@ -3244,7 +3246,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="2259"/>
         <source>RX</source>
-        <translation>受信</translation>
+        <translation>RX</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2280"/>
@@ -3254,7 +3256,7 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="2343"/>
         <source>RX Settings</source>
-        <translation type="unfinished">RX設定</translation>
+        <translation>RX設定</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2387"/>
@@ -3264,47 +3266,47 @@ Locations searched:
     <message>
         <location filename="../qml/Receiver.qml" line="2408"/>
         <source>Custom Fixed Edge</source>
-        <translation type="unfinished">カスタム固定エッジ</translation>
+        <translation>カスタム固定エッジ</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2428"/>
         <source>Enter both edges in MHz</source>
-        <translation type="unfinished">両方のエッジをMHzで入力してください</translation>
+        <translation>両方のエッジをMHzで入力してください</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2430"/>
         <source>End must be above start</source>
-        <translation type="unfinished">終了位置は開始位置より上になければならない</translation>
+        <translation>終了位置は開始位置より上になければならない</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2432"/>
         <source>Start is below %1 MHz</source>
-        <translation type="unfinished">開始MHzは%1未満です</translation>
+        <translation>開始MHzは%1未満です</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2434"/>
         <source>End is above %1 MHz</source>
-        <translation type="unfinished">終端は%1 MHz以上です</translation>
+        <translation>終端は%1 MHz以上です</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2438"/>
         <source>Span must be at least %1 kHz</source>
-        <translation type="unfinished">スパンは少なくとも%1 kHzなければなりません</translation>
+        <translation>スパンは少なくとも%1 kHzなければなりません</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2440"/>
         <source>Span must be at most %1 kHz</source>
-        <translation type="unfinished">スパンkHz %1でなければなりません</translation>
+        <translation>スパンkHz %1でなければなりません</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2483"/>
         <source>Start frequency (MHz):</source>
-        <translation type="unfinished">開始周波数（ MHz ）：</translation>
+        <translation>開始周波数（ MHz ）：</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2496"/>
         <source>End frequency (MHz):</source>
-        <translation type="unfinished">終了周波数（ MHz ）：</translation>
+        <translation>終了周波数（ MHz ）：</translation>
     </message>
     <message>
         <source>Start frequency (kHz):</source>
@@ -3324,32 +3326,32 @@ Locations searched:
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="9"/>
         <source>Repeater / Split - wfview</source>
-        <translation type="unfinished">リピーター/スプリッター - wfview</translation>
+        <translation>リピーター/スプリッター - wfview</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="136"/>
         <source>Repeater controls usually require FM mode.</source>
-        <translation type="unfinished">リピーターの制御には通常、 FMモードが必要です。</translation>
+        <translation>リピーターの制御には通常、 FMモードが必要です。</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="142"/>
         <source>Duplex</source>
-        <translation type="unfinished">デュプレックス</translation>
+        <translation>デュプレックス</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="154"/>
         <source>Off</source>
-        <translation type="unfinished">オフ</translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="161"/>
         <source>Split</source>
-        <translation type="unfinished">スプリット</translation>
+        <translation>スプリット</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="168"/>
         <source>DUP-</source>
-        <translation type="unfinished">DUP-</translation>
+        <translation>DUP-</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="175"/>
@@ -3359,32 +3361,32 @@ Locations searched:
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="182"/>
         <source>Simplex</source>
-        <translation type="unfinished">シンプレックス</translation>
+        <translation>シンプレックス</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="187"/>
         <source>Auto</source>
-        <translation type="unfinished">自動</translation>
+        <translation>自動</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="192"/>
         <source>Quick split</source>
-        <translation type="unfinished">クイックスプリット</translation>
+        <translation>クイックスプリット</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="200"/>
         <source>Radio offset MHz</source>
-        <translation type="unfinished">無線オフセットMHz</translation>
+        <translation>無線機オフセットMHz</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="213"/>
         <source>Set</source>
-        <translation type="unfinished">セット</translation>
+        <translation>セット</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="222"/>
         <source>Split Frequency</source>
-        <translation type="unfinished">スプリット周波数</translation>
+        <translation>スプリット周波数</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="233"/>
@@ -3395,17 +3397,17 @@ Locations searched:
         <location filename="../qml/RepeaterSetup.qml" line="235"/>
         <location filename="../qml/RepeaterSetup.qml" line="282"/>
         <source>waiting</source>
-        <translation type="unfinished">待っている</translation>
+        <translation>待機</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="240"/>
         <source>Enable split</source>
-        <translation type="unfinished">分割を有効にする</translation>
+        <translation>スプリットを有効にする</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="246"/>
         <source>Offset kHz</source>
-        <translation type="unfinished">オフセットkHz</translation>
+        <translation>オフセットkHz</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="255"/>
@@ -3425,19 +3427,19 @@ Locations searched:
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="292"/>
         <source>Set TX</source>
-        <translation type="unfinished">TXを設定</translation>
+        <translation>TXを設定</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="304"/>
         <location filename="../qml/RepeaterSetup.qml" line="323"/>
         <location filename="../qml/RepeaterSetup.qml" line="373"/>
         <source>Tone</source>
-        <translation type="unfinished">トーン</translation>
+        <translation>トーン</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="316"/>
         <source>None</source>
-        <translation type="unfinished">なし</translation>
+        <translation>なし</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="336"/>
@@ -3448,12 +3450,12 @@ Locations searched:
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="347"/>
         <source>Cross</source>
-        <translation type="unfinished">クロス</translation>
+        <translation>クロス</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="352"/>
         <source>Transmit the Tone frequency, squelch on the TSQL frequency</source>
-        <translation type="unfinished">トーン周波数を送信し、 TSQL周波数でスケルチする</translation>
+        <translation>トーン周波数を送信し、 TSQL周波数でスケルチする</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="362"/>
@@ -3464,17 +3466,17 @@ Locations searched:
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="409"/>
         <source>TX inv</source>
-        <translation type="unfinished">TXインボイス</translation>
+        <translation>TXの反転</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="416"/>
         <source>RX inv</source>
-        <translation type="unfinished">RXインバージョン</translation>
+        <translation>RXの反転</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="424"/>
         <source>Also set secondary VFO</source>
-        <translation type="unfinished">セカンダリーVFOも設定します</translation>
+        <translation>セカンダリーVFOも設定します</translation>
     </message>
 </context>
 <context>
@@ -3509,27 +3511,27 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="191"/>
         <source>Unsaved Changes</source>
-        <translation type="unfinished">保存されていない変更</translation>
+        <translation>保存されていない変更</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="206"/>
         <source>This rig file has unsaved changes. Save before closing?</source>
-        <translation type="unfinished">このリグファイルには未保存の変更があります。閉じる前に保存しますか？</translation>
+        <translation>このリグファイルには未保存の変更があります。閉じる前に保存しますか？</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="213"/>
         <source>Save</source>
-        <translation type="unfinished">保存</translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="217"/>
         <source>Discard</source>
-        <translation type="unfinished">破棄</translation>
+        <translation>破棄</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="221"/>
         <source>Cancel</source>
-        <translation type="unfinished">キャンセル</translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="678"/>
@@ -3554,27 +3556,27 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1161"/>
         <source>Search commands</source>
-        <translation type="unfinished">検索コマンド</translation>
+        <translation>検索コマンド</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1304"/>
         <source>All modes</source>
-        <translation type="unfinished">すべてのモード</translation>
+        <translation>すべてのモード</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1337"/>
         <source>Empty means all modes</source>
-        <translation type="unfinished">空欄はすべてのモードを意味します</translation>
+        <translation>空欄はすべてのモードを意味します</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1379"/>
         <source>Clear</source>
-        <translation type="unfinished">クリア</translation>
+        <translation>クリア</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1389"/>
         <source>Done</source>
-        <translation type="unfinished">終わり</translation>
+        <translation>終わり</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1544"/>
@@ -3738,7 +3740,7 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1742"/>
         <source>PadR</source>
-        <translation>パッドR</translation>
+        <translation>PadR</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1743"/>
@@ -3763,7 +3765,7 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1747"/>
         <source>Get w/o Sub Cmd</source>
-        <translation type="unfinished">サブコマンドなしで取得</translation>
+        <translation>サブコマンドなしで取得</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1764"/>
@@ -3794,7 +3796,7 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1770"/>
         <source>MemGrp</source>
-        <translation>メムグループ</translation>
+        <translation>メモリーグループ</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1773"/>
@@ -3804,7 +3806,7 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1774"/>
         <source>Ant</source>
-        <translation>アリ</translation>
+        <translation>アンテナ</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1775"/>
@@ -3904,12 +3906,12 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1906"/>
         <source>SetOnly</source>
-        <translation type="unfinished">設定のみ</translation>
+        <translation>設定のみ</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1907"/>
         <source>ReadOnly</source>
-        <translation type="unfinished">読み取り専用</translation>
+        <translation>読み取り専用</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1918"/>
@@ -3954,7 +3956,7 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1966"/>
         <source>Roofing</source>
-        <translation>屋根材</translation>
+        <translation>ルーフィング</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1990"/>
@@ -3969,27 +3971,27 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="1995"/>
         <source>Has LAN</source>
-        <translation>LAN</translation>
+        <translation>LAN あり</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1996"/>
         <source>Has Ethernet</source>
-        <translation>イーサーネット</translation>
+        <translation>イーサーネット あり</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1997"/>
         <source>Has WiFi</source>
-        <translation>WiFi</translation>
+        <translation>WiFi あり</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1998"/>
         <source>Has Transmit</source>
-        <translation>送&#x3000;信</translation>
+        <translation>送信可能</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="1999"/>
         <source>Has FD Comms</source>
-        <translation>FD通信あり</translation>
+        <translation>FD通信 あり</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2000"/>
@@ -3999,69 +4001,69 @@ Locations searched:
     <message>
         <location filename="../qml/RigCreator.qml" line="2002"/>
         <source>Absolute VFO Freq</source>
-        <translation type="unfinished">絶対VFO周波数</translation>
+        <translation>VFO実周波数</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2007"/>
         <source>Enable when the Selected Freq and Unselected Freq commands always address VFO A and VFO B (for example Kenwood FA/FB), rather than the active and inactive VFO.
 When VFO B is selected, wfview then sends tuning to the Unselected Freq command and shows its replies as the active frequency.
 Leave off when the radio&apos;s frequency commands follow the active VFO (for example Icom 0x25).</source>
-        <translation type="unfinished">選択周波数と未選択周波数コマンドが、アクティブVFOと非アクティブVFOではなく、常にVFO AとVFO B（例： Kenwood FA / FB ）を指す場合に有効にします。
+        <translation>選択周波数と未選択周波数コマンドが、アクティブVFOと非アクティブVFOではなく、常にVFO AとVFO B（例： Kenwood FA / FB ）を指す場合に有効にします。
 VFO Bが選択されると、 wfview未選択周波数コマンドにチューニング情報を送信し、その応答をアクティブ周波数として表示します。
 無線機の周波数コマンドがアクティブなVFO （例えばIcom 0x25）に従うようになったら、操作を中止してください。</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2014"/>
         <source>Scope centre follows TX</source>
-        <translation type="unfinished">スコープセンターはTXに続く</translation>
+        <translation>スコープセンターはTXに続く</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2019"/>
         <source>Enable when the radio&apos;s scope, in centre mode with split on, centres on the transmit frequency while transmitting (for example the TS-890S).
 wfview then centres the frequency scale on the transmit VFO during transmit. Only used when wfview works out the scope range itself (Kenwood over USB).</source>
-        <translation type="unfinished">送信中に、スプリットをオンにしたセンターモードで無線機のスコープが送信周波数を中心とする場合（例： TS-890S ）に有効にします。
+        <translation>送信中に、スプリットをオンにしたセンターモードで無線機のスコープが送信周波数を中心とする場合（例： TS-890S ）に有効にします。
 wfview送信中、周波数スケールを送信VFO中央に合わせます。これは、 wfviewスコープ範囲を独自に計算する場合（ USB経由のKenwoodなど）にのみ使用されます。</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2026"/>
         <source>Slow polling on TX</source>
-        <translation type="unfinished">TXのポーリングが遅い</translation>
+        <translation>TXのポーリングが遅い</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2031"/>
         <source>Over a network connection, poll the radio this many times slower while it transmits.
 Applies to automatic and manual polling. Heavy CAT traffic during transmit makes some radios (for example the TS-890S) glitch their LAN audio. Experimental.</source>
-        <translation type="unfinished">ネットワーク接続を介して、送信中は無線機をこの回数だけ遅い速度でポーリングします。
+        <translation>ネットワーク接続を介して、送信中は無線機をこの回数だけ遅い速度でポーリングします。
 自動ポーリングと手動ポーリングの両方に適用されます。送信中にCATトラフィックが大量に発生すると、一部の無線機（ TS-890Sなど）でLANオーディオに不具合が生じる場合があります。実験的な機能です。</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2038"/>
         <source>Factor</source>
-        <translation type="unfinished">要素</translation>
+        <translation>要素</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2047"/>
         <source>x slower</source>
-        <translation type="unfinished">x より遅い</translation>
+        <translation>x より遅い</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2050"/>
         <source>Radio TX audio buffer</source>
-        <translation type="unfinished">無線TX音声バッファ</translation>
+        <translation>無線TX音声バッファ</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2069"/>
         <source>How long the radio takes to play the network TX audio it has been sent.
 When a transmission ends, wfview sends the rest of its audio and then waits this long before PTT off, so the end of the audio is not cut off (a click).
 100 ms suits most radios; the TS-890S needs about 300 ms.</source>
-        <translation type="unfinished">無線機がTX送信された音声データを再生するまでにかかる時間。
+        <translation>無線機がTX送信された音声データを再生するまでにかかる時間。
 送信が終了すると、 wfview残りの音声を送信し、 PTTオフにする前にこの時間待機するため、音声の終わりが途切れることはありません (クリック音)。
 100 msほとんどの無線機に適していますが、 TS-890S約300 msが必要です。</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2074"/>
         <source>ms</source>
-        <translation type="unfinished">ms</translation>
+        <translation>ms</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2083"/>
@@ -4096,12 +4098,12 @@ When a transmission ends, wfview sends the rest of its audio and then waits this
     <message>
         <location filename="../qml/RigCreator.qml" line="2094"/>
         <source>dB per DN</source>
-        <translation type="unfinished">dB / DN</translation>
+        <translation>dB per DN</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2101"/>
         <source>Memories</source>
-        <translation>思い出</translation>
+        <translation>メモリー</translation>
     </message>
     <message>
         <location filename="../qml/RigCreator.qml" line="2107"/>
@@ -4136,7 +4138,7 @@ When a transmission ends, wfview sends the rest of its audio and then waits this
     <message>
         <location filename="../qml/RigCreator.qml" line="2155"/>
         <source>Close</source>
-        <translation>近い</translation>
+        <translation>交信の終了</translation>
     </message>
 </context>
 <context>
@@ -4144,7 +4146,7 @@ When a transmission ends, wfview sends the rest of its audio and then waits this
     <message>
         <location filename="../src/RigCreatorController.cpp" line="94"/>
         <source>Rig file not saved</source>
-        <translation type="unfinished">リグファイルが保存されませんでした</translation>
+        <translation>リグファイルが保存されませんでした</translation>
     </message>
     <message>
         <location filename="../src/RigCreatorController.cpp" line="95"/>
@@ -4154,7 +4156,7 @@ Save it to your own rigs folder instead:
 %3
 
 wfview uses a rig file there in place of the installed one for the same radio, as long as its Version is the same or newer.</source>
-        <translation type="unfinished">%1を保存できませんでした: %2 。
+        <translation>%1を保存できませんでした: %2 。
 
 代わりに自分のリグフォルダに保存してください。
 %3
@@ -4171,7 +4173,7 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/SelectRadio.qml" line="12"/>
         <source>Radio Status</source>
-        <translation>無線ステータス</translation>
+        <translation>通信状態</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="116"/>
@@ -4181,17 +4183,17 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/SelectRadio.qml" line="327"/>
         <source>Idle</source>
-        <translation type="unfinished">アイドル状態</translation>
+        <translation>アイドル状態</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="329"/>
         <source>Local input</source>
-        <translation type="unfinished">ローカル入力</translation>
+        <translation>ローカル入力</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="331"/>
         <source>External CI-V</source>
-        <translation type="unfinished">外部CI-V</translation>
+        <translation>外部CI-V</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="333"/>
@@ -4201,12 +4203,12 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/SelectRadio.qml" line="335"/>
         <source>wfshare</source>
-        <translation type="unfinished">wfshare</translation>
+        <translation>wfshare</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="337"/>
         <source>rigctl</source>
-        <translation type="unfinished">リグトル</translation>
+        <translation>rigctl</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="339"/>
@@ -4216,7 +4218,7 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/SelectRadio.qml" line="341"/>
         <source>Radio</source>
-        <translation type="unfinished">無線</translation>
+        <translation>無線機</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="365"/>
@@ -4246,27 +4248,27 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/SelectRadio.qml" line="430"/>
         <source>TX audio owner:</source>
-        <translation type="unfinished">TXオーディオの所有者:</translation>
+        <translation>TXオーディオの所有者:</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="440"/>
         <source>TX audio source:</source>
-        <translation type="unfinished">TX音声ソース:</translation>
+        <translation>TX音声ソース:</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="462"/>
         <source>Network time delta</source>
-        <translation type="unfinished">ネットワーク時間差</translation>
+        <translation>ネットワーク時間差</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="492"/>
         <source>Waterfall render time</source>
-        <translation type="unfinished">ウォーターフォールレンダリング時間</translation>
+        <translation>ウォーターフォールレンダリング時間</translation>
     </message>
     <message>
         <location filename="../qml/SelectRadio.qml" line="522"/>
         <source>Spectrum render time</source>
-        <translation type="unfinished">スペクトルレンダリング時間</translation>
+        <translation>スペクトルレンダリング時間</translation>
     </message>
     <message>
         <source>UDP time difference</source>
@@ -4309,7 +4311,7 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../include/SettingsController.h" line="685"/>
         <source>Admin User</source>
-        <translation>管理者ユーザー</translation>
+        <translation>管理者</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="686"/>
@@ -4319,12 +4321,12 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../include/SettingsController.h" line="687"/>
         <source>Normal with no TX</source>
-        <translation>TX なしの通常</translation>
+        <translation>通常動作 待機状態</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="688"/>
         <source>Disabled</source>
-        <translation type="unfinished">無効</translation>
+        <translation>無効</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="689"/>
@@ -4334,17 +4336,17 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../include/SettingsController.h" line="696"/>
         <source>Logged in</source>
-        <translation type="unfinished">ログイン済み</translation>
+        <translation>ログイン中</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="697"/>
         <source>Logged out</source>
-        <translation type="unfinished">ログアウトしました</translation>
+        <translation>ログアウトしました</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="699"/>
         <source>Never seen</source>
-        <translation type="unfinished">見たことがない</translation>
+        <translation>見たことがない</translation>
     </message>
 </context>
 <context>
@@ -4357,17 +4359,17 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/Settings.qml" line="41"/>
         <source>Modern</source>
-        <translation type="unfinished">モダンな</translation>
+        <translation>モダン</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="42"/>
         <source>Analog</source>
-        <translation type="unfinished">アナログ</translation>
+        <translation>アナログ</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="43"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">アナログクリーム</translation>
+        <translation>アナログクリーム</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="44"/>
@@ -4377,23 +4379,23 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/Settings.qml" line="45"/>
         <source>LCD Arc</source>
-        <translation type="unfinished">LCDアーク</translation>
+        <translation>LCD Arc</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="136"/>
         <source>(no device selected)</source>
-        <translation type="unfinished">（デバイスが選択されていません）</translation>
+        <translation>（デバイスが選択されていません）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="137"/>
         <location filename="../qml/Settings.qml" line="264"/>
         <source>%1 (not found)</source>
-        <translation type="unfinished">%1 （見つかりませんでした）</translation>
+        <translation>%1 （見つかりませんでした）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="260"/>
         <source>(no port selected)</source>
-        <translation type="unfinished">（ポートが選択されていません）</translation>
+        <translation>（ポートが選択されていません）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="436"/>
@@ -4408,17 +4410,17 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/Settings.qml" line="553"/>
         <source>Select </source>
-        <translation>選択</translation>
+        <translation>選択 </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="680"/>
         <source>No macros defined</source>
-        <translation type="unfinished">マクロは定義されていません</translation>
+        <translation>マクロは定義されていません</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="681"/>
         <source>Select a macro</source>
-        <translation type="unfinished">マクロを選択してください</translation>
+        <translation>マクロを選択してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="755"/>
@@ -4433,7 +4435,7 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/Settings.qml" line="757"/>
         <source>UI Colors</source>
-        <translation type="unfinished">UIカラー</translation>
+        <translation>表示色の設定</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="758"/>
@@ -4463,13 +4465,13 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/Settings.qml" line="763"/>
         <source>Shortcuts</source>
-        <translation type="unfinished">ショートカット</translation>
+        <translation>ショートカット</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="764"/>
         <location filename="../qml/Settings.qml" line="3989"/>
         <source>Macros</source>
-        <translation type="unfinished">定型文</translation>
+        <translation>定型文</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="765"/>
@@ -4479,43 +4481,43 @@ wfview 、同じ無線機にインストールされているリグファイル�
     <message>
         <location filename="../qml/Settings.qml" line="809"/>
         <source>Radio</source>
-        <translation type="unfinished">無線</translation>
+        <translation>無線機</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="859"/>
         <source>Move the selected radio profile up.</source>
-        <translation type="unfinished">選択したラジオプロファイルを上に移動します。</translation>
+        <translation>選択した無線機プロファイルを上に移動します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="872"/>
         <source>Move the selected radio profile down.</source>
-        <translation type="unfinished">選択したラジオプロファイルを下に移動します。</translation>
+        <translation>選択した無線機プロファイルを下に移動します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="885"/>
         <source>Update</source>
-        <translation type="unfinished">アップデート</translation>
+        <translation>アップデート</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="888"/>
         <source>Store the current radio settings in the selected radio profile.</source>
-        <translation type="unfinished">選択したラジオプロファイルに、現在のラジオ設定を保存します。</translation>
+        <translation>選択した無線機プロファイルに、現在の無線機設定を保存します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="895"/>
         <source>Create a new radio profile from the current radio settings.</source>
-        <translation type="unfinished">現在のラジオ設定から新しいラジオプロファイルを作成します。</translation>
+        <translation>現在の無線機設定から新しい無線機プロファイルを作成します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="900"/>
         <location filename="../qml/Settings.qml" line="4049"/>
         <source>Delete</source>
-        <translation type="unfinished">消去</translation>
+        <translation>削除</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="903"/>
         <source>Delete the selected radio profile.</source>
-        <translation type="unfinished">選択したラジオプロファイルを削除します。</translation>
+        <translation>選択した無線機プロファイルを削除します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="917"/>
@@ -4589,7 +4591,7 @@ CI-V トランシーブが有効になっている最新の無線機を使用し
     <message>
         <location filename="../qml/Settings.qml" line="1028"/>
         <source>Only check for older radios! Forces wfview to trust the CI-V address is also the model number. Do not check unless you have an older radio.</source>
-        <translation>古いラジオのみをチェックしてください。 wfview に、モデル番号でもある CI-V アドレスを信頼するように強制します。古いラジオをお持ちでない限り、チェックしないでください。</translation>
+        <translation>古い無線機を使うときにチェックしてください。 wfview に、モデル番号でもある CI-V アドレスを信頼するように強制します。古い無線機をお持ちでない限り、チェックしないでください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1037"/>
@@ -4599,12 +4601,12 @@ CI-V トランシーブが有効になっている最新の無線機を使用し
     <message>
         <source>Audio controls on this page are ONLY for network radios
 </source>
-        <translation type="vanished">このページのオーディオ コントロールはネットワーク ラジオのみに適用されます</translation>
+        <translation type="vanished">このページのオーディオ コントロールはネットワーク 無線機のみに適用されます</translation>
     </message>
     <message>
         <source>Please use the &quot;Radio Server&quot; page to select server audio.
 </source>
-        <translation type="vanished">サーバーオーディオを選択するには、「ラジオサーバー」ページを使用してください。</translation>
+        <translation type="vanished">サーバーオーディオを選択するには、「無線機サーバー」ページを使用してください。</translation>
     </message>
     <message>
         <source>ONLY use Manual CI-V when Transceive mode is not supported
@@ -4625,12 +4627,12 @@ CI-V トランシーブが有効になっている最新の無線機を使用し
     <message>
         <location filename="../qml/Settings.qml" line="1146"/>
         <source>Serial Connected Radios</source>
-        <translation>無線機のシリアルポート</translation>
+        <translation>シリアルポートに接続された無線機の設定</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1159"/>
         <source>Serial Device:</source>
-        <translation>シアルポート番号</translation>
+        <translation>シアルポート名</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1189"/>
@@ -4660,7 +4662,7 @@ CI-V トランシーブが有効になっている最新の無線機を使用し
     <message>
         <location filename="../qml/Settings.qml" line="1326"/>
         <source>Network Connected Radios</source>
-        <translation>ネットワークに接続された無線機</translation>
+        <translation>ネットワークに接続された無線機の設定</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1337"/>
@@ -4697,14 +4699,14 @@ CI-V トランシーブが有効になっている最新の無線機を使用し
     <message>
         <location filename="../qml/Settings.qml" line="1050"/>
         <source>Local audio controls apply to network and USB audio paths. </source>
-        <translation type="unfinished">ローカルオーディオコントロールは、ネットワークおよびUSBオーディオパスに適用されます。 </translation>
+        <translation>ローカルオーディオコントロールは、ネットワークおよびUSBオーディオパスに適用されます。 </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1051"/>
         <source>If you&apos;re running your own radio server, see the  &quot;Radio Server&quot; page.
 
 </source>
-        <translation type="unfinished">独自のラジオサーバーを運用している場合は、「ラジオサーバー」ページを参照してください。
+        <translation>独自の無線機サーバーを運用している場合は、「無線機サーバー」ページを参照してください。
 
 </translation>
     </message>
@@ -4713,82 +4715,82 @@ CI-V トランシーブが有効になっている最新の無線機を使用し
         <source>ONLY use Manual CI-V when Transceive mode is not supported (older radios).
 
 </source>
-        <translation type="unfinished">トランシーブモードがサポートされていない場合（旧型無線機など）にのみONLY手動CI-V使用してください。
+        <translation>トランシーブモードがサポートされていない場合（旧型無線機など）にのみ手動CI-Vを使用してください。
 
 </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1053"/>
         <source>You MUST disconnect from the radio before making any changes, </source>
-        <translation type="unfinished">変更を加える前に、 MUSTラジオから切断してください </translation>
+        <translation>変更を加える前に、 無線機から切断してください </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1054"/>
         <source>using the Connect/Disconnect button below.</source>
-        <translation type="unfinished">下記の接続／切断ボタンを使用してください。</translation>
+        <translation>下記の接続／切断ボタンを使用してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1062"/>
         <source>Local Audio</source>
-        <translation type="unfinished">ローカルオーディオ</translation>
+        <translation>ローカルオーディオ</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1112"/>
         <source>Select your computer&apos;s speaker or headphones</source>
-        <translation type="unfinished">お使いのコンピューターのスピーカーまたはヘッドホンを選択してください</translation>
+        <translation>お使いのコンピューターのスピーカーまたはヘッドホンを選択してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1126"/>
         <source>Select your computer&apos;s microphone</source>
-        <translation type="unfinished">お使いのコンピューターのマイクを選択してください</translation>
+        <translation>お使いのコンピューターのマイクを選択してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1131"/>
         <location filename="../qml/Settings.qml" line="1182"/>
         <source>Rescan</source>
-        <translation type="unfinished">再スキャン</translation>
+        <translation>再スキャン</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1134"/>
         <source>Look for audio devices again, for example after plugging one in.</source>
-        <translation type="unfinished">例えば、オーディオ機器を接続した後などに、再度オーディオ機器を探してください。</translation>
+        <translation>例えば、オーディオ機器を接続した後などに、再度オーディオ機器を探してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1185"/>
         <source>Look for serial ports again, for example after plugging in a radio.</source>
-        <translation type="unfinished">例えば無線機を接続した後などに、シリアルポートを再度探してみてください。</translation>
+        <translation>例えば無線機を接続した後などに、シリアルポートを再度探してみてください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1245"/>
         <source>USB Audio</source>
-        <translation type="unfinished">USBオーディオ</translation>
+        <translation>USBオーディオ</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1247"/>
         <source>Enables USB audio processing and redirect
 for USB radios</source>
-        <translation type="unfinished">USBオーディオ処理とリダイレクトを有効にする
-USBラジオ用</translation>
+        <translation>USBオーディオ処理とリダイレクトを有効にする
+USB無線機用</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1252"/>
         <source>Radio RX Audio</source>
-        <translation type="unfinished">ラジオRXオーディオ</translation>
+        <translation>無線機RXオーディオ</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1279"/>
         <source>Select the USB AUDIO CODEC device for your radio&apos;s receive audio</source>
-        <translation type="unfinished">ラジオの受信音声には、 USB AUDIO CODECデバイスを選択してください</translation>
+        <translation>無線機の受信音声には、 USB AUDIO CODECデバイスを選択してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1283"/>
         <source>Radio TX Audio</source>
-        <translation type="unfinished">ラジオTX音声</translation>
+        <translation>無線機TX音声</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1310"/>
         <source>Select the USB AUDIO CODEC device for your radio&apos;s transmit audio</source>
-        <translation type="unfinished">無線機の送信音声には、 USB AUDIO CODECデバイスを選択してください</translation>
+        <translation>無線機の送信音声には、 USB AUDIO CODECデバイスを選択してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1379"/>
@@ -4879,22 +4881,22 @@ USBラジオ用</translation>
     <message>
         <location filename="../qml/Settings.qml" line="1543"/>
         <source>48 kHz</source>
-        <translation>48 WFVPH0トークン</translation>
+        <translation>48 kHz</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1544"/>
         <source>24 kHz</source>
-        <translation>24 WFVPH0トークン</translation>
+        <translation>24 kHz</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1545"/>
         <source>16 kHz</source>
-        <translation>16 WFVPH0トークン</translation>
+        <translation>16 kHz</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1546"/>
         <source>8 kHz</source>
-        <translation>8 WFVPH0トークン</translation>
+        <translation>8 kHz</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1550"/>
@@ -4927,7 +4929,7 @@ USBラジオ用</translation>
         <location filename="../qml/Settings.qml" line="1084"/>
         <location filename="../qml/Settings.qml" line="2853"/>
         <source>PortAudio</source>
-        <translation>ポートオーディオ</translation>
+        <translation>PortAudio</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1085"/>
@@ -5005,7 +5007,7 @@ USBラジオ用</translation>
     <message>
         <location filename="../qml/Settings.qml" line="1666"/>
         <source>Interpolate Waterfall</source>
-        <translation>Waterfallを補間する</translation>
+        <translation>ウォーターフォールを補間する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1670"/>
@@ -5015,7 +5017,7 @@ USBラジオ用</translation>
     <message>
         <location filename="../qml/Settings.qml" line="1676"/>
         <source>Anti-Alias Waterfall</source>
-        <translation>アンチエイリアスWaterfall</translation>
+        <translation>アンチエイリアス ウォーターフォール</translation>
     </message>
     <message>
         <source>Allow tuning via click and drag (experimental)</source>
@@ -5093,7 +5095,7 @@ USBラジオ用</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2644"/>
         <source>Auto Power-on radio</source>
-        <translation>オートパワーオンラジオ</translation>
+        <translation>オートパワーオン無線機</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1690"/>
@@ -5164,7 +5166,7 @@ USBラジオ用</translation>
         <location filename="../qml/Settings.qml" line="1774"/>
         <location filename="../qml/Settings.qml" line="1794"/>
         <source>Compression</source>
-        <translation>圧縮</translation>
+        <translation>コンプレッション</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1775"/>
@@ -5177,7 +5179,7 @@ USBラジオ用</translation>
         <location filename="../qml/Settings.qml" line="1796"/>
         <location filename="../qml/Settings.qml" line="3890"/>
         <source>Current</source>
-        <translation>現在</translation>
+        <translation>電流</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1777"/>
@@ -5261,76 +5263,76 @@ USBラジオ用</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2993"/>
         <source>Disabled</source>
-        <translation type="unfinished">無効</translation>
+        <translation>無効</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3010"/>
         <source>Status: %1</source>
-        <translation type="unfinished">ステータス: %1</translation>
+        <translation>ステータス: %1</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3024"/>
         <source>Press &quot;Connect to Radio&quot; before starting the server</source>
-        <translation type="unfinished">サーバーを起動する前に「ラジオに接続」を押してください</translation>
+        <translation>サーバーを起動する前に「無線機に接続」を押してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3025"/>
         <source>To make changes to the server settings, first press &quot;Disconnect from Radio&quot;</source>
-        <translation type="unfinished">サーバー設定を変更するには、まず「ラジオから切断」を押してください</translation>
+        <translation>サーバー設定を変更するには、まず「無線機から切断」を押してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3035"/>
         <source>Server Status</source>
-        <translation type="unfinished">サーバーの状態</translation>
+        <translation>サーバーの状態</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3044"/>
         <source>Status:</source>
-        <translation type="unfinished">状態：</translation>
+        <translation>状態：</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3053"/>
         <source>Users logged in:</source>
-        <translation type="unfinished">ログインしたユーザー数：</translation>
+        <translation>ログインしたユーザー数：</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3056"/>
         <source>Logins since start:</source>
-        <translation type="unfinished">開始からのログイン回数：</translation>
+        <translation>開始からのログイン回数：</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3083"/>
         <source>wfview can run a rigctld-compatible server, which provides basic information to third-party tools such as loggers and digital mode applications.
 wfview&apos;s rigctld-compatible server can accept multiple connections at the same time.</source>
-        <translation type="unfinished">wfview rigctld互換サーバーを実行でき、ロガーやデジタルモードアプリケーションなどのサードパーティ製ツールに基本的な情報を提供します。
+        <translation>wfview rigctld互換サーバーを実行でき、ロガーやデジタルモードアプリケーションなどのサードパーティ製ツールに基本的な情報を提供します。
 wfviewのrigctld互換サーバーは、複数の接続を同時に受け入れることができます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3102"/>
         <source>The default rigctld port for most applications is 4532.
 wfview recommends using 4533 so as not to conflict with any other rigctld you may already be using.</source>
-        <translation type="unfinished">ほとんどのアプリケーションにおけるrigctldのデフォルトポートは4532です。
+        <translation>ほとんどのアプリケーションにおけるrigctldのデフォルトポートは4532です。
 wfview 、既に使用している他のrigctldとの競合を避けるため、4533を使用することを推奨します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3108"/>
         <source>Report frequencies as integers</source>
-        <translation type="unfinished">頻度は整数で報告してください</translation>
+        <translation>頻度は整数で報告してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3112"/>
         <source>Alters the response of wfview&apos;s rigctld server to the &apos;f&apos;, &apos;i&apos; and &apos;k&apos; commands, reporting frequencies as integers rather than as numbers with decimals</source>
-        <translation type="unfinished">wfviewのrigctldサーバーの「f」、「i」、「k」コマンドに対する応答を変更し、周波数を小数点以下の数値ではなく整数として報告するようにします</translation>
+        <translation>wfviewのrigctldサーバーの「f」、「i」、「k」コマンドに対する応答を変更し、周波数を小数点以下の数値ではなく整数として報告するようにします</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3145"/>
         <source>Use command queue</source>
-        <translation type="unfinished">コマンドキューを使用する</translation>
+        <translation>コマンドキューを使用する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3150"/>
         <source>Route virtual serial CAT commands through wfview&apos;s command queue where possible.</source>
-        <translation type="unfinished">仮想シリアルCATコマンドは、可能な限りwfviewのコマンドキューを通してルーティングしてください。</translation>
+        <translation>仮想シリアルCATコマンドは、可能な限りwfviewのコマンドキューを通してルーティングしてください。</translation>
     </message>
     <message>
         <source>Enter port for TCI server, 0 = disabled</source>
@@ -5340,73 +5342,73 @@ wfview 、既に使用している他のrigctldとの競合を避けるため、
         <location filename="../qml/Settings.qml" line="3320"/>
         <location filename="../qml/Settings.qml" line="3328"/>
         <source>Enable Cluster Connections (TCP)</source>
-        <translation type="unfinished">クラスタ接続（ TCP ）を有効にする</translation>
+        <translation>クラスタ接続（TCP）を有効にする</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3431"/>
         <source>Spot Lifetime (sec)</source>
-        <translation type="unfinished">スポットライフタイム（秒）</translation>
+        <translation>スポット有効時間（秒）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3435"/>
         <source>How many seconds a spot is displayed</source>
-        <translation type="unfinished">スポット広告の表示時間（秒）</translation>
+        <translation>スポットの表示時間（秒）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3440"/>
         <source>Activate</source>
-        <translation type="unfinished">活性化</translation>
+        <translation>活性化</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3444"/>
         <source>Check the one server you wish to connect to
 All other servers listed are not connected to,
 but are recorded here for your convenience</source>
-        <translation type="unfinished">接続したいサーバーを1つ選択してください。
+        <translation>接続したいサーバーを1つ選択してください。
 リストされている他のすべてのサーバーは接続されていません。
 しかし、お客様の便宜のためにここに記録されています</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3568"/>
         <source>Not connected</source>
-        <translation type="unfinished">接続されていません</translation>
+        <translation>接続されていません</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3586"/>
         <location filename="../qml/Settings.qml" line="3591"/>
         <source>Receive spots over UDP Broadcast</source>
-        <translation type="unfinished">UDPブロードキャストでスポットを受信する</translation>
+        <translation>UDPブロードキャストでスポットを受信する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3596"/>
         <source>Receives spots over broadcasted UDP data
 Format is XML using &lt;spot&gt;</source>
-        <translation type="unfinished">ブロードキャストされたUDPデータでスポットを受信する
+        <translation>ブロードキャストされたUDPデータでスポットを受信する
 フォーマットは&lt;spot&gt;を使用したXMLです</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3615"/>
         <source>UDP Spot Lifetime (sec)</source>
-        <translation type="unfinished">UDPスポットライフタイム（秒）</translation>
+        <translation>UDPスポット有効時間（秒）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3621"/>
         <source>Expire spots received over UDP in this many seconds
 When unchecked, only the UDP packets may indicate a spot expiration</source>
-        <translation type="unfinished">この秒数以内にUDP経由で受信した有効期限切れスポット
+        <translation>この秒数以内にUDP経由で受信した有効期限切れスポット
 チェックされていない場合、スポット有効期限を示すのはUDPパケットのみとなる</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3688"/>
         <source>Ask the cluster server to also send CW Skimmer and Reverse Beacon Network spots
 (sends set/skimmer). Not every cluster server supports this.</source>
-        <translation type="unfinished">クラスタサーバーに、 CWスキマーとリバースビーコンネットワークのスポットも送信するように依頼する
+        <translation>クラスタサーバーに、 CWスキマーとリバースビーコンネットワークのスポットも送信するように依頼する
 （set/skimmerを送信します）。すべてのクラスタサーバーがこれをサポートしているわけではありません。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3697"/>
         <source>Spots begin to fade at this percent lifetime</source>
-        <translation type="unfinished">この割合の寿命で斑点が薄れ始めます</translation>
+        <translation>この寿命のパーセンテージでスポットが薄くなり始める</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3716"/>
@@ -5414,7 +5416,7 @@ When unchecked, only the UDP packets may indicate a spot expiration</source>
 Zero percent = begin to fade over entire lifetime
 Fifty percent = begin to fade when half way to expiration
 Ninety percent = begin to fade when just ten percent life left</source>
-        <translation type="unfinished">スポットは、スポット寿命のこの割合に達すると直線的に消え始めます。
+        <translation>スポットは、スポット寿命のこの割合に達すると直線的に消え始めます。
 0パーセント＝生涯を通じて徐々に薄れていく
 50パーセント＝有効期限の半分が経過した時点で徐々に薄れ始める
 90% = 残り寿命が10%になると衰え始める</translation>
@@ -5422,133 +5424,133 @@ Ninety percent = begin to fade when just ten percent life left</source>
     <message>
         <location filename="../qml/Settings.qml" line="3762"/>
         <source>Configure keyboard shortcuts. wfview commands affect the application; radio commands send rig function commands.</source>
-        <translation type="unfinished">キーボードショートカットを設定します。wfviewコマンドwfviewアプリケーションに影響を与え、radioコマンドはリグ機能コマンドを送信します。</translation>
+        <translation>キーボードショートカットを設定します。wfviewコマンドwfviewアプリケーションに影響を与え、radioコマンドはリグ機能コマンドを送信します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3769"/>
         <location filename="../qml/Settings.qml" line="3906"/>
         <source>Add Shortcut</source>
-        <translation type="unfinished">ショートカットを追加</translation>
+        <translation>ショートカットを追加</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3773"/>
         <source>Reset Defaults</source>
-        <translation type="unfinished">デフォルト設定に戻す</translation>
+        <translation>デフォルト設定に戻す</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3780"/>
         <source>Shortcut Bindings</source>
-        <translation type="unfinished">ショートカットキーの割り当て</translation>
+        <translation>ショートカットキーの割り当て</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3790"/>
         <source>On</source>
-        <translation type="unfinished">の上</translation>
+        <translation>オン</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3791"/>
         <source>Shortcut</source>
-        <translation type="unfinished">ショートカット</translation>
+        <translation>ショートカット</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3792"/>
         <source>wfview Command</source>
-        <translation type="unfinished">wfviewコマンド</translation>
+        <translation>wfview コマンド</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3793"/>
         <source>Radio Command</source>
-        <translation type="unfinished">無線指揮</translation>
+        <translation>無線機 コマンド</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3794"/>
         <source>Action</source>
-        <translation type="unfinished">アクション</translation>
+        <translation>アクション</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3795"/>
         <source>Value</source>
-        <translation type="unfinished">値</translation>
+        <translation>値</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3796"/>
         <source>Receiver</source>
-        <translation type="unfinished">受信機</translation>
+        <translation>受信機</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3823"/>
         <source>Ctrl+D</source>
-        <translation type="unfinished">Ctrl+D</translation>
+        <translation>Ctrl+D</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3827"/>
         <source>Qt shortcut text, for example Ctrl+D, Alt+F, or Shift+F10.</source>
-        <translation type="unfinished">Qtショートカット テキスト、例: Ctrl+D、Alt+F、または Shift+ F10 。</translation>
+        <translation>Qtショートカット テキスト、例: Ctrl+D、Alt+F、または Shift+ F10 。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3864"/>
         <source>Trigger</source>
-        <translation type="unfinished">トリガー</translation>
+        <translation>トリガー</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3865"/>
         <source>Absolute</source>
-        <translation type="unfinished">絶対</translation>
+        <translation>絶対値</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3866"/>
         <source>Increase</source>
-        <translation type="unfinished">増加</translation>
+        <translation>増加</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3867"/>
         <source>Decrease</source>
-        <translation type="unfinished">減少</translation>
+        <translation>減少</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3891"/>
         <source>Main</source>
-        <translation type="unfinished">主要</translation>
+        <translation>メイン</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3892"/>
         <source>Sub</source>
-        <translation type="unfinished">サブ</translation>
+        <translation>サブ</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3910"/>
         <source>Duplicate Shortcut</source>
-        <translation type="unfinished">複製ショートカット</translation>
+        <translation>ショートカットを複製</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3914"/>
         <source>Delete Shortcut</source>
-        <translation type="unfinished">ショートカットを削除</translation>
+        <translation>ショートカットを削除</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3926"/>
         <source>For radio shortcuts, use Absolute for fixed values and Increase or Decrease for step changes.</source>
-        <translation type="unfinished">ラジオボタンのショートカットでは、固定値の場合は「絶対値」を、段階的な変化の場合は「増加」または「減少」を使用してください。</translation>
+        <translation>無線機ボタンのショートカットでは、固定値の場合は「絶対値」を、段階的な変化の場合は「増加」または「減少」を使用してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3959"/>
         <source>A macro sends up to %1 commands in order. Each macro is also a wfview command on the Shortcuts page, and can show a button on the main window.</source>
-        <translation type="unfinished">マクロは%1コマンドを順番に送信します。各マクロはショートカットページのwfviewコマンドとしても機能し、メインウィンドウにボタンを表示できます。</translation>
+        <translation>マクロは%1コマンドを順番に送信します。各マクロはショートカットページのwfviewコマンドとしても機能し、メインウィンドウにボタンを表示できます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3967"/>
         <source>Add Macro</source>
-        <translation type="unfinished">マクロを追加</translation>
+        <translation>マクロを追加</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3975"/>
         <source>Minimum time between commands (ms)</source>
-        <translation type="unfinished">コマンド間の最小時間間隔（ ms ）</translation>
+        <translation>コマンド間の最小時間間隔（ms）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3984"/>
         <source>No step is followed by a shorter wait than this, whatever its own delay.</source>
-        <translation type="unfinished">たとえその手順自体に遅延があったとしても、これより短い待ち時間で次の段階に進むことはない。</translation>
+        <translation>たとえその手順自体に遅延があったとしても、これより短い待ち時間で次の段階に進むことはない。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3999"/>
@@ -5558,192 +5560,192 @@ Ninety percent = begin to fade when just ten percent life left</source>
     <message>
         <location filename="../qml/Settings.qml" line="4000"/>
         <source>Name</source>
-        <translation type="unfinished">名前</translation>
+        <translation>名前</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4001"/>
         <source>Steps</source>
-        <translation type="unfinished">手順</translation>
+        <translation>手順</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4002"/>
         <source>Show Button</source>
-        <translation type="unfinished">ボタンを表示</translation>
+        <translation>ボタンを表示</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4010"/>
         <source>No macros yet. Use Add Macro to create one.</source>
-        <translation type="unfinished">マクロはまだ作成されていません。マクロを追加するには、「マクロを追加」を使用してください。</translation>
+        <translation>マクロはまだ作成されていません。マクロを追加するには、「マクロを追加」を使用してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4044"/>
         <source>Edit</source>
-        <translation type="unfinished">編集</translation>
+        <translation>編集</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4095"/>
         <source>wfshare Remote Access</source>
-        <translation type="unfinished">wfshare リモートアクセス</translation>
+        <translation>wfshare リモートアクセス</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4106"/>
         <source>Enable wfshare</source>
-        <translation type="unfinished">wfshareを有効にする</translation>
+        <translation>wfshareを有効にする</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4114"/>
         <source>Direct point-to-point mode</source>
-        <translation type="unfinished">直接ポイントツーポイントモード</translation>
+        <translation>ダイレクトポイントツーポイントモード</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4121"/>
         <source>Remote host</source>
-        <translation type="unfinished">リモートホスト</translation>
+        <translation>リモートホスト</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4126"/>
         <source>server hostname or IP</source>
-        <translation type="unfinished">サーバーのホスト名またはIP</translation>
+        <translation>サーバーのホスト名またはIP</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4126"/>
         <source>pbx.wfshare.org</source>
-        <translation type="unfinished">pbx.wfshare.org</translation>
+        <translation>pbx.wfshare.org</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4130"/>
         <source>Remote wfserver address</source>
-        <translation type="unfinished">リモートwfserverアドレス</translation>
+        <translation>リモートwfserverアドレス</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4130"/>
         <source>wfshare relay hostname</source>
-        <translation type="unfinished">wfshareリレーホスト名</translation>
+        <translation>wfshareリレーホスト名</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4142"/>
         <source>Default wfshare port is 4569</source>
-        <translation type="unfinished">デフォルトのwfshareポートは4569です</translation>
+        <translation>デフォルトのwfshareポートは4569です</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4152"/>
         <source>wfshare account username</source>
-        <translation type="unfinished">wfshareアカウントのユーザー名</translation>
+        <translation>wfshareアカウントのユーザー名</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4163"/>
         <source>wfshare account password</source>
-        <translation type="unfinished">wfshareアカウントのパスワード</translation>
+        <translation>wfshareアカウントのパスワード</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4165"/>
         <source>Station ID</source>
-        <translation type="unfinished">ステーションID</translation>
+        <translation>ステーションID</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4170"/>
         <source>remote station</source>
-        <translation type="unfinished">遠隔地</translation>
+        <translation>リモートステーション</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4174"/>
         <source>Not used in direct mode</source>
-        <translation type="unfinished">ダイレクトモードでは使用されません</translation>
+        <translation>ダイレクトモードでは使用されません</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4174"/>
         <source>Remote station or PBX route to call</source>
-        <translation type="unfinished">遠隔地の駅またはPBXへの通話ルート</translation>
+        <translation>リモートステーションまたはPBXへの通話ルート</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4180"/>
         <source>Test wfshare Connection</source>
-        <translation type="unfinished">WFShare接続のテスト</translation>
+        <translation>WFShare接続のテスト</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4196"/>
         <source>Handshake progress is written to the application log.</source>
-        <translation type="unfinished">ハンドシェイクの進行状況はアプリケーションログに記録されます。</translation>
+        <translation>ハンドシェイクの進行状況はアプリケーションログに記録されます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4206"/>
         <source>MCP Diagnostics Server</source>
-        <translation type="unfinished">MCP診断サーバー</translation>
+        <translation>MCP診断サーバー</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4216"/>
         <source>MCP Disabled in this build</source>
-        <translation type="unfinished">このビルドではMCP無効になっています</translation>
+        <translation>このビルドではMCP無効になっています</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4224"/>
         <source>Enable MCP</source>
-        <translation type="unfinished">MCPを有効にする</translation>
+        <translation>MCPを有効にする</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4229"/>
         <source>Runs a Model Context Protocol (MCP) server inside wfview, so an AI assistant can read live diagnostics: connection state, rig capabilities, the command queue and cache, audio configuration and levels, meters, spectrum, radio and network traffic, the log, settings and main-thread health. Not saved; use --use-mcp to start with it on.</source>
-        <translation type="unfinished">wfview内でモデルコンテキストプロトコル (MCP) サーバーを実行することで、 AIアシスタントが接続状態、リグの機能、コマンドキューとキャッシュ、オーディオ構成とレベル、メーター、スペクトル、無線およびネットワークトラフィック、ログ、設定、メインスレッドの状態などのリアルタイム診断情報を読み取ることができます。設定は保存されません。有効にするには --use-mcp オプションを使用してください。</translation>
+        <translation>wfview内でモデルコンテキストプロトコル (MCP) サーバーを実行することで、 AIアシスタントが接続状態、リグの機能、コマンドキューとキャッシュ、オーディオ構成とレベル、メーター、スペクトル、無線およびネットワークトラフィック、ログ、設定、メインスレッドの状態などのリアルタイム診断情報を読み取ることができます。設定は保存されません。有効にするには --use-mcp オプションを使用してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4235"/>
         <source>MCP Write Access</source>
-        <translation type="unfinished">MCP書き込みアクセス</translation>
+        <translation>MCP書き込みアクセス</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4240"/>
         <source>Also lets MCP clients change the radio and wfview: frequency, mode, settings, raw commands and PTT (transmit). Leave off for read-only diagnostics.</source>
-        <translation type="unfinished">また、 MCPクライアントが無線機とwfview周波数、モード、設定、生コマンド、 PTT （送信）を変更できるようにします。読み取り専用の診断機能を使用する場合は、無効にしてください。</translation>
+        <translation>また、 MCPクライアントが無線機とwfview周波数、モード、設定、生コマンド、 PTT （送信）を変更できるようにします。読み取り専用の診断機能を使用する場合は、無効にしてください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4253"/>
         <source>Default MCP port is 8765</source>
-        <translation type="unfinished">デフォルトのMCPポートは8765です</translation>
+        <translation>デフォルトのMCPポートは8765です</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4256"/>
         <source>Bind address</source>
-        <translation type="unfinished">バインドアドレス</translation>
+        <translation>バインドアドレス</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4267"/>
         <source>Local only (127.0.0.1)</source>
-        <translation type="unfinished">ローカル専用 (127.0.0.1)</translation>
+        <translation>ローカル専用 (127.0.0.1)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4272"/>
         <source>All (0.0.0.0, needs a token)</source>
-        <translation type="unfinished">すべて（0.0.0.0、トークンが必要です）</translation>
+        <translation>すべて（0.0.0.0、トークンが必要です）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4280"/>
         <source>Specific address</source>
-        <translation type="unfinished">具体的な住所</translation>
+        <translation>具体的な住所</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4292"/>
         <source>IP address of a local interface</source>
-        <translation type="unfinished">ローカルインターフェースのIPアドレス</translation>
+        <translation>ローカルインターフェースのIPアドレス</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4298"/>
         <source>Token</source>
-        <translation type="unfinished">トークン</translation>
+        <translation>トークン</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4305"/>
         <source>optional for local only</source>
-        <translation type="unfinished">ローカルのみオプション</translation>
+        <translation>ローカルのみオプション</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4308"/>
         <source>Clients send it as a Bearer token</source>
-        <translation type="unfinished">クライアントはそれをベアラートークンとして送信します</translation>
+        <translation>クライアントはそれをベアラートークンとして送信します</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4326"/>
         <source>Check the log for detailed information.</source>
-        <translation type="unfinished">詳細はログを確認してください。</translation>
+        <translation>詳細はログを確認してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4561"/>
@@ -5758,22 +5760,22 @@ Ninety percent = begin to fade when just ten percent life left</source>
     <message>
         <location filename="../qml/Settings.qml" line="4589"/>
         <source>Manual serial port</source>
-        <translation type="unfinished">手動シリアルポート</translation>
+        <translation>シリアルポートの操作</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4607"/>
         <source>Enter the full path of the serial port, for example /dev/ttyUSB0:</source>
-        <translation type="unfinished">シリアルポートのフルパスを入力してください。例：/dev/ttyUSB0</translation>
+        <translation>シリアルポートのフルパスを入力してください。例：/dev/ttyUSB0</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4652"/>
         <source>Delete macro</source>
-        <translation type="unfinished">マクロを削除</translation>
+        <translation>マクロを削除</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4668"/>
         <source>Delete macro %1, &quot;%2&quot;?</source>
-        <translation type="unfinished">マクロ%1 、&quot; %2 &quot; を削除しますか？</translation>
+        <translation>マクロ%1 、&quot; %2 &quot; を削除しますか？</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4678"/>
@@ -5873,7 +5875,7 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2307"/>
         <source>Button Text</source>
-        <translation>ボタンのテキスト</translation>
+        <translation>ボタンの文字</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2307"/>
@@ -6043,7 +6045,7 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2340"/>
         <source>Waterfall Back</source>
-        <translation>ウォーターフォール裏</translation>
+        <translation>ウォーターフォール後ろ</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2342"/>
@@ -6143,12 +6145,12 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2378"/>
         <source>Cluster Spot Line</source>
-        <translation type="unfinished">クラスタースポットライン</translation>
+        <translation>クラスタースポットライン</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2378"/>
         <source>Line from a cluster spot label down to its frequency</source>
-        <translation type="unfinished">クラスタースポットラベルからその頻度まで線を引く</translation>
+        <translation>クラスタースポットラベルからその頻度まで線を引く</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2379"/>
@@ -6163,57 +6165,57 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2387"/>
         <source>Freq Background</source>
-        <translation type="unfinished">周波数背景</translation>
+        <translation>周波数背景</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2387"/>
         <source>Frequency display background color</source>
-        <translation type="unfinished">周波数表示の背景色</translation>
+        <translation>周波数表示の背景色</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2391"/>
         <source>Freq Digits</source>
-        <translation type="unfinished">頻度桁数</translation>
+        <translation>周波数の表示桁数</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2391"/>
         <source>Frequency display digit color</source>
-        <translation type="unfinished">周波数表示桁の色</translation>
+        <translation>周波数表示桁の色</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2395"/>
         <source>Freq Units</source>
-        <translation type="unfinished">周波数単位</translation>
+        <translation>周波数単位</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2395"/>
         <source>Frequency display units text color (e.g. MHz)</source>
-        <translation type="unfinished">周波数表示単位のテキストの色（例： MHz ）</translation>
+        <translation>周波数表示単位のテキストの色（例： MHz ）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2399"/>
         <source>Freq Unused Digits</source>
-        <translation type="unfinished">未使用桁数の頻度</translation>
+        <translation>使用していない周波数の桁の表示</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2399"/>
         <source>Frequency display color for unused leading zeros</source>
-        <translation type="unfinished">未使用の先頭ゼロの周波数表示色</translation>
+        <translation>未使用の先頭ゼロの周波数表示色</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2403"/>
         <source>Freq Highlight</source>
-        <translation type="unfinished">頻度ハイライト</translation>
+        <translation>周波数 ハイライト</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2403"/>
         <source>Frequency display highlight behind the hovered digit and typed entry</source>
-        <translation type="unfinished">頻度表示は、カーソルを合わせた数字と入力した数値の背後でハイライト表示されます</translation>
+        <translation>周波数表示は、カーソルを合わせた数字と入力した数値の背後でハイライト表示されます</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2426"/>
         <source>Current transmit modulation source</source>
-        <translation type="unfinished">電流送信変調源</translation>
+        <translation>現在の送信変調ソース（変調信号の入力元）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2433"/>
@@ -6238,46 +6240,46 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2503"/>
         <source>On Connect</source>
-        <translation type="unfinished">オンコネクト</translation>
+        <translation>オン 接続中</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2514"/>
         <source>Set transmit mod input sources on connect</source>
-        <translation type="unfinished">接続時に送信モードの入力ソースを設定します</translation>
+        <translation>接続時に送信モードの入力ソースを設定します</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2519"/>
         <location filename="../qml/Settings.qml" line="2571"/>
         <source>Data Off:</source>
-        <translation type="unfinished">データオフ:</translation>
+        <translation>データオフ:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2525"/>
         <location filename="../qml/Settings.qml" line="2577"/>
         <source>Data On:</source>
-        <translation type="unfinished">データオン:</translation>
+        <translation>データオン:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2531"/>
         <location filename="../qml/Settings.qml" line="2583"/>
         <source>(connect to a radio to choose sources)</source>
-        <translation type="unfinished">（ラジオに接続して音源を選択してください）</translation>
+        <translation>（無線機に接続して音源を選択してください）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2546"/>
         <location filename="../qml/Settings.qml" line="2591"/>
         <source>Execute macro</source>
-        <translation type="unfinished">マクロを実行する</translation>
+        <translation>マクロを実行する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2555"/>
         <source>On Disconnect</source>
-        <translation type="unfinished">切断時</translation>
+        <translation>切断時</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2566"/>
         <source>Set transmit mod input sources on disconnect</source>
-        <translation type="unfinished">切断時に送信モードの入力ソースを設定します</translation>
+        <translation>切断時に送信モードの入力ソースを設定します</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2602"/>
@@ -6297,308 +6299,308 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../qml/Settings.qml" line="4707"/>
         <source>Change language</source>
-        <translation type="unfinished">言語を変更する</translation>
+        <translation>言語を変更する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4737"/>
         <source>For stability, it&apos;s recommended to save your settings right now and close wfview. When you re-open it, the new language will be active.</source>
-        <translation type="unfinished">安定性を確保するため、今すぐ設定を保存してwfview閉じることをお勧めします。次回起動時には、新しい言語が有効になっています。</translation>
+        <translation>安定性を確保するため、今すぐ設定を保存してwfview閉じることをお勧めします。次回起動時には、新しい言語が有効になっています。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4747"/>
         <source>Save and Close</source>
-        <translation type="unfinished">保存して閉じる</translation>
+        <translation>保存して閉じる</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4760"/>
         <source>Cancel (revert)</source>
-        <translation type="unfinished">キャンセル（元に戻す）</translation>
+        <translation>キャンセル（元に戻す）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4768"/>
         <source>Apply Now and Continue (risky)</source>
-        <translation type="unfinished">今すぐ申し込んで続行（リスクあり）</translation>
+        <translation>今すぐ適用して続行（リスクあり）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2540"/>
         <source>Set radio time on connect (takes up to a minute)</source>
-        <translation>接続時に無線時間を設定します (最大 1 分かかります)</translation>
+        <translation>接続時に無線時間を設定します (最大 １分かかります)</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="241"/>
         <source>Select the codec for the TX/RX audio here. If you&apos;re running your own server with wfview or wfserver, there are some additional selections below.</source>
-        <translation type="unfinished">ここで、 TX RXのコーデックを選択してください。wfviewまたはwfview wfserver使用して独自のサーバーを運用している場合は、以下の項目に追加の選択肢があります。</translation>
+        <translation>ここで、 TX RXのコーデックを選択してください。wfviewまたはwfview wfserver使用して独自のサーバーを運用している場合は、以下の項目に追加の選択肢があります。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1507"/>
         <source>Codec</source>
-        <translation type="unfinished">コーデック</translation>
+        <translation>コーデック</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1637"/>
         <source>Language</source>
-        <translation type="unfinished">言語</translation>
+        <translation>言語</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1655"/>
         <source>Waterfall and Spectrum</source>
-        <translation type="unfinished">ウォーターフォールとスペクトル</translation>
+        <translation>ウォーターフォールとスペクトル</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1682"/>
         <source>Adjustable Passband</source>
-        <translation type="unfinished">調整可能なパスバンド</translation>
+        <translation>調整可能なパスバンド</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1684"/>
         <source>Allows dragging the passband edges in the spectrum to change the filter width.</source>
-        <translation type="unfinished">スペクトル内の通過帯域の端をドラッグすることで、フィルタ幅を変更できます。</translation>
+        <translation>スペクトル内の通過帯域の端をドラッグすることで、フィルタ幅を変更できます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1700"/>
         <source>Peak hold with configurable decay</source>
-        <translation type="unfinished">ピークホールド機能と設定可能な減衰機能</translation>
+        <translation>ピークホールド機能と設定可能な減衰機能</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1701"/>
         <source>Average of recent spectrum data</source>
-        <translation type="unfinished">最近のスペクトルデータの平均値</translation>
+        <translation>最近のスペクトルデータの平均値</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1704"/>
         <source>Peak Lifetime</source>
-        <translation type="unfinished">ピーク寿命</translation>
+        <translation>ピーク寿命</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1704"/>
         <source>Average Count</source>
-        <translation type="unfinished">平均カウント</translation>
+        <translation>平均カウント</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1721"/>
         <source>Lower values decay rapidly; Higher values decay slowly. Maximum setting does not decay.</source>
-        <translation type="unfinished">低い値は急速に減衰し、高い値はゆっくりと減衰する。最大設定値は減衰しない。</translation>
+        <translation>低い値は急速に減衰し、高い値はゆっくりと減衰する。最大設定値は減衰しない。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1722"/>
         <source>Number of spectral frames to average (2-160)</source>
-        <translation type="unfinished">平均化するスペクトルフレーム数（2～160）</translation>
+        <translation>平均化するスペクトルフレーム数（2～160）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1733"/>
         <source>Show band limits</source>
-        <translation type="unfinished">バンド制限を表示する</translation>
+        <translation>バンド制限を表示する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1743"/>
         <source>0dB is bottom</source>
-        <translation type="unfinished">0dBが最低値</translation>
+        <translation>0dBが最低値</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1747"/>
         <source>Label the spectrum amplitude scale with 0 dB at the bottom. When unchecked, 0 dB is the top of the radio&apos;s range and lower values are negative.</source>
-        <translation type="unfinished">スペクトル振幅スケールの一番下に0 dBの目盛りを付けてください。チェックが入っていない場合、0 dBは無線機の測定範囲の上限であり、それより低い値は負の値となります。</translation>
+        <translation>スペクトル振幅スケールの一番下に0 dBの目盛りを付けてください。チェックが入っていない場合、0 dBは無線機の測定範囲の上限であり、それより低い値は負の値となります。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1755"/>
         <source>Metering</source>
-        <translation type="unfinished">計測</translation>
+        <translation>計測</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1764"/>
         <source>Meter Primary / Secondary:</source>
-        <translation type="unfinished">メーター（一次／二次）：</translation>
+        <translation>メーター（一次／二次）：</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1771"/>
         <location filename="../qml/Settings.qml" line="1791"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translation>S+Power</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1815"/>
         <source>S-Meter on top</source>
-        <translation type="unfinished">上部にSメーター</translation>
+        <translation>上部にSメーター</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1819"/>
         <source>Show the S-meter in the receiver title bar instead of beside the frequency display</source>
-        <translation type="unfinished">受信機のタイトルバーにSメーターを表示する（周波数表示の横ではなく）</translation>
+        <translation>受信機のタイトルバーにSメーターを表示する（周波数表示の横ではなく）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1828"/>
         <source>Additional Meters Larger</source>
-        <translation type="unfinished">追加メートルサイズ</translation>
+        <translation>追加の大型メーター</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1832"/>
         <source>Draw the additional meters larger, with a larger font</source>
-        <translation type="unfinished">追加のメートル数を大きく、大きなフォントで表示してください</translation>
+        <translation>追加のメーターを大きく、大きなフォントで表示してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1842"/>
         <source>Additional meter style:</source>
-        <translation type="unfinished">追加のメータースタイル:</translation>
+        <translation>追加のメータースタイル:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1851"/>
         <source>Two separate additional meters</source>
-        <translation type="unfinished">2つの独立した追加メーター</translation>
+        <translation>2つの独立した追加メーター</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1852"/>
         <source>One vintage meter replaces both additional meters; right-click it to choose what it shows</source>
-        <translation type="unfinished">ビンテージメーター1つで追加メーター2つを置き換えます。右クリックして表示内容を選択してください</translation>
+        <translation>ビンテージメーター1つで追加メーター2つを置き換えます。右クリックして表示内容を選択してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1869"/>
         <source>Pop-out meter</source>
-        <translation type="unfinished">ポップアップメーター</translation>
+        <translation>ポップアップメーター</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1873"/>
         <source>Show a meter in its own window; right-click it to choose what it shows</source>
-        <translation type="unfinished">メーターを別のウィンドウに表示します。右クリックして表示内容を選択します</translation>
+        <translation>メーターを別のウィンドウに表示します。右クリックして表示内容を選択します</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1887"/>
         <source>Show secondary VFO meter</source>
-        <translation type="unfinished">セカンダリVFOメーターを表示</translation>
+        <translation>セカンダリVFOメーターを表示</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1893"/>
         <source>Add a meter for the second receiver (dual-receiver radios only)</source>
-        <translation type="unfinished">2台目の受信機用にメーターを追加する（デュアル受信機搭載無線機のみ）</translation>
+        <translation>2台目の受信機用にメーターを追加する（デュアル受信機搭載無線機のみ）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1901"/>
         <source>Frequency and Region</source>
-        <translation type="unfinished">周波数と地域</translation>
+        <translation>周波数と地域</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1967"/>
         <source>Font</source>
-        <translation type="unfinished">フォント</translation>
+        <translation>フォント</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1972"/>
         <source>Custom...</source>
-        <translation type="unfinished">カスタム...</translation>
+        <translation>カスタム...</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1998"/>
         <source>Font used for the frequency display. Choose Custom... to pick any installed font.</source>
-        <translation type="unfinished">周波数表示に使用するフォント。インストールされているフォントを選択するには、「カスタム...」を選択してください。</translation>
+        <translation>周波数表示に使用するフォント。インストールされているフォントを選択するには、「カスタム...」を選択してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2004"/>
         <source>Select frequency display font</source>
-        <translation type="unfinished">周波数表示フォントを選択してください</translation>
+        <translation>周波数表示フォントを選択してください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2016"/>
         <source>ITU Region, used to display band limits.</source>
-        <translation type="unfinished">ITU地域。帯域制限を表示するために使用されます。</translation>
+        <translation>ITU地域。帯域制限を表示するために使用されます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2017"/>
         <source>Region 1 comprises Europe, Africa, the Commonwealth of Independent States, Mongolia, and the Middle East west of the Persian Gulf, including Iraq.</source>
-        <translation type="unfinished">第1地域は、ヨーロッパ、アフリカ、独立国家共同体、モンゴル、およびペルシャ湾以西の中東（イラクを含む）で構成される。</translation>
+        <translation>第1地域は、ヨーロッパ、アフリカ、独立国家共同体、モンゴル、およびペルシャ湾以西の中東（イラクを含む）で構成される。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2018"/>
         <source>Region 2 covers the Americas including Greenland, and some of the eastern Pacific Islands.</source>
-        <translation type="unfinished">第2地域は、グリーンランドを含む南北アメリカ大陸と、東太平洋の島々の一部を対象としています。</translation>
+        <translation>第2地域は、グリーンランドを含む南北アメリカ大陸と、東太平洋の島々の一部を対象としています。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2019"/>
         <source>Region 3 contains most of non-FSU Asia east of and including Iran, and most of Oceania.</source>
-        <translation type="unfinished">第3地域には、イランを含む東側の旧ソ連諸国以外のアジアの大部分と、オセアニアの大部分が含まれる。</translation>
+        <translation>第3地域には、イランを含む東側の旧ソ連諸国以外のアジアの大部分と、オセアニアの大部分が含まれる。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2020"/>
         <source>(Text paraphrased from Wikipedia)</source>
-        <translation type="unfinished">（本文はウィキペディアからの引用を要約したものです）</translation>
+        <translation>（本文はウィキペディアからの引用を要約したものです）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2058"/>
         <source>Other</source>
-        <translation type="unfinished">他の</translation>
+        <translation>他の</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2078"/>
         <source>Digits below tuning step are zero</source>
-        <translation type="unfinished">チューニングステップより下の桁はゼロです</translation>
+        <translation>チューニングステップより下の桁はゼロです</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2098"/>
         <source>Mini RX Buttons</source>
-        <translation type="unfinished">ミニRXボタン</translation>
+        <translation>ミニRXボタン</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2102"/>
         <source>Use compact menu buttons to open the Bands and RX Settings panels</source>
-        <translation type="unfinished">コンパクトなメニューボタンを使用して、バンドとRX設定パネルを開きます</translation>
+        <translation>コンパクトなメニューボタンを使用して、バンドとRX設定パネルを開きます</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2110"/>
         <source>Show tuning dial</source>
-        <translation type="unfinished">チューニングダイヤルを表示</translation>
+        <translation>チューニングダイヤルを表示</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2114"/>
         <source>Show the main tuning knob. Uncheck to recover space in the controls area.</source>
-        <translation type="unfinished">メインのチューニングノブを表示します。チェックを外すと、コントロールエリアのスペースが確保されます。</translation>
+        <translation>メインのチューニングノブを表示します。チェックを外すと、コントロールエリアのスペースが確保されます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2118"/>
         <source>Wide RIT slider</source>
-        <translation type="unfinished">ワイドRITスライダー</translation>
+        <translation>ワイドRITスライダー</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2122"/>
         <source>Replace the RIT knob with a wide, fine-step slider and an exact entry box. Useful for satellite operation.</source>
-        <translation type="unfinished">RITノブを、幅広で細かいステップのスライダーと正確な入力ボックスに交換します。衛星通信運用に便利です。</translation>
+        <translation>RITノブを、幅広で細かいステップのスライダーと正確な入力ボックスに交換します。衛星通信運用に便利です。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2126"/>
         <source>Always save settings on exit</source>
-        <translation type="unfinished">終了時に常に設定を保存する</translation>
+        <translation>終了時に常に設定を保存する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2130"/>
         <source>Save changed settings automatically when wfview exits, without asking.</source>
-        <translation type="unfinished">wfviewが終了する際に、変更された設定は確認なしに自動的に保存されます。</translation>
+        <translation>wfviewが終了する際に、変更された設定は確認なしに自動的に保存されます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2170"/>
         <source>Reverse scroll wheel</source>
-        <translation type="unfinished">逆スクロールホイール</translation>
+        <translation>逆スクロールホイール</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2174"/>
         <source>Reverse the mouse-wheel direction when adjusting sliders and dials</source>
-        <translation type="unfinished">スライダーやダイヤルを調整する際は、マウスホイールの回転方向を逆にしてください</translation>
+        <translation>スライダーやダイヤルを調整する際は、マウスホイールの回転方向を逆にしてください</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2182"/>
         <source>Larger digits and primary meter</source>
-        <translation type="unfinished">より大きな数字と主要なメーター</translation>
+        <translation>より大きな数字と主要なメーター</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2186"/>
         <source>Make the frequency display and the S/power meter 50% larger</source>
-        <translation type="unfinished">周波数表示とS/パワーメーターを50%大きくする</translation>
+        <translation>周波数表示とS/パワーメーターを50%大きくする</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2190"/>
         <source>Warn about audio device problems</source>
-        <translation type="unfinished">オーディオ機器の不具合について警告します</translation>
+        <translation>オーディオ機器の不具合について警告します</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2194"/>
         <source>Show a warning when the selected audio input or output device is blank, cannot be found, or cannot be opened.</source>
-        <translation type="unfinished">選択した音声入力デバイスまたは出力デバイスが空白、見つからない、または開けない場合は、警告を表示します。</translation>
+        <translation>選択した音声入力デバイスまたは出力デバイスが空白、見つからない、または開けない場合は、警告を表示します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2624"/>
@@ -6633,19 +6635,19 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2665"/>
         <source>PTT Timeout</source>
-        <translation type="unfinished">PTTタイムアウト</translation>
+        <translation>PTTタイムアウト</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2669"/>
         <source>Sets a timer (within wfview) for the maximum transmission length.
 Not actually a radio setting.</source>
-        <translation type="unfinished">wfview内で、最大送信時間のためのタイマーを設定します。
-実際にはラジオの設定ではありません。</translation>
+        <translation>wfview内で、最大送信時間のためのタイマーを設定します。
+実際には無線機の設定ではありません。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2681"/>
         <source>seconds</source>
-        <translation type="unfinished">秒</translation>
+        <translation>秒</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2706"/>
@@ -6660,12 +6662,12 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2720"/>
         <source>Suppress serial port warnings</source>
-        <translation type="unfinished">シリアルポートの警告を抑制する</translation>
+        <translation>シリアルポートの警告を抑制する</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2725"/>
         <source>While the server is enabled, do not show a warning when the radio&apos;s serial port cannot be opened. wfview keeps retrying the port, for headless or unattended servers.</source>
-        <translation type="unfinished">サーバーが有効になっている間は、無線機のシリアルポートが開けない場合でも警告を表示しないでください。wfview wfview 、ヘッドレスサーバーまたは無人サーバーの場合、ポートへの接続を繰り返し試行します。</translation>
+        <translation>サーバーが有効になっている間は、無線機のシリアルポートが開けない場合でも警告を表示しないでください。wfview wfview 、ヘッドレスサーバーまたは無人サーバーの場合、ポートへの接続を繰り返し試行します。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2733"/>
@@ -6680,7 +6682,7 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2756"/>
         <source>CI-V Port</source>
-        <translation type="unfinished">CI-Vポート</translation>
+        <translation>CI-Vポート</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2769"/>
@@ -6690,22 +6692,22 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="2781"/>
         <source>Scope Port</source>
-        <translation type="unfinished">スコープポート</translation>
+        <translation>スコープポート</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2800"/>
         <source>Listen Interface</source>
-        <translation type="unfinished">リスニングインターフェース</translation>
+        <translation>リスニングインターフェース</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2810"/>
         <source>Select the interface used by the built-in UDP server.</source>
-        <translation type="unfinished">内蔵UDPサーバーが使用するインターフェースを選択してください。</translation>
+        <translation>内蔵UDPサーバーが使用するインターフェースを選択してください。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2815"/>
         <source>Automatic prefers a non-loopback IPv4 address, then falls back to IPv6.</source>
-        <translation type="unfinished">自動設定では、ループバックのないIPv4アドレスが優先され、それが利用できない場合はIPv6にフォールバックします。</translation>
+        <translation>自動設定では、ループバックのないIPv4アドレスが優先され、それが利用できない場合はIPv6にフォールバックします。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2823"/>
@@ -6732,12 +6734,12 @@ Not actually a radio setting.</source>
         <location filename="../qml/Settings.qml" line="3447"/>
         <location filename="../qml/Settings.qml" line="4311"/>
         <source>Status</source>
-        <translation type="unfinished">状態</translation>
+        <translation>状態</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2975"/>
         <source>(saved)</source>
-        <translation type="unfinished">（保存済み）</translation>
+        <translation>（保存済み）</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2990"/>
@@ -6885,32 +6887,32 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="3174"/>
         <source>Enable TCI Server</source>
-        <translation type="unfinished">TCIサーバーを有効にする</translation>
+        <translation>TCIサーバーを有効にする</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3178"/>
         <source>Run a TCI server so programs such as digital mode software can control the radio and exchange audio with wfview.</source>
-        <translation type="unfinished">TCIサーバーを実行して、デジタルモードソフトウェアなどのプログラムが無線機を制御し、 wfviewと音声を交換できるようにします。</translation>
+        <translation>TCIサーバーを実行して、デジタルモードソフトウェアなどのプログラムが無線機を制御し、 wfviewと音声を交換できるようにします。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3192"/>
         <source>DIGU / DIGL data mode</source>
-        <translation type="unfinished">DIGU / DIGLデータモード</translation>
+        <translation>DIGU / DIGLデータモード</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3225"/>
         <source>The DATA mode used when a TCI program asks for DIGU or DIGL. Once connected to a radio, choose from the data modes it has; the choice is then saved for future use.</source>
-        <translation type="unfinished">TCIプログラムがDIGUまたはDIGLを要求する際に使用されるDATAモード。無線機に接続したら、無線機が持つデータモードから選択します。選択したモードは次回以降も使用できるよう保存されます。</translation>
+        <translation>TCIプログラムがDIGUまたはDIGLを要求する際に使用されるDATAモード。無線機に接続したら、無線機が持つデータモードから選択します。選択したモードは次回以降も使用できるよう保存されます。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3227"/>
         <source>This radio only has one data mode</source>
-        <translation type="unfinished">この無線機にはデータモードが1つしかありません</translation>
+        <translation>この無線機にはデータモードが1つしかありません</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3228"/>
         <source>The DATA mode used when a TCI program asks for DIGU or DIGL. A radio already in a data mode stays in it.</source>
-        <translation type="unfinished">TCIプログラムがDIGUまたはDIGLを要求する際に使用されるDATAモード。既にデータモードになっている無線機は、そのモードのままとなる。</translation>
+        <translation>TCIプログラムがDIGUまたはDIGLを要求する際に使用されるDATAモード。既にデータモードになっている無線機は、そのモードのままとなる。</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3393"/>
@@ -7000,7 +7002,7 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="4373"/>
         <source>Sidetone</source>
-        <translation>側音</translation>
+        <translation>サイドトーン</translation>
     </message>
     <message>
         <source>Mute RX on sidetone</source>
@@ -7051,7 +7053,7 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="4389"/>
         <source>Sidetone level</source>
-        <translation>側音レベル</translation>
+        <translation>サイドトーン レベル</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4394"/>
@@ -7066,17 +7068,17 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="4399"/>
         <source>Attack ms</source>
-        <translation>攻撃ms</translation>
+        <translation>Attack ms</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4400"/>
         <source>Hold ms</source>
-        <translation>ミリ秒を押し続ける</translation>
+        <translation>Hold ms</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4401"/>
         <source>Decay ms</source>
-        <translation>減衰ms</translation>
+        <translation>Decay ms</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4402"/>
@@ -7107,12 +7109,12 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="4417"/>
         <source>Band </source>
-        <translation>バンド</translation>
+        <translation>バンド </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4434"/>
         <source>Receive</source>
-        <translation>受け取る</translation>
+        <translation>受信</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4440"/>
@@ -7257,17 +7259,17 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/Settings.qml" line="4503"/>
         <source>EQ band </source>
-        <translation>EQバンド</translation>
+        <translation>EQバンド </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4504"/>
         <source>Gain dB</source>
-        <translation>dBを獲得</translation>
+        <translation>ゲインdB</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4505"/>
         <source>Freq Hz</source>
-        <translation>頻度 Hz</translation>
+        <translation>周波数 Hz</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4506"/>
@@ -7313,160 +7315,160 @@ Not actually a radio setting.</source>
         <location filename="../src/SettingsController.cpp" line="929"/>
         <location filename="../src/SettingsController.cpp" line="2998"/>
         <source>None</source>
-        <translation type="unfinished">なし</translation>
+        <translation>なし</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="537"/>
         <source>Automatic (IPv4 preferred)</source>
-        <translation type="unfinished">自動（IPv4優先）</translation>
+        <translation>自動（IPv4優先）</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="580"/>
         <source>Unavailable (%1)</source>
-        <translation type="unfinished">利用不可（ %1 ）</translation>
+        <translation>利用不可（ %1 ）</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="603"/>
         <source>Radio %1</source>
-        <translation type="unfinished">ラジオ%1</translation>
+        <translation>無線機%1</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="868"/>
         <source>Manual ...</source>
-        <translation type="unfinished">マニュアル...</translation>
+        <translation>マニュアル...</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="874"/>
         <source>Auto</source>
-        <translation type="unfinished">自動</translation>
+        <translation>自動</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="908"/>
         <source>Select one of a virtual serial port pair</source>
-        <translation type="unfinished">仮想シリアルポートペアのいずれかを選択してください</translation>
+        <translation>仮想シリアルポートペアのいずれかを選択してください</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="941"/>
         <source>pty devices located in: %1</source>
-        <translation type="unfinished">pty デバイスは%1にあります</translation>
+        <translation>pty デバイスは%1にあります</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="1148"/>
         <location filename="../src/SettingsController.cpp" line="3077"/>
         <location filename="../src/SettingsController.cpp" line="3105"/>
         <source>Macro %1</source>
-        <translation type="unfinished">マクロ%1</translation>
+        <translation>マクロ%1</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="2999"/>
         <source>Debug Window</source>
-        <translation type="unfinished">デバッグウィンドウ</translation>
+        <translation>デバッグウィンドウ</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3000"/>
         <source>Raise Main Window</source>
-        <translation type="unfinished">メインウィンドウを上げる</translation>
+        <translation>メインウィンドウを上げる</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3001"/>
         <source>Open Settings</source>
-        <translation type="unfinished">設定を開く</translation>
+        <translation>設定を開く</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3002"/>
         <source>Toggle Fullscreen</source>
-        <translation type="unfinished">全画面表示の切り替え</translation>
+        <translation>全画面表示の切り替え</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3003"/>
         <source>Quit wfview</source>
-        <translation type="unfinished">wfview終了する</translation>
+        <translation>wfview終了する</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3004"/>
         <source>Close Window</source>
-        <translation type="unfinished">ウィンドウを閉じる</translation>
+        <translation>ウィンドウを閉じる</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3005"/>
         <source>Open Memories</source>
-        <translation type="unfinished">オープンメモリーズ</translation>
+        <translation>オープンメモリーズ</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3006"/>
         <source>Open CW Sender</source>
-        <translation type="unfinished">オープンCW送信機</translation>
+        <translation>オープンCW送信機</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3007"/>
         <source>Pop Out Receiver</source>
-        <translation type="unfinished">ポップアウトレシーバー</translation>
+        <translation>ポップアウトレシーバー</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3008"/>
         <source>Pop In Receiver</source>
-        <translation type="unfinished">ポップインレシーバー</translation>
+        <translation>ポップインレシーバー</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3009"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">周波数を入力してください</translation>
+        <translation>周波数を入力してください</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3012"/>
         <source>Macro %1: %2</source>
-        <translation type="unfinished">マクロ%1 : %2</translation>
+        <translation>マクロ%1 : %2</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3402"/>
         <source>— wfview server —</source>
-        <translation type="unfinished">— wfviewサーバー —</translation>
+        <translation>— wfviewサーバー —</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="5"/>
         <source>LPCM 1ch 16bit</source>
-        <translation type="unfinished">LPCM 1ch 16bit</translation>
+        <translation>LPCM 1ch 16bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="6"/>
         <source>PCM 1ch 8bit</source>
-        <translation type="unfinished">PCM 1ch 8bit</translation>
+        <translation>PCM 1ch 8bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="7"/>
         <source>uLaw 1ch 8bit</source>
-        <translation type="unfinished">uLaw 1ch 8bit</translation>
+        <translation>uLaw 1ch 8bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="8"/>
         <source>LPCM 2ch 16bit</source>
-        <translation type="unfinished">LPCM 2ch 16bit</translation>
+        <translation>LPCM 2ch 16bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="9"/>
         <source>uLaw 2ch 8bit</source>
-        <translation type="unfinished">uLaw 2ch 8bit</translation>
+        <translation>uLaw 2ch 8bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="10"/>
         <source>PCM 2ch 8bit</source>
-        <translation type="unfinished">PCM 2ch 8bit</translation>
+        <translation>PCM 2ch 8bit</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="11"/>
         <location filename="../src/radio/lancodecs.cpp" line="15"/>
         <source>ADPCM 1ch</source>
-        <translation type="unfinished">ADPCM 1ch</translation>
+        <translation>ADPCM 1ch</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="13"/>
         <source>Opus 1ch</source>
-        <translation type="unfinished">オーパス1ch</translation>
+        <translation>Opus 1ch</translation>
     </message>
     <message>
         <location filename="../src/radio/lancodecs.cpp" line="14"/>
         <source>Opus 2ch</source>
-        <translation type="unfinished">オーパス2ch</translation>
+        <translation>Opus 2ch</translation>
     </message>
 </context>
 <context>
@@ -7474,37 +7476,37 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="118"/>
         <source>Undo</source>
-        <translation type="unfinished">元に戻す</translation>
+        <translation>元に戻す</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="123"/>
         <source>Redo</source>
-        <translation type="unfinished">やり直し</translation>
+        <translation>やり直し</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="129"/>
         <source>Cut</source>
-        <translation type="unfinished">カット</translation>
+        <translation>カット</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="134"/>
         <source>Copy</source>
-        <translation type="unfinished">コピー</translation>
+        <translation>コピー</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="139"/>
         <source>Paste</source>
-        <translation type="unfinished">ペースト</translation>
+        <translation>ペースト</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="144"/>
         <source>Delete</source>
-        <translation type="unfinished">消去</translation>
+        <translation>削除</translation>
     </message>
     <message>
         <location filename="../qml/TextEditMenu.qml" line="152"/>
         <source>Select All</source>
-        <translation type="unfinished">すべて選択</translation>
+        <translation>すべて選択</translation>
     </message>
 </context>
 <context>
@@ -7947,17 +7949,17 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../src/radio/icomserver.cpp" line="55"/>
         <source>Could not use UDP port %1 (Control) on %2</source>
-        <translation type="unfinished">UDPポート%1 （制御）を%2で使用できませんでした</translation>
+        <translation>UDPポート%1 （制御）を%2で使用できませんでした</translation>
     </message>
     <message>
         <location filename="../src/radio/icomserver.cpp" line="70"/>
         <source>Could not use UDP port %1 (CI-V) on %2</source>
-        <translation type="unfinished">%2上でUDPポート%1 (CI-V) を使用できませんでした</translation>
+        <translation>%2上でUDPポート%1 (CI-V) を使用できませんでした</translation>
     </message>
     <message>
         <location filename="../src/radio/icomserver.cpp" line="85"/>
         <source>Could not use UDP port %1 (Audio) on %2</source>
-        <translation type="unfinished">UDPポート%1 （オーディオ）を%2で使用できませんでした</translation>
+        <translation>UDPポート%1 （オーディオ）を%2で使用できませんでした</translation>
     </message>
 </context>
 <context>
@@ -7965,7 +7967,7 @@ Not actually a radio setting.</source>
     <message>
         <location filename="../src/radio/kenwoodserver.cpp" line="21"/>
         <source>Could not use TCP port %1 on %2: %3</source>
-        <translation type="unfinished">%2のTCPポート%1を使用できませんでした: %3</translation>
+        <translation>%2のTCPポート%1を使用できませんでした: %3</translation>
     </message>
 </context>
 <context>
@@ -8376,7 +8378,7 @@ with a comma between the low and high range.</source>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Set the transmit frequency to the receive frequency PLUS the offset. Sets the radio sub VFO and also populates the wfview text box (as a convenience). &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;送信周波数を受信周波数にオフセットを加えた値に設定します。ラジオのSUB VFOを設定し、wfviewテキストボックスにも値を入力します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;送信周波数を受信周波数にオフセットを加えた値に設定します。無線機のSUB VFOを設定し、wfviewテキストボックスにも値を入力します。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Tx Freq (MHz):</source>
@@ -9566,7 +9568,7 @@ Do you want to change it? (0=transparent, 255=opaque)</source>
     <message>
         <location filename="../src/vsphandler.cpp" line="175"/>
         <source>Read failed: %1</source>
-        <translation type="unfinished">読込不可： %1</translation>
+        <translation>読込不可： %1</translation>
     </message>
 </context>
 <context>
@@ -9875,22 +9877,22 @@ If so, wfview will exit and you will need to start the program again.</source>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="93"/>
         <source>Could not use UDP port %1 (control) on %2: %3</source>
-        <translation type="unfinished">%2のUDPポート%1 (制御) を使用できませんでした: %3</translation>
+        <translation>%2のUDPポート%1 (制御) を使用できませんでした: %3</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="99"/>
         <source>Could not use UDP port %1 (CAT) on %2: %3</source>
-        <translation type="unfinished">UDPポート%1 （ CAT ）を%2 : %3で使用できませんでした</translation>
+        <translation>UDPポート%1 （ CAT ）を%2 : %3で使用できませんでした</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="105"/>
         <source>Could not use UDP port %1 (audio) on %2: %3</source>
-        <translation type="unfinished">UDPポート%1 （オーディオ）を%2で使用できませんでした： %3</translation>
+        <translation>UDPポート%1 （オーディオ）を%2で使用できませんでした： %3</translation>
     </message>
     <message>
         <location filename="../src/radio/yaesuserver.cpp" line="111"/>
         <source>Could not use UDP port %1 (scope) on %2: %3</source>
-        <translation type="unfinished">%2のUDPポート%1 (スコープ) を使用できませんでした: %3</translation>
+        <translation>%2のUDPポート%1 (スコープ) を使用できませんでした: %3</translation>
     </message>
 </context>
 </TS>
