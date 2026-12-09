@@ -1389,7 +1389,7 @@ void servermain::setManufacturer(manufacturersType_t man)
             }
             rigFilesFound++;
 
-            float ver = rigSettings->value("Version","0.0").toString().toFloat();
+            const QVersionNumber ver = parseRigFileVersion(rigSettings->value("Version").toString());
 
             rigSettings->beginGroup("Rig");
             manufacturersType_t manuf = static_cast<manufacturersType_t>(rigSettings->value("Manufacturer", manufIcom).toInt());
@@ -1398,7 +1398,7 @@ void servermain::setManufacturer(manufacturersType_t man)
                 QString model = rigSettings->value("Model","").toString();
                 QString path = systemRigDir.absoluteFilePath(rig);
 
-                qDebug() << QString("Found Rig %0 with CI-V address of %1 and version %2").arg(model).arg(civ,4,10,QChar('0')).arg(ver,0,'f',2);
+                qDebug() << QString("Found Rig %0 with CI-V address of %1 and version %2").arg(model).arg(civ,4,10,QChar('0')).arg(ver.toString());
                 // Any user modified rig files will override system provided ones.
                 this->rigList.insert(civ,rigInfo(civ,model,path,ver));
             }
@@ -1426,7 +1426,7 @@ void servermain::setManufacturer(manufacturersType_t man)
             }
             rigFilesFound++;
 
-            float ver = rigSettings->value("Version","0.0").toString().toFloat();
+            const QVersionNumber ver = parseRigFileVersion(rigSettings->value("Version").toString());
 
             rigSettings->beginGroup("Rig");
 
@@ -1440,12 +1440,12 @@ void servermain::setManufacturer(manufacturersType_t man)
 
                 if (it != this->rigList.end())
                 {
-                    if (ver >= it.value().version) {
-                        qInfo() << QString("Found User Rig %0 with CI-V address of %1 and newer or same version than system one (%2>=%3)").arg(model).arg(civ,4,10,QChar('0')).arg(ver,0,'f',2).arg(it.value().version,0,'f',2);
+                    if (ver.normalized() >= it.value().version.normalized()) {
+                        qInfo() << QString("Found User Rig %0 with CI-V address of %1 and newer or same version than system one (%2>=%3)").arg(model).arg(civ,4,10,QChar('0')).arg(ver.toString()).arg(it.value().version.toString());
                         this->rigList.insert(civ,rigInfo(civ,model,path,ver));
                     }
                 } else {
-                    qInfo() << QString("Found New User Rig %0 with CI-V address of %1 version %2").arg(model).arg(civ,4,10,QChar('0')).arg(ver,0,'f',2);
+                    qInfo() << QString("Found New User Rig %0 with CI-V address of %1 version %2").arg(model).arg(civ,4,10,QChar('0')).arg(ver.toString());
                     this->rigList.insert(civ,rigInfo(civ,model,path,ver));
                 }
                 // Any user modified rig files will override system provided ones.

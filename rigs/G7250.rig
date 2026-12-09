@@ -5,7 +5,7 @@
 # Bandscope - 80m always takes you to 60m in WFView, but is fine on the radio itself.
  
 [General]
-Version=3.01
+Version=3.0.1
 
 [Rig]
 Manufacturer=0

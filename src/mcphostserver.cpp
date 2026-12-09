@@ -152,7 +152,7 @@ QJsonObject McpHostServer::rigFiles()
         const rigInfo &info = it.value();
         rigs.append(QJsonObject{{"radioId", Mcp::radioIdJson(manufacturer, info.civ)},
                                 {"model", info.model},
-                                {"version", double(info.version)},
+                                {"version", info.version.toString()},
                                 {"path", info.path}});
     }
 
