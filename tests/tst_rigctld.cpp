@@ -21,10 +21,15 @@ private slots:
     void queuesStopMorse();
     void pauseDoesNotBlockEventLoop();
     void closesClientThatNeverSendsNewline();
+    void setPowerstatPressesPowerButton_data();
+    void setPowerstatPressesPowerButton();
+    void setPowerstatRejectsBadStatus_data();
+    void setPowerstatRejectsBadStatus();
 
 private:
     QByteArray sendRigctlLine(const QByteArray& line);
     QString queuedMorseText() const;
+    bool powerControlQueued() const;
 
     rigCtlD server;
     cachingQueue* queue = nullptr;
@@ -43,6 +48,7 @@ void RigCtlDTest::initTestCase()
     caps.numVFO = 1;
     caps.hasTransmit = true;
     caps.commands.insert(funcSendCW, funcType(funcSendCW, QStringLiteral("Send CW"), QByteArray(), 0, 0, false, false, false, true, 0, false));
+    caps.commands.insert(funcPowerControl, funcType(funcPowerControl, QStringLiteral("Power Control"), QByteArrayLiteral("\x18"), 0, 0, false, false, false, true, 0, false));
     queue->setRigCaps(&caps);
 
     QVERIFY(server.startServer(0) == 0);
@@ -95,6 +101,20 @@ QByteArray RigCtlDTest::sendRigctlLine(const QByteArray& line)
 
     socket.disconnectFromHost();
     return response;
+}
+
+bool RigCtlDTest::powerControlQueued() const
+{
+    bool found = false;
+    const auto* items = queue->getQueueItems();
+    for (auto it = items->cbegin(); it != items->cend(); ++it) {
+        if (it->command == funcPowerControl) {
+            found = true;
+            break;
+        }
+    }
+    queue->unlockMutex();
+    return found;
 }
 
 QString RigCtlDTest::queuedMorseText() const
@@ -201,6 +221,57 @@ void RigCtlDTest::closesClientThatNeverSendsNewline()
         QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
     }
     QCOMPARE(socket.state(), QAbstractSocket::UnconnectedState);
+}
+
+// set_powerstat must reach the rig the way the power button does (powerOn()
+// sends the wake-up preamble a switched-off rig needs), not as a queued
+// Power Control set. ON (1) and OPERATE (4) switch on, OFF (0) and STANDBY (2) off.
+void RigCtlDTest::setPowerstatPressesPowerButton_data()
+{
+    QTest::addColumn<QByteArray>("line");
+    QTest::addColumn<bool>("on");
+
+    QTest::newRow("on") << QByteArray("\\set_powerstat 1") << true;
+    QTest::newRow("off") << QByteArray("\\set_powerstat 0") << false;
+    QTest::newRow("standby") << QByteArray("\\set_powerstat 2") << false;
+    QTest::newRow("operate") << QByteArray("\\set_powerstat 4") << true;
+}
+
+void RigCtlDTest::setPowerstatPressesPowerButton()
+{
+    QFETCH(QByteArray, line);
+    QFETCH(bool, on);
+
+    QSignalSpy powerOn(&server, &rigCtlD::sendPowerOn);
+    QSignalSpy powerOff(&server, &rigCtlD::sendPowerOff);
+
+    const QByteArray response = sendRigctlLine(line);
+    QVERIFY2(response.contains("RPRT 0"), response.constData());
+    QCOMPARE(powerOn.count(), on ? 1 : 0);
+    QCOMPARE(powerOff.count(), on ? 0 : 1);
+    QVERIFY(!powerControlQueued());
+}
+
+void RigCtlDTest::setPowerstatRejectsBadStatus_data()
+{
+    QTest::addColumn<QByteArray>("line");
+
+    QTest::newRow("not a number") << QByteArray("\\set_powerstat on");
+    QTest::newRow("unknown") << QByteArray("\\set_powerstat 8");
+    QTest::newRow("no such status") << QByteArray("\\set_powerstat 3");
+}
+
+void RigCtlDTest::setPowerstatRejectsBadStatus()
+{
+    QFETCH(QByteArray, line);
+    QSignalSpy powerOn(&server, &rigCtlD::sendPowerOn);
+    QSignalSpy powerOff(&server, &rigCtlD::sendPowerOff);
+
+    const QByteArray response = sendRigctlLine(line);
+    QVERIFY2(response.contains("RPRT -1"), response.constData());
+    QCOMPARE(powerOn.count(), 0);
+    QCOMPARE(powerOff.count(), 0);
+    QVERIFY(!powerControlQueued());
 }
 
 int runRigCtlDTests(int argc, char **argv)

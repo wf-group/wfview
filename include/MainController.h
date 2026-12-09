@@ -532,6 +532,7 @@ private:
     friend class McpHostWfview;
 #endif
     void buildUiSpecs();
+    void recordPowerState(bool on);
     void setRadioStatusText(const QString& text);
     void setFooterMessageText(const QString& text);
     void setRigModelName(const QString& modelName);
