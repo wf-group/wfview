@@ -7,6 +7,11 @@ import WFVIEW 1.0
 ApplicationWindow {
     id: cwSenderWindow
     transientParent: null
+    // Keep the CW Sender above other windows. Explicit flags replace the
+    // default decorations, so the title bar and buttons are requested here.
+    flags: Qt.Window | Qt.WindowStaysOnTopHint
+           | Qt.WindowTitleHint | Qt.WindowSystemMenuHint
+           | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint
     title: qsTr("CW Sender")
     width: 835
     height: 451
