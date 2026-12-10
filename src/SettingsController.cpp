@@ -2589,6 +2589,9 @@ void SettingsController::setDefPrefs()
     addShortcut(QStringLiteral("Ctrl+Shift+C"), QStringLiteral("app.openCwSender"), 0, 0);
     addShortcut(QStringLiteral("Ctrl+Shift+O"), QStringLiteral("app.popoutReceiver"), 0, 0, 0);
     addShortcut(QStringLiteral("Ctrl+Shift+I"), QStringLiteral("app.popinReceiver"), 0, 0, 0);
+    // Keypad "*" arrives unshifted; the main-keyboard "*" (Shift+8 on US layouts) arrives as Shift+*.
+    addShortcut(QStringLiteral("*"), QStringLiteral("app.enterFrequency"), 0, 0);
+    addShortcut(QStringLiteral("Shift+*"), QStringLiteral("app.enterFrequency"), 0, 0);
     addShortcut(QStringLiteral("F5"), funcString[funcMode], 1, modeLSB);
     addShortcut(QStringLiteral("F6"), funcString[funcMode], 1, modeUSB);
     addShortcut(QStringLiteral("F7"), funcString[funcMode], 1, modeAM);
