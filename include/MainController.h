@@ -868,6 +868,11 @@ private:
             // Set any properties needed
             m_memoriesModel->setIsAdmin(false);
             m_memoriesModel->setSlowLoad(m_slowLoad);
+            // Connected here, not in the Memories window, so an insert that is
+            // moving channels still gets its replies after the window is closed
+            connect(this, &MainController::memoryReceived, m_memoriesModel, &MemoriesModel::receiveMemory);
+            connect(this, &MainController::memoryNameReceived, m_memoriesModel, &MemoriesModel::receiveMemoryName);
+            connect(this, &MainController::memorySplitReceived, m_memoriesModel, &MemoriesModel::receiveMemorySplit);
             m_memoriesModel->populate();
             emit memoriesModelChanged();
         }

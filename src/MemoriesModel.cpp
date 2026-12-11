@@ -10,6 +10,9 @@
 
 #define MEMORY_TIMEOUT 1000
 #define MEMORY_SLOWLOAD 500
+#define MEMORY_MOVE_TIMEOUT 3000
+#define MEMORY_MOVE_RETRIES 2
+#define MEMORY_SAVE_TIMEOUT 5000
 #define MEMORY_SATGROUP 200
 #define MEMORY_SHORTGROUP 100
 
@@ -36,6 +39,10 @@ MemoriesModel::MemoriesModel(QObject *parent)
     // Minimal initialization - wait for populate() to be called
     // Initialize immediately so column names are available
     connect(&m_timeoutTimer, &QTimer::timeout, this, &MemoriesModel::onTimeout);
+    m_moveTimer.setSingleShot(true);
+    connect(&m_moveTimer, &QTimer::timeout, this, &MemoriesModel::onMoveTimeout);
+    m_statusTimer.setSingleShot(true);
+    connect(&m_statusTimer, &QTimer::timeout, this, [this]() { setStatusText(QString()); });
 }
 
 MemoriesModel::~MemoriesModel()
@@ -295,6 +302,9 @@ void MemoriesModel::populate()
 
 void MemoriesModel::reload()
 {
+    if (m_moving)
+        return;
+
     ensureInitialized();
 
     if (!m_rigCaps) {
@@ -482,7 +492,7 @@ bool MemoriesModel::setData(const QModelIndex &index, const QVariant &value, int
     if (!index.isValid() || index.row() >= m_memories.size() || role != Qt::EditRole)
         return false;
 
-    if (m_disableEditing && index.column() != ColRecall)
+    if ((m_disableEditing || m_moving) && index.column() != ColRecall)
         return false;
 
     MemoryRow &mem = m_memories[index.row()];
@@ -744,6 +754,12 @@ void MemoriesModel::setCurrentGroup(int index)
     if (m_currentGroupIndex == index)
         return;
 
+    // Switching group mid-insert would send the remaining moves to the wrong group
+    if (m_moving) {
+        emit currentGroupChanged();
+        return;
+    }
+
     m_currentGroupIndex = index;
     m_currentGroup = m_groupIds.at(index);
     emit currentGroupChanged();
@@ -773,6 +789,11 @@ void MemoriesModel::loadGroup(int group)
     beginResetModel();
     m_memories.clear();
     endResetModel();
+    if (!m_savingChannels.isEmpty()) {
+        m_savingChannels.clear();
+        m_savingRevision++;
+        emit savingChanged();
+    }
 
     setLoading(true);
     m_startup = true;
@@ -854,7 +875,7 @@ void MemoriesModel::recallMemory(int row)
 
 void MemoriesModel::deleteMemory(int row)
 {
-    if (row < 0 || row >= m_memories.size())
+    if (m_moving || row < 0 || row >= m_memories.size())
         return;
 
     int memNum = m_memories[row].memoryNumber;
@@ -880,15 +901,46 @@ void MemoriesModel::deleteMemory(int row)
     }
 }
 
-void MemoriesModel::addCurrentToMemory(int row)
+void MemoriesModel::copyTones(uchar receiver, QString* tone, QString* tsql, quint16* dtcs, quint8* dvsql) const
 {
-    Q_UNUSED(row)
+    // The cache holds every tone as a toneInfo. A value never read from the radio
+    // (DTCS is not polled, for example) would be 0, which radios reject, so keep
+    // the memory's default unless the value is one this rig lists.
+    auto cached = [this, receiver](funcs func, toneInfo* out) {
+        const QVariant value = m_queue->getCache(func, receiver).value;
+        if (!value.isValid() || !value.canConvert<toneInfo>())
+            return false;
+        *out = value.value<toneInfo>();
+        return true;
+    };
 
-    qInfo() << "Add Current to memory";
+    toneInfo t;
+    if (cached(funcToneFreq, &t)) {
+        for (const auto& tn : m_rigCaps->ctcss) {
+            if (tn.name == t.name)
+                *tone = t.name;
+        }
+    }
+    if (cached(funcTSQLFreq, &t)) {
+        for (const auto& tn : m_rigCaps->ctcss) {
+            if (tn.name == t.name)
+                *tsql = t.name;
+        }
+    }
+    if (cached(funcDTCSCode, &t)) {
+        for (const auto& tn : m_rigCaps->dtcs) {
+            if (tn.tone == t.tone)
+                *dtcs = t.tone;
+        }
+    }
+    if (cached(funcCSQLCode, &t) && t.tone <= 99) {
+        *dvsql = quint8(t.tone);
+    }
+}
 
-    // Get current VFO settings and create new memory
-    memoryType mem;
-    memset(&mem, 0, sizeof(memoryType)); // Initialize to zero
+memoryType MemoriesModel::memoryFromCurrentVfo() const
+{
+    memoryType mem{}; // Every field zero unless it has its own default
 
     vfoCommandType ta = m_queue->getVfoCommand(vfoA, 0, false);
     vfoCommandType tb;
@@ -905,10 +957,7 @@ void MemoriesModel::addCurrentToMemory(int row)
     mem.datamode = m_queue->getCache(ta.modeFunc, ta.receiver).value.value<modeInfo>().data;
     mem.filter = m_queue->getCache(ta.modeFunc, ta.receiver).value.value<modeInfo>().filter;
     mem.tonemode = m_queue->getCache(funcRepeaterTone, ta.receiver).value.value<uchar>();
-    mem.tone = m_queue->getCache(funcToneFreq, ta.receiver).value.value<toneInfo>().name;
-    mem.tsql = m_queue->getCache(funcTSQLFreq, ta.receiver).value.value<toneInfo>().name;
-    mem.dtcs = m_queue->getCache(funcDTCSCode, ta.receiver).value.value<ushort>();
-    mem.dvsql = m_queue->getCache(funcCSQLCode, ta.receiver).value.value<ushort>();
+    copyTones(ta.receiver, &mem.tone, &mem.tsql, &mem.dtcs, &mem.dvsql);
 
     // Get VFO B settings
     mem.frequencyB = m_queue->getCache(tb.freqFunc, tb.receiver).value.value<freqt>();
@@ -916,10 +965,7 @@ void MemoriesModel::addCurrentToMemory(int row)
     mem.datamodeB = m_queue->getCache(tb.modeFunc, tb.receiver).value.value<modeInfo>().data;
     mem.filterB = m_queue->getCache(tb.modeFunc, tb.receiver).value.value<modeInfo>().filter;
     mem.tonemodeB = m_queue->getCache(funcRepeaterTone, tb.receiver).value.value<uchar>();
-    mem.toneB = m_queue->getCache(funcToneFreq, tb.receiver).value.value<toneInfo>().name;
-    mem.tsqlB = m_queue->getCache(funcTSQLFreq, tb.receiver).value.value<toneInfo>().name;
-    mem.dtcsB = m_queue->getCache(funcDTCSCode, tb.receiver).value.value<ushort>();
-    mem.dvsqlB = m_queue->getCache(funcCSQLCode, tb.receiver).value.value<ushort>();
+    copyTones(tb.receiver, &mem.toneB, &mem.tsqlB, &mem.dtcsB, &mem.dvsqlB);
 
     // Initialize string fields
     memset(mem.UR, 0x0, sizeof(mem.UR));
@@ -928,59 +974,350 @@ void MemoriesModel::addCurrentToMemory(int row)
     memset(mem.R1B, 0x0, sizeof(mem.R1B));
     memset(mem.R2, 0x0, sizeof(mem.R2));
     memset(mem.R2B, 0x0, sizeof(mem.R2B));
-    memcpy(mem.name, "<NEW>", 6);
 
-    // Find next available memory number
-    quint32 num = m_rigCaps->memStart;
-    std::vector<quint16> rows;
-    for (int i = 0; i < m_memories.size(); i++) {
-        rows.push_back(m_memories[i].memoryNumber);
-    }
+    return mem;
+}
 
-    if (rows.size() != 0) {
-        std::sort(rows.begin(), rows.end());
-        auto i = std::adjacent_find(rows.begin(), rows.end(), [](int l, int r) { return l + 1 < r; });
-        if (i == rows.end()) {
-            if ((m_currentGroup != MEMORY_SATGROUP && rows.back() < m_groupMemories - 1) ||
-                (m_currentGroup == MEMORY_SATGROUP && rows.back() < m_rigCaps->satMemories - 1)) {
-                num = rows.back() + 1;
-            } else {
-                qWarning() << "No free memory slots available";
-                return;
+memoryType MemoriesModel::blankMemory() const
+{
+    memoryType mem{};
+    // Frequency stays 0 until the user enters one, but every other field must
+    // be one the radio accepts once it is written: mode 0 is not a mode on
+    // every radio (the TS-890 rejects it). Start from the current VFO's mode.
+    mem.filter = 1;
+    if (!m_rigCaps->modes.empty()) {
+        mem.mode = m_rigCaps->modes.front().reg;
+        const vfoCommandType ta = m_queue->getVfoCommand(vfoA, 0, false);
+        const QVariant cached = m_queue->getCache(ta.modeFunc, ta.receiver).value;
+        if (cached.isValid() && cached.canConvert<modeInfo>()) {
+            const modeInfo current = cached.value<modeInfo>();
+            for (const auto& m : m_rigCaps->modes) {
+                if (m.reg == current.reg) {
+                    mem.mode = current.reg;
+                    if (current.filter >= 1 && current.filter <= 3)
+                        mem.filter = current.filter;
+                }
             }
-        } else {
-            num = 1 + *i;
         }
     }
+    mem.modeB = mem.mode;
+    mem.filterB = mem.filter;
+    return mem;
+}
 
-    qInfo() << "Adding new memory at slot" << num << "with freq" << mem.frequency.Hz;
+void MemoriesModel::insertFromCurrent(int row, bool above)
+{
+    memoryType mem = memoryFromCurrentVfo();
+    memcpy(mem.name, "<NEW>", 6);
+    insertMemory(row, above, mem);
+}
 
-    // Set group and channel
+void MemoriesModel::insertBlank(int row, bool above)
+{
+    insertMemory(row, above, blankMemory());
+}
+
+bool MemoriesModel::isChannelFree(int channel) const
+{
+    // Some radios (TS-890) report an unused channel as a memory with no frequency
+    const int row = findRowByMemoryNumber(channel);
+    return row == -1 || m_memories[row].data.frequency.Hz == 0;
+}
+
+MemoriesModel::InsertPlan MemoriesModel::planInsert(int row, bool above) const
+{
+    InsertPlan plan;
+    if (!m_rigCaps || row < 0 || row >= m_memories.size())
+        return plan;
+
+    const int lowest = int(m_rigCaps->memStart);
+    const int highest = m_groupMemories;
+    auto free = [this, lowest, highest](int channel) {
+        return channel >= lowest && channel <= highest && isChannelFree(channel);
+    };
+
+    // The new memory goes between channel (b - 1) and channel b
+    const int clicked = m_memories[row].memoryNumber;
+    const int b = above ? clicked : clicked + 1;
+
+    // An empty row was clicked: use it
+    if (free(clicked)) {
+        plan.ok = true;
+        plan.channel = clicked;
+        return plan;
+    }
+
+    if (free(b - 1)) {
+        plan.ok = true;
+        plan.channel = b - 1;
+        return plan;
+    }
+    if (free(b)) {
+        plan.ok = true;
+        plan.channel = b;
+        return plan;
+    }
+
+    // Find the nearest free channel on each side. Moving into the free channel
+    // first means each step only duplicates a memory, so stopping part way
+    // never loses one.
+    int after = b;
+    while (after <= highest && !free(after))
+        after++;
+    int before = b - 1;
+    while (before >= lowest && !free(before))
+        before--;
+
+    const bool haveAfter = after <= highest;
+    const bool haveBefore = before >= lowest;
+    if (!haveAfter && !haveBefore)
+        return plan;
+
+    // Push the following channels along, or pull the earlier ones back, whichever moves fewer
+    if (haveAfter && (!haveBefore || (after - b) <= (b - 1 - before))) {
+        for (int c = after - 1; c >= b; c--)
+            plan.moves.append(qMakePair(c, c + 1));
+        plan.channel = b;
+    } else {
+        for (int c = before + 1; c <= b - 1; c++)
+            plan.moves.append(qMakePair(c, c - 1));
+        plan.channel = b - 1;
+    }
+    plan.ok = true;
+    return plan;
+}
+
+QString MemoriesModel::insertConfirmText(int row, bool above) const
+{
+    if (m_disableEditing || m_moving || m_loading)
+        return QString();
+
+    const InsertPlan plan = planInsert(row, above);
+    if (!plan.ok || plan.moves.isEmpty())
+        return QString();
+
+    const int fromLow = qMin(plan.moves.first().first, plan.moves.last().first);
+    const int fromHigh = qMax(plan.moves.first().first, plan.moves.last().first);
+    const int toLow = qMin(plan.moves.first().second, plan.moves.last().second);
+    const int toHigh = qMax(plan.moves.first().second, plan.moves.last().second);
+    return tr("To make room, channels %1-%2 will move to %3-%4.")
+        .arg(fromLow).arg(fromHigh).arg(toLow).arg(toHigh);
+}
+
+void MemoriesModel::insertMemory(int row, bool above, memoryType mem)
+{
+    if (m_disableEditing || m_moving || m_loading || row < 0 || row >= m_memories.size())
+        return;
+
+    const InsertPlan plan = planInsert(row, above);
+    if (!plan.ok) {
+        setStatusText(tr("No empty channel left in this group"));
+        return;
+    }
+
     mem.group = m_currentGroup;
-    mem.channel = num;
+    mem.channel = plan.channel;
+    mem.del = false;
     if (m_currentGroup == MEMORY_SATGROUP) {
         mem.sat = true;
     }
 
-    // Add new row to model
-    int newRow = m_memories.size();
-    beginInsertRows(QModelIndex(), newRow, newRow);
-    MemoryRow newMem;
-    newMem.memoryNumber = num;
-    newMem.data = mem;
-    newMem.valid = true;
-    m_memories.append(newMem);
-    endInsertRows();
+    if (plan.moves.isEmpty()) {
+        qInfo() << "Inserting memory at channel" << plan.channel << "with freq" << mem.frequency.Hz;
+        MemoryRow newMem;
+        newMem.memoryNumber = plan.channel;
+        newMem.data = mem;
+        newMem.valid = true;
+        const int newRow = setChannelRow(newMem);
+        // writeMemoryToRadio() leaves a blank memory unsent until it has a frequency
+        writeMemoryToRadio(newRow);
+        return;
+    }
 
-    // Write to radio
-    writeMemoryToRadio(newRow);
+    m_moveSteps.clear();
+    for (const auto& move : plan.moves) {
+        MoveStep step;
+        step.from = move.first;
+        step.channel = move.second;
+        step.data = m_memories[findRowByMemoryNumber(move.first)].data;
+        step.data.group = m_currentGroup;
+        step.data.channel = move.second;
+        step.data.del = false;
+        if (m_currentGroup == MEMORY_SATGROUP) {
+            step.data.sat = true;
+        }
+        m_moveSteps.append(step);
+    }
+
+    // The last step fills the freed channel. A blank one is cleared on radios
+    // wfview can clear a channel on (Icom); elsewhere it is only shown blank.
+    MoveStep last;
+    last.channel = plan.channel;
+    last.data = mem;
+    if (mem.frequency.Hz == 0) {
+        if (m_rigCaps->manufacturer == manufIcom) {
+            last.del = true;
+            last.data.del = true;
+        } else {
+            last.localOnly = true;
+        }
+    }
+    m_moveSteps.append(last);
+
+    qInfo() << "Inserting memory at channel" << plan.channel << "after moving" << plan.moves.size() << "channels";
+
+    m_moveIndex = 0;
+    m_moveRetries = 0;
+    m_maxProgress = m_moveSteps.size();
+    emit maxProgressChanged();
+    setProgress(0);
+    setMoving(true);
+    startMoveStep();
+}
+
+int MemoriesModel::setChannelRow(const MemoryRow& newRow)
+{
+    const int row = findRowByMemoryNumber(newRow.memoryNumber);
+    if (row == -1)
+        return insertRowSorted(newRow);
+    m_memories[row] = newRow;
+    emit dataChanged(index(row, 0), index(row, TotalColumns - 1));
+    return row;
+}
+
+int MemoriesModel::insertRowSorted(const MemoryRow& newRow)
+{
+    int pos = 0;
+    while (pos < m_memories.size() && m_memories[pos].memoryNumber < newRow.memoryNumber)
+        pos++;
+
+    beginInsertRows(QModelIndex(), pos, pos);
+    m_memories.insert(pos, newRow);
+    endInsertRows();
+    return pos;
+}
+
+void MemoriesModel::setMoving(bool moving)
+{
+    if (m_moving == moving)
+        return;
+    m_moving = moving;
+    emit movingChanged();
+}
+
+void MemoriesModel::startMoveStep()
+{
+    const MoveStep& step = m_moveSteps.at(m_moveIndex);
+    if (step.localOnly) {
+        finishMoveStep();
+        return;
+    }
+    if (step.del) {
+        setStatusText(tr("Clearing channel %1 (%2 of %3)")
+                          .arg(step.channel).arg(m_moveIndex + 1).arg(m_moveSteps.size()));
+    } else if (step.from >= 0) {
+        setStatusText(tr("Moving channel %1 to %2 (%3 of %4)")
+                          .arg(step.from).arg(step.channel).arg(m_moveIndex + 1).arg(m_moveSteps.size()));
+    } else {
+        setStatusText(tr("Writing channel %1 (%2 of %3)")
+                          .arg(step.channel).arg(m_moveIndex + 1).arg(m_moveSteps.size()));
+    }
+    sendMemory(step.data);
+    m_moveTimer.start(MEMORY_MOVE_TIMEOUT);
+}
+
+void MemoriesModel::moveStepReply(const memoryType& mem)
+{
+    const MoveStep& step = m_moveSteps.at(m_moveIndex);
+    const bool empty = mem.scan >= 4 || mem.frequency.Hz == 0;
+    const bool ok = step.del ? empty : (!empty && mem.frequency.Hz == step.data.frequency.Hz);
+    if (ok) {
+        finishMoveStep();
+    } else {
+        qWarning() << "Memory channel" << step.channel << "read back different contents";
+        retryMoveStep();
+    }
+}
+
+void MemoriesModel::onMoveTimeout()
+{
+    if (!m_moving)
+        return;
+    // Some radios do not answer for an empty channel, so silence after a clear is success
+    if (m_moveSteps.at(m_moveIndex).del) {
+        finishMoveStep();
+        return;
+    }
+    qWarning() << "Timeout writing memory channel" << m_moveSteps.at(m_moveIndex).channel;
+    retryMoveStep();
+}
+
+void MemoriesModel::retryMoveStep()
+{
+    m_moveTimer.stop();
+    if (m_moveRetries < MEMORY_MOVE_RETRIES) {
+        m_moveRetries++;
+        startMoveStep();
+        return;
+    }
+
+    const int channel = m_moveSteps.at(m_moveIndex).channel;
+    m_moveSteps.clear();
+    setMoving(false);
+    // Earlier steps only duplicated memories, so reloading shows what the radio holds
+    loadGroup(m_currentGroup);
+    setStatusText(tr("Stopped: channel %1 could not be written. No memory was lost, "
+                     "but one may now appear twice").arg(channel), 30);
+}
+
+void MemoriesModel::finishMoveStep()
+{
+    m_moveTimer.stop();
+    const MoveStep step = m_moveSteps.at(m_moveIndex);
+    const int row = findRowByMemoryNumber(step.channel);
+
+    if (step.del || step.localOnly) {
+        // The blank memory is saved once it has a frequency
+        MemoryRow blank;
+        blank.memoryNumber = step.channel;
+        blank.data = step.data;
+        blank.data.del = false;
+        blank.valid = true;
+        setChannelRow(blank);
+    } else if (row != -1 && m_memories[row].data.name[0] == '\0') {
+        // Radios that store names separately do not return them with the contents
+        memcpy(m_memories[row].data.name, step.data.name, sizeof(step.data.name));
+        emit dataChanged(index(row, ColName), index(row, ColName));
+    }
+
+    m_moveIndex++;
+    m_moveRetries = 0;
+    setProgress(m_moveIndex);
+
+    if (m_moveIndex < m_moveSteps.size()) {
+        startMoveStep();
+        return;
+    }
+
+    const int moved = m_moveSteps.size() - 1;
+    m_moveSteps.clear();
+    setMoving(false);
+    if (step.del) {
+        setStatusText(tr("Moved %1 memories; channel %2 will be saved once the frequency is valid")
+                          .arg(moved).arg(step.channel));
+    } else if (step.localOnly) {
+        setStatusText(tr("Moved %1 memories; channel %2 keeps its old memory on the radio "
+                         "until you give it a frequency").arg(moved).arg(step.channel), 20);
+    } else {
+        setStatusText(tr("Moved %1 memories and wrote channel %2").arg(moved).arg(step.channel));
+    }
 }
 
 void MemoriesModel::updateFromCurrent(int row)
 {
     qInfo() << "Update memory from current" << row;
 
-    if (row < 0 || row >= m_memories.size())
+    if (m_moving || row < 0 || row >= m_memories.size())
         return;
 
     // Get current VFO settings
@@ -1047,7 +1384,7 @@ QString MemoriesModel::getInputMask(int column) const
 
 void MemoriesModel::startScan()
 {
-    if (m_scanning)
+    if (m_scanning || m_moving)
         return;
 
     m_scanning = true;
@@ -1069,6 +1406,9 @@ void MemoriesModel::stopScan()
 
 void MemoriesModel::importCSV(const QString &filePath, bool allFields)
 {
+    if (m_moving)
+        return;
+
     QFile data(filePath);
     if (!data.open(QIODevice::ReadOnly)) {
         qWarning() << "Couldn't open file for CSV import" << data.errorString();
@@ -1615,11 +1955,22 @@ void MemoriesModel::setupColumns()
 
 bool MemoriesModel::isRowSaving(int row) const
 {
-    bool saving = m_savingRows.contains(row);
-    if (saving) {
-        qDebug() << "Row" << row << "is saving";
+    if (row < 0 || row >= m_memories.size())
+        return false;
+    return m_savingChannels.contains(m_memories[row].memoryNumber);
+}
+
+void MemoriesModel::setChannelSaving(int channel, bool saving, quint64 frequency)
+{
+    const bool changed = saving ? !m_savingChannels.contains(channel) : m_savingChannels.contains(channel);
+    if (saving)
+        m_savingChannels.insert(channel, frequency);
+    else
+        m_savingChannels.remove(channel);
+    if (changed) {
+        m_savingRevision++;
+        emit savingChanged();
     }
-    return saving;
 }
 
 void MemoriesModel::writeMemoryToRadio(int row)
@@ -1627,9 +1978,13 @@ void MemoriesModel::writeMemoryToRadio(int row)
     if (row < 0 || row >= m_memories.size())
         return;
 
-    qDebug() << "writeMemoryToRadio - marking row" << row << "as saving";
-
     const MemoryRow& mem = m_memories[row];
+
+    // A blank memory is not sent until it has a frequency
+    if (mem.data.frequency.Hz == 0) {
+        setStatusText(tr("Channel %1 will be saved once the frequency is valid").arg(mem.memoryNumber));
+        return;
+    }
 
     memoryType currentMemory = mem.data;
     currentMemory.channel = mem.memoryNumber;
@@ -1639,17 +1994,30 @@ void MemoriesModel::writeMemoryToRadio(int row)
         currentMemory.sat = true;
     }
 
-    // Mark as saving
-    m_savingRows.insert(row);
-    qDebug() << "Saving rows now contains:" << m_savingRows;
-    emit rowSavingChanged(row, true);
-    emit dataChanged(index(row, 0), index(row, TotalColumns - 1));
+    // Saving is tracked by channel, so it survives rows being inserted or reused.
+    // The read-back clears it; if the radio never answers, stop showing it.
+    const int channel = mem.memoryNumber;
+    qDebug() << "writeMemoryToRadio - marking channel" << channel << "as saving";
+    setChannelSaving(channel, true, currentMemory.frequency.Hz);
+    QTimer::singleShot(MEMORY_SAVE_TIMEOUT, this, [this, channel]() {
+        if (m_savingChannels.contains(channel)) {
+            setChannelSaving(channel, false);
+            setStatusText(tr("No reply from the radio after saving channel %1; press Reload to check it")
+                              .arg(channel), 30);
+        }
+    });
+    sendMemory(currentMemory);
+}
+
+void MemoriesModel::sendMemory(const memoryType& currentMemory)
+{
     m_queue->add(priorityImmediate, queueItem(
                                         (currentMemory.sat ? funcSatelliteMemory : m_writeCommand),
                                         QVariant::fromValue<memoryType>(currentMemory)));
 
     // Add tag if supported
-    if (m_rigCaps->commands.contains(funcMemoryTag) || m_rigCaps->commands.contains(funcMemoryTagB)) {
+    if (!currentMemory.del &&
+        (m_rigCaps->commands.contains(funcMemoryTag) || m_rigCaps->commands.contains(funcMemoryTagB))) {
         memoryTagType tag;
         tag.num = currentMemory.channel;
         tag.name = QString(currentMemory.name);
@@ -1659,9 +2027,31 @@ void MemoriesModel::writeMemoryToRadio(int row)
                                           QVariant::fromValue<memoryTagType>(tag)));
     }
 
+    // Radios that keep the split TX frequency apart from the memory (FTX-1 MZ).
+    // Untested: no FTX-1 was available. Only sent when there is a B frequency,
+    // so a plain memory never gets a 0 Hz split written to it.
+    const bool splitMemory = !currentMemory.sat && m_rigCaps->commands.contains(funcSplitMemory);
+    if (splitMemory && !currentMemory.del && currentMemory.frequencyB.Hz > 0) {
+        memorySplitType split;
+        split.num = currentMemory.channel & 0xffff;
+        split.en = currentMemory.split != 0;
+        split.freq = currentMemory.frequencyB.Hz;
+        m_queue->add(priorityImmediate, queueItem(funcSplitMemory, QVariant::fromValue<memorySplitType>(split)));
+    }
+
     // Read back (will clear saving state when received)
-    m_queue->add(priorityHighest, queueItem(funcMemoryContents,
-                                         QVariant::fromValue<uint>((currentMemory.group << 16) | (currentMemory.channel & 0xffff))));
+    if (currentMemory.sat) {
+        m_queue->add(priorityHighest, queueItem(funcSatelliteMemory,
+                                             QVariant::fromValue<ushort>(currentMemory.channel & 0xffff)));
+    } else {
+        m_queue->add(priorityHighest, queueItem(funcMemoryContents,
+                                             QVariant::fromValue<uint>((currentMemory.group << 16) | (currentMemory.channel & 0xffff))));
+        // The contents read-back clears the B frequency; read the split memory after it
+        if (splitMemory) {
+            m_queue->add(priorityHighest, queueItem(funcSplitMemory,
+                                                 QVariant::fromValue<uint>(currentMemory.channel & 0xffff)));
+        }
+    }
 }
 
 bool MemoriesModel::checkASCII(const QString &str) const
@@ -1687,8 +2077,14 @@ void MemoriesModel::setProgress(int progress)
     emit progressChanged();
 }
 
-void MemoriesModel::setStatusText(const QString &text)
+void MemoriesModel::setStatusText(const QString &text, int expireSeconds)
 {
+    // Restart the expiry even when the text repeats, so a repeated message stays up
+    if (text.isEmpty() || expireSeconds <= 0)
+        m_statusTimer.stop();
+    else
+        m_statusTimer.start(expireSeconds * 1000);
+
     if (m_statusText == text)
         return;
     m_statusText = text;
@@ -1753,31 +2149,42 @@ void MemoriesModel::receiveMemory(memoryType mem)
     m_timeoutCount = 0;
 
     // Find or create row
-    int row = findRowByMemoryNumber(mem.channel);
+    int row = findRowByMemoryNumber(mem.channel & 0xffff);
 
     if (mem.scan < 4) {
         if (row == -1) {
-            beginInsertRows(QModelIndex(), m_memories.size(), m_memories.size());
             MemoryRow newRow;
             newRow.memoryNumber = mem.channel & 0xffff;
             newRow.data = mem;
             newRow.valid = true;
-            m_memories.append(newRow);
-            endInsertRows();
-            row = m_memories.size() - 1;
+            row = insertRowSorted(newRow);
         } else {
             m_memories[row].data = mem;
             m_memories[row].valid = true;
             emit dataChanged(index(row, 0), index(row, TotalColumns - 1));
         }
 
-        // Clear saving state for this row
-        if (m_savingRows.remove(row)) {
-            qDebug() << "Removed row" << row << "from saving state";
-            // Row was being saved, emit dataChanged to update UI
-            emit rowSavingChanged(row, false);  // ADD THIS
-            emit dataChanged(index(row, 0), index(row, TotalColumns - 1));
+    }
+
+    // A read-back ends the saving state, even for a channel that is now empty.
+    // A radio that refuses a write (Kenwood, Yaesu) only says so in an error
+    // the model never sees, so compare what came back with what was sent.
+    const int readChannel = int(mem.channel & 0xffff);
+    if (m_savingChannels.contains(readChannel)) {
+        const quint64 expected = m_savingChannels.value(readChannel);
+        setChannelSaving(readChannel, false);
+        if (mem.frequency.Hz != expected) {
+            qWarning() << "Channel" << readChannel << "read back" << mem.frequency.Hz << "after writing" << expected;
+            setStatusText(tr("The radio did not accept the change to channel %1").arg(readChannel), 30);
+        } else {
+            qDebug() << "Channel" << readChannel << "saved";
         }
+    }
+
+    // Read-back of the channel an insert is waiting on
+    if (m_moving && m_moveIndex < m_moveSteps.size() &&
+        int(mem.channel & 0xffff) == m_moveSteps.at(m_moveIndex).channel) {
+        moveStepReply(mem);
     }
 }
 
@@ -1819,7 +2226,7 @@ void MemoriesModel::onTimeout()
             m_timeoutCount = 0;
             m_timeoutTimer.stop();
             setLoading(false);
-            setStatusText("Timeout receiving memories");
+            setStatusText(tr("Timeout receiving memories"), 30);
         }
     }
 }
