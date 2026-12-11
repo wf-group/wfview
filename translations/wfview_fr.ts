@@ -16,7 +16,7 @@
     <message>
         <location filename="../qml/AudioProcessing.qml" line="177"/>
         <source>Low Shelf</source>
-        <translation type="unfinished">Étagère basse</translation>
+        <translation>Plateau bas</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="178"/>
@@ -31,7 +31,7 @@
     <message>
         <location filename="../qml/AudioProcessing.qml" line="180"/>
         <source>High Shelf</source>
-        <translation type="unfinished">Étagère haute</translation>
+        <translation>Plateau haut</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="303"/>
@@ -41,7 +41,7 @@
     <message>
         <location filename="../qml/AudioProcessing.qml" line="657"/>
         <source>Noise floor</source>
-        <translation type="unfinished">plancher acoustique</translation>
+        <translation>plancher de bruit</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="682"/>
@@ -194,7 +194,7 @@
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1002"/>
         <source>TX Spectrum</source>
-        <translation type="unfinished">TX Spectrum</translation>
+        <translation>Spectre Emission</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1005"/>
@@ -209,7 +209,7 @@
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1016"/>
         <source>Meters</source>
-        <translation type="unfinished">Mètres</translation>
+        <translation>Indicateurs</translation>
     </message>
     <message>
         <location filename="../qml/AudioProcessing.qml" line="1020"/>
@@ -445,7 +445,7 @@
     <message>
         <location filename="../qml/CWSender.qml" line="254"/>
         <source>Auto Tune</source>
-        <translation type="unfinished">Auto Tune</translation>
+        <translation>Réglage Auto</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="257"/>
@@ -495,7 +495,7 @@
     <message>
         <location filename="../qml/CWSender.qml" line="360"/>
         <source>Dash Ratio:</source>
-        <translation type="unfinished">Rapport de tableau de bord :</translation>
+        <translation>Rapport de tiret :</translation>
     </message>
     <message>
         <location filename="../qml/CWSender.qml" line="393"/>
@@ -686,7 +686,7 @@ Utilisez %1 pour le numéro de séquence.</translation>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="330"/>
         <source>Slower</source>
-        <translation type="unfinished">Ralentissez</translation>
+        <translation>Plus bas</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="330"/>
@@ -748,12 +748,12 @@ Utilisez %1 pour le numéro de séquence.</translation>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="699"/>
         <source>On:</source>
-        <translation type="unfinished">Sur:</translation>
+        <translation>Marche:</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="718"/>
         <source>Off:</source>
-        <translation type="unfinished">Désactivé:</translation>
+        <translation>Arrêt:</translation>
     </message>
     <message>
         <location filename="../qml/ControllerSettings.qml" line="737"/>
@@ -1083,7 +1083,7 @@ Utilisez %1 pour le numéro de séquence.</translation>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="293"/>
         <source>Exit Program</source>
-        <translation type="unfinished">Sortie du programme</translation>
+        <translation>Sortir du programme</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="294"/>
@@ -1113,7 +1113,7 @@ Utilisez %1 pour le numéro de séquence.</translation>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="319"/>
         <source>Finish</source>
-        <translation type="unfinished">Finition</translation>
+        <translation>Fin</translation>
     </message>
     <message>
         <location filename="../qml/FirstTimeSetup.qml" line="320"/>
@@ -1391,7 +1391,7 @@ Utilisez %1 pour le numéro de séquence.</translation>
     <message>
         <location filename="../qml/MacroEditor.qml" line="293"/>
         <source>No steps yet. Use Add Step to add one.</source>
-        <translation type="unfinished">Aucune étape pour l&apos;instant. Utilisez «&#xa0;Ajouter une étape&#xa0;» pour en ajouter une.</translation>
+        <translation>Aucune étape. Utilisez «&#xa0;Ajouter une étape&#xa0;» pour en ajouter une.</translation>
     </message>
     <message>
         <location filename="../qml/MacroEditor.qml" line="301"/>
@@ -1418,9 +1418,9 @@ Utilisez %1 pour le numéro de séquence.</translation>
         <source>Raw radio commands are highly experimental. wfview sends them to the radio without checking them, and the radio&apos;s replies may confuse wfview&apos;s view of the radio.
 
 For Icom radios, enter the command bytes in hex, for example 0x14 0x0A 0x01 0x28 or 140A0128; wfview adds the CI-V address framing. For Kenwood and Yaesu radios, enter the CAT command text, for example FA00007215000;</source>
-        <translation type="unfinished">Les commandes radio brutes sont encore très expérimentales. wfview les envoie à la radio sans les vérifier, et les réponses de celle-ci peuvent perturber l&apos;interprétation des données radio par wfview .
+        <translation>Les commandes radio brutes sont encore très expérimentales. wfview les envoie à la radio sans les vérifier, et les réponses de celle-ci peuvent perturber l&apos;interprétation des données radio par wfview .
 
-Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exemple 0x14 0x0A 0x01 0x28 ou 140A0128&#xa0;; wfview ajoute le formatage d&apos;adresse CI-V . Pour les radios Kenwood et Yaesu , saisissez le texte de la commande CAT , par exemple FA00007215000 </translation>
+Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exemple 0x14 0x0A 0x01 0x28 ou 140A0128&#xa0;; wfview ajoute le formatage d&apos;adresse CI-V . Pour les radios Kenwood et Yaesu , saisissez le texte de la commande CAT , par exemple FA00007215000;</translation>
     </message>
 </context>
 <context>
@@ -1428,7 +1428,7 @@ Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exe
     <message>
         <location filename="../src/MainController.cpp" line="799"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translation>S+Puiss</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="821"/>
@@ -1448,7 +1448,7 @@ Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exe
     <message>
         <location filename="../src/MainController.cpp" line="828"/>
         <source>Toggle Fullscreen</source>
-        <translation type="unfinished">Basculer vers le plein écran</translation>
+        <translation>Basculer en plein écran</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="829"/>
@@ -1463,12 +1463,12 @@ Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exe
     <message>
         <location filename="../src/MainController.cpp" line="831"/>
         <source>Open Memories</source>
-        <translation type="unfinished">Souvenirs ouverts</translation>
+        <translation>Ouvrir Mémoires</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="832"/>
         <source>Open CW Sender</source>
-        <translation type="unfinished">Émetteur CW ouvert</translation>
+        <translation>Ouvrir Émetteur CW</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="833"/>
@@ -1548,7 +1548,7 @@ Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exe
     <message>
         <location filename="../src/MainController.cpp" line="927"/>
         <source>Restore TX power</source>
-        <translation type="unfinished">Rétablir l&apos;alimentation TX</translation>
+        <translation>Rétablir la puissance TX</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="934"/>
@@ -1624,7 +1624,7 @@ Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exe
     <message>
         <location filename="../src/MainController.cpp" line="1115"/>
         <source>the rig file has no such command</source>
-        <translation type="unfinished">Le fichier de configuration ne contient pas une telle commande</translation>
+        <translation>Le fichier de config. ne contient pas cette commande</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="1125"/>
@@ -1736,7 +1736,7 @@ Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exe
     <message>
         <location filename="../src/MainController.cpp" line="4105"/>
         <source>Running</source>
-        <translation type="unfinished">En cours d&apos;exécution</translation>
+        <translation>En fonction</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4107"/>
@@ -1746,7 +1746,7 @@ Pour les radios Icom , saisissez les octets de commande en hexadécimal, par exe
     <message>
         <location filename="../src/MainController.cpp" line="4108"/>
         <source>Starting</source>
-        <translation type="unfinished">Départ</translation>
+        <translation>Démarrage</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4111"/>
@@ -1775,7 +1775,7 @@ Aucun serveur de cluster TCP n&apos;est sélectionné.
     <message>
         <location filename="../src/MainController.cpp" line="4574"/>
         <source>Connecting...</source>
-        <translation type="unfinished">De liaison...</translation>
+        <translation>connexion..</translation>
     </message>
     <message>
         <location filename="../src/MainController.cpp" line="4575"/>
@@ -1982,7 +1982,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="210"/>
         <source>Double-click or right-click to add meter</source>
-        <translation type="unfinished">Double-cliquez ou cliquez avec le bouton droit pour ajouter un compteur</translation>
+        <translation>Double-clic ou clic droit pour ajouter un indicateur</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="244"/>
@@ -2007,7 +2007,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="272"/>
         <source>Analog Cream</source>
-        <translation type="unfinished">Crème analogique</translation>
+        <translation>Analogique Clair</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="273"/>
@@ -2063,12 +2063,12 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="574"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">Saisissez la fréquence</translation>
+        <translation>Saisir la fréquence</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="661"/>
         <source>Enter desired frequency</source>
-        <translation type="unfinished">Saisissez la fréquence souhaitée</translation>
+        <translation>Saisir la fréquence souhaitée</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="683"/>
@@ -2111,7 +2111,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="1208"/>
         <source>Rig files not found</source>
-        <translation type="unfinished">Fichiers de squelette introuvables</translation>
+        <translation>Fichiers de config. introuvables</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="1249"/>
@@ -2172,7 +2172,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2205"/>
         <source>F Lock</source>
-        <translation type="unfinished">F Lock</translation>
+        <translation>Verrouillage F</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2238"/>
@@ -2205,7 +2205,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2399"/>
         <source>Mon</source>
-        <translation type="unfinished">Lun</translation>
+        <translation>Monitor</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2442"/>
@@ -2215,12 +2215,12 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2478"/>
         <source>Receive</source>
-        <translation type="unfinished">Recevoir</translation>
+        <translation>Réception</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2478"/>
         <source>Transmit</source>
-        <translation type="unfinished">Transmettre</translation>
+        <translation>Transmission</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2488"/>
@@ -2240,12 +2240,12 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2511"/>
         <source>Rpt/Split</source>
-        <translation type="unfinished">Répéter/Diviser</translation>
+        <translation>Relais/Diviser</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2518"/>
         <source>Memories</source>
-        <translation type="unfinished">Souvenirs</translation>
+        <translation>Mémoires</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2535"/>
@@ -2255,12 +2255,12 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2574"/>
         <source>Scope Settings</source>
-        <translation type="unfinished">Paramètres de portée</translation>
+        <translation>Paramètres affichage</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2584"/>
         <source>Dual Scope</source>
-        <translation type="unfinished">Double lunette</translation>
+        <translation>Double affichage</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2592"/>
@@ -2275,22 +2275,22 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2612"/>
         <source>Main/Sub</source>
-        <translation type="unfinished">Principal/Sous-principal</translation>
+        <translation>Principal/Secondaire</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2618"/>
         <source>Main&lt;&gt;Sub</source>
-        <translation type="unfinished">Principal&lt;&gt;Sous</translation>
+        <translation>Principal&lt;&gt;Secondaire</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2624"/>
         <source>Main=Sub</source>
-        <translation type="unfinished">Principal = Sous-secteur</translation>
+        <translation>Principal = Secondaire</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2643"/>
         <source>CMP</source>
-        <translation>CMP</translation>
+        <translation>COMP</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2650"/>
@@ -2310,7 +2310,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2693"/>
         <source>TX Audio Proc</source>
-        <translation type="unfinished">TX Audio Proc</translation>
+        <translation>Processeur Audio TX</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2698"/>
@@ -2330,7 +2330,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2716"/>
         <source>Rig Creator</source>
-        <translation type="unfinished">Créateur de rig</translation>
+        <translation>Création de Rig</translation>
     </message>
     <message>
         <location filename="../qml/MainWindow.qml" line="2751"/>
@@ -2365,7 +2365,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MainWindow.qml" line="2809"/>
         <source>About wfview</source>
-        <translation type="unfinished">À propos wfview</translation>
+        <translation>À propos de wfview</translation>
     </message>
 </context>
 <context>
@@ -2467,7 +2467,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Memories.qml" line="199"/>
         <source>.csv Import</source>
-        <translation type="unfinished">Importation de fichiers .csv</translation>
+        <translation>Import de fichiers .csv</translation>
     </message>
     <message>
         <location filename="../qml/Memories.qml" line="206"/>
@@ -2477,7 +2477,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Memories.qml" line="211"/>
         <source>.csv Export</source>
-        <translation type="unfinished">Exportation au format .csv</translation>
+        <translation>Export au format .csv</translation>
     </message>
     <message>
         <location filename="../qml/Memories.qml" line="219"/>
@@ -2492,7 +2492,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Memories.qml" line="424"/>
         <source>Saving...</source>
-        <translation type="unfinished">Économie...</translation>
+        <translation>Sauvegarde...</translation>
     </message>
     <message>
         <location filename="../qml/Memories.qml" line="472"/>
@@ -2502,12 +2502,12 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Memories.qml" line="577"/>
         <source>Use Current</source>
-        <translation type="unfinished">Utiliser le courant</translation>
+        <translation>Utiliser l&apos;actuel</translation>
     </message>
     <message>
         <location filename="../qml/Memories.qml" line="586"/>
         <source>Add Current</source>
-        <translation type="unfinished">Ajouter le courant</translation>
+        <translation>Ajouter l&apos;actuel</translation>
     </message>
     <message>
         <location filename="../qml/Memories.qml" line="597"/>
@@ -2550,7 +2550,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="32"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translation>S+Puiss.</translation>
     </message>
     <message>
         <location filename="../qml/MeterChoiceMenu.qml" line="33"/>
@@ -2641,7 +2641,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MeterPanel.qml" line="230"/>
         <source>Right-click to choose meters</source>
-        <translation type="unfinished">Cliquez avec le bouton droit pour choisir les mètres</translation>
+        <translation>Clic droit pour choisir les indicateurs</translation>
     </message>
 </context>
 <context>
@@ -2649,7 +2649,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="44"/>
         <source>Meter</source>
-        <translation type="unfinished">Mètre</translation>
+        <translation>Indicateur</translation>
     </message>
     <message>
         <location filename="../qml/MeterPopoutWindow.qml" line="107"/>
@@ -2720,7 +2720,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="218"/>
         <source>Sub S-Meter</source>
-        <translation type="unfinished">Sous-mètre S</translation>
+        <translation>Sous S-mètre</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="219"/>
@@ -2792,7 +2792,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="538"/>
         <source>A</source>
-        <translation type="unfinished">UN</translation>
+        <translation>A</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="546"/>
@@ -2847,12 +2847,12 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="737"/>
         <source>To Fixed</source>
-        <translation type="unfinished">À fixe</translation>
+        <translation>À fixer</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="746"/>
         <source>Hold</source>
-        <translation type="unfinished">Prise</translation>
+        <translation>Verrou</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="769"/>
@@ -2882,7 +2882,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="846"/>
         <source>Clear Peaks</source>
-        <translation type="unfinished">Clear Peaks</translation>
+        <translation>Supprimer cretes</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="950"/>
@@ -2914,7 +2914,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="1004"/>
         <source>Store</source>
-        <translation type="unfinished">Magasin</translation>
+        <translation>Enregistrer</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1267"/>
@@ -2959,7 +2959,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="1456"/>
         <source>PBT Inner</source>
-        <translation type="unfinished">Intérieur en PBT</translation>
+        <translation>Intérieur PBT</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1485"/>
@@ -2969,7 +2969,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="1514"/>
         <source>IF Shift</source>
-        <translation type="unfinished">Changement IF</translation>
+        <translation>Décalage FI</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1539"/>
@@ -3009,7 +3009,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="1714"/>
         <source>RF Gain</source>
-        <translation type="unfinished">Gain RF</translation>
+        <translation>Gain HF</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1741"/>
@@ -3019,7 +3019,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="1768"/>
         <source>Squelch</source>
-        <translation type="unfinished">Écraser</translation>
+        <translation>Silencieux</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="1796"/>
@@ -3069,12 +3069,12 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/Receiver.qml" line="2430"/>
         <source>End must be above start</source>
-        <translation type="unfinished">L&apos;extrémité doit être au-dessus du début</translation>
+        <translation>La fin doit être supérieure au début</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2432"/>
         <source>Start is below %1 MHz</source>
-        <translation type="unfinished">Le démarrage est inférieur à %1 MHz</translation>
+        <translation>Le début est inférieur à %1 MHz</translation>
     </message>
     <message>
         <location filename="../qml/Receiver.qml" line="2434"/>
@@ -3162,7 +3162,7 @@ Lieux recherchés&#xa0;:
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="213"/>
         <source>Set</source>
-        <translation type="unfinished">Ensemble</translation>
+        <translation>Appliquer</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="222"/>
@@ -3215,7 +3215,7 @@ Lieux recherchés&#xa0;:
         <location filename="../qml/RepeaterSetup.qml" line="323"/>
         <location filename="../qml/RepeaterSetup.qml" line="373"/>
         <source>Tone</source>
-        <translation type="unfinished">Tonifier</translation>
+        <translation>Tonalités</translation>
     </message>
     <message>
         <location filename="../qml/RepeaterSetup.qml" line="316"/>
@@ -4068,7 +4068,7 @@ wfview utilise un fichier de configuration à la place de celui installé pour l
     <message>
         <location filename="../include/SettingsController.h" line="685"/>
         <source>Admin User</source>
-        <translation type="unfinished">Utilisateur administrateur</translation>
+        <translation>Utilisateur admin</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="686"/>
@@ -4098,7 +4098,7 @@ wfview utilise un fichier de configuration à la place de celui installé pour l
     <message>
         <location filename="../include/SettingsController.h" line="697"/>
         <source>Logged out</source>
-        <translation type="unfinished">Déconnexion</translation>
+        <translation>Déconnecté</translation>
     </message>
     <message>
         <location filename="../include/SettingsController.h" line="699"/>
@@ -4453,7 +4453,7 @@ Vous devrez enregistrer les paramètres et relancer wfview pour que cela prenne 
         <location filename="../qml/Settings.qml" line="1131"/>
         <location filename="../qml/Settings.qml" line="1182"/>
         <source>Rescan</source>
-        <translation type="unfinished">Analyser à nouveau</translation>
+        <translation>Relancer analyse</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1134"/>
@@ -4816,7 +4816,7 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="1743"/>
         <source>0dB is bottom</source>
-        <translation type="unfinished">0 dB correspond au niveau le plus bas</translation>
+        <translation>0 dB au niveau le plus bas</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1747"/>
@@ -4842,7 +4842,7 @@ pour les radios USB</translation>
         <location filename="../qml/Settings.qml" line="1771"/>
         <location filename="../qml/Settings.qml" line="1791"/>
         <source>S+Power</source>
-        <translation type="unfinished">S+Power</translation>
+        <translation>S+Puiss.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1772"/>
@@ -4897,12 +4897,12 @@ pour les radios USB</translation>
         <location filename="../qml/Settings.qml" line="1780"/>
         <location filename="../qml/Settings.qml" line="1800"/>
         <source>Rx Audio</source>
-        <translation type="unfinished">Rx Audio</translation>
+        <translation>Audio Rx</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1807"/>
         <source>Reverse Comp Meter</source>
-        <translation type="unfinished">Compomètre inverse</translation>
+        <translation>Indicateur Comp. inverse</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1810"/>
@@ -4912,7 +4912,7 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="1815"/>
         <source>S-Meter on top</source>
-        <translation type="unfinished">S-mètre en haut</translation>
+        <translation>S-mètre en avant</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1819"/>
@@ -4922,12 +4922,12 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="1828"/>
         <source>Additional Meters Larger</source>
-        <translation type="unfinished">Mètres supplémentaires plus grands</translation>
+        <translation>Indic. supplémentaires plus grands</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1832"/>
         <source>Draw the additional meters larger, with a larger font</source>
-        <translation type="unfinished">Dessinez les mètres supplémentaires en plus grand, avec une police plus grande</translation>
+        <translation>Dessinez les indicateurs supplémentaires en plus grand, avec une police plus grande</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1842"/>
@@ -5017,12 +5017,12 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="1967"/>
         <source>Font</source>
-        <translation type="unfinished">Fonte</translation>
+        <translation>Police</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1972"/>
         <source>Custom...</source>
-        <translation type="unfinished">Coutume...</translation>
+        <translation>personnalisé...</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="1998"/>
@@ -5187,7 +5187,7 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2190"/>
         <source>Warn about audio device problems</source>
-        <translation type="unfinished">Avertissement concernant les problèmes liés aux périphériques audio</translation>
+        <translation>Avertissement des problèmes liés aux périphériques audio</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2194"/>
@@ -5207,7 +5207,7 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2232"/>
         <source>Preset:</source>
-        <translation type="unfinished">Préréglé&#xa0;:</translation>
+        <translation>Préréglage&#xa0;:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2258"/>
@@ -5337,7 +5337,7 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2312"/>
         <source>Mid</source>
-        <translation type="unfinished">Milieu</translation>
+        <translation>Moyen</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2312"/>
@@ -5512,7 +5512,7 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2352"/>
         <source>Waterfall Text</source>
-        <translation type="unfinished">Texte en cascade</translation>
+        <translation>Texte cascade</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2356"/>
@@ -5679,7 +5679,7 @@ pour les radios USB</translation>
         <location filename="../qml/Settings.qml" line="2525"/>
         <location filename="../qml/Settings.qml" line="2577"/>
         <source>Data On:</source>
-        <translation type="unfinished">Données sur :</translation>
+        <translation>Données Activées:</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2531"/>
@@ -5746,7 +5746,7 @@ pour les radios USB</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2644"/>
         <source>Auto Power-on radio</source>
-        <translation type="unfinished">Radio à mise sous tension automatique</translation>
+        <translation>Mise sous tension radio automatique</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2653"/>
@@ -5891,7 +5891,7 @@ Pas à proprement parler un réglage radio.</translation>
     <message>
         <location filename="../qml/Settings.qml" line="2990"/>
         <source>Admin User</source>
-        <translation type="unfinished">Utilisateur administrateur</translation>
+        <translation>Utilisateur admin.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="2991"/>
@@ -5999,7 +5999,7 @@ wfview recommande d&apos;utiliser 4533 afin d&apos;éviter tout conflit avec d&a
     <message>
         <location filename="../qml/Settings.qml" line="3145"/>
         <source>Use command queue</source>
-        <translation type="unfinished">Utiliser la file d&apos;attente des commandes</translation>
+        <translation>Utiliser file d&apos;attente des commandes</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3150"/>
@@ -6069,7 +6069,7 @@ wfview recommande d&apos;utiliser 4533 afin d&apos;éviter tout conflit avec d&a
     <message>
         <location filename="../qml/Settings.qml" line="4768"/>
         <source>Apply Now and Continue (risky)</source>
-        <translation type="unfinished">Postulez maintenant et continuez (risqué)</translation>
+        <translation>Appliquez maintenant et continuez (risqué)</translation>
     </message>
     <message>
         <source>TCI Server Port</source>
@@ -6224,7 +6224,7 @@ Si cette option n&apos;est pas cochée, seuls les paquets UDP peuvent indiquer u
     <message>
         <location filename="../qml/Settings.qml" line="3692"/>
         <source>Clear Output</source>
-        <translation type="unfinished">Sortie claire</translation>
+        <translation>Effacer sortie</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3697"/>
@@ -6266,7 +6266,7 @@ Cinquante pour cent = commence à s&apos;estomper à mi-chemin de l&apos;expirat
     <message>
         <location filename="../qml/Settings.qml" line="3790"/>
         <source>On</source>
-        <translation type="unfinished">Sur</translation>
+        <translation>Marche</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="3791"/>
@@ -6386,7 +6386,7 @@ Cinquante pour cent = commence à s&apos;estomper à mi-chemin de l&apos;expirat
     <message>
         <location filename="../qml/Settings.qml" line="4001"/>
         <source>Steps</source>
-        <translation type="unfinished">Mesures</translation>
+        <translation>Etapes</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4002"/>
@@ -6396,7 +6396,7 @@ Cinquante pour cent = commence à s&apos;estomper à mi-chemin de l&apos;expirat
     <message>
         <location filename="../qml/Settings.qml" line="4010"/>
         <source>No macros yet. Use Add Macro to create one.</source>
-        <translation type="unfinished">Aucune macro pour le moment. Utilisez «&#xa0;Ajouter une macro&#xa0;» pour en créer une.</translation>
+        <translation>Aucune macro pour le moment. Utilisez «&#xa0;Ajouter» pour en créer une.</translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4044"/>
@@ -6726,7 +6726,7 @@ Cinquante pour cent = commence à s&apos;estomper à mi-chemin de l&apos;expirat
     <message>
         <location filename="../qml/Settings.qml" line="4417"/>
         <source>Band </source>
-        <translation type="unfinished">Groupe </translation>
+        <translation>Bande </translation>
     </message>
     <message>
         <location filename="../qml/Settings.qml" line="4434"/>
@@ -7051,12 +7051,12 @@ Dans ce cas, wfview se fermera et vous devrez redémarrer le programme.</transla
     <message>
         <location filename="../src/SettingsController.cpp" line="3005"/>
         <source>Open Memories</source>
-        <translation type="unfinished">Souvenirs ouverts</translation>
+        <translation>Ouvrir Mémoires</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3006"/>
         <source>Open CW Sender</source>
-        <translation type="unfinished">Émetteur CW ouvert</translation>
+        <translation>Ouvrir Émetteur CW</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3007"/>
@@ -7071,7 +7071,7 @@ Dans ce cas, wfview se fermera et vous devrez redémarrer le programme.</transla
     <message>
         <location filename="../src/SettingsController.cpp" line="3009"/>
         <source>Enter Frequency</source>
-        <translation type="unfinished">Saisissez la fréquence</translation>
+        <translation>Saisir la fréquence</translation>
     </message>
     <message>
         <location filename="../src/SettingsController.cpp" line="3012"/>
