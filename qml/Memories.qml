@@ -11,6 +11,27 @@ ApplicationWindow {
     color: palette.window
     transientParent: null
 
+    readonly property string editDisabledText: qsTr("Editing disabled; enable editing with the above checkbox first")
+    readonly property bool moving: memoriesModel ? memoriesModel.moving : false
+    readonly property bool editable: memoriesModel ? (memoriesModel.canEdit && !moving) : false
+    readonly property string blockedText: moving ? qsTr("Moving memories, please wait") : editDisabledText
+
+    // An insert that needs other channels moved asks first
+    function requestInsert(row, above, blank) {
+        var text = memoriesModel.insertConfirmText(row, above)
+        if (text === "") {
+            if (blank)
+                memoriesModel.insertBlank(row, above)
+            else
+                memoriesModel.insertFromCurrent(row, above)
+            return
+        }
+        insertConfirmDialog.row = row
+        insertConfirmDialog.above = above
+        insertConfirmDialog.blank = blank
+        insertConfirmDialog.text = text
+        insertConfirmDialog.open()
+    }
     readonly property bool _sysTheme: MainController.settings.options["Interface.UseSystemTheme"] === true
 
     palette {
@@ -124,25 +145,6 @@ ApplicationWindow {
         }
     }
 
-    Connections {
-        target: MainController
-
-        function onMemoryReceived(mem) {
-            if (memoriesModel)
-                memoriesModel.receiveMemory(mem)
-        }
-
-        function onMemoryNameReceived(tag) {
-            if (memoriesModel)
-                memoriesModel.receiveMemoryName(tag)
-        }
-
-        function onMemorySplitReceived(split) {
-            if (memoriesModel)
-                memoriesModel.receiveMemorySplit(split)
-        }
-    }
-
     // The UI content
     Page {
         anchors.fill: parent
@@ -157,6 +159,7 @@ ApplicationWindow {
                     model: memoriesModel ? memoriesModel.groupNames : []
                     visible: memoriesModel ? memoriesModel.hasMemoryGroups : false
                     currentIndex: memoriesModel ? memoriesModel.currentGroup : -1
+                    enabled: !memoriesWindow.moving
                     onCurrentIndexChanged: {
                         if (memoriesModel && currentIndex >= 0) {
                             memoriesModel.currentGroup = currentIndex
@@ -167,7 +170,7 @@ ApplicationWindow {
 
                 Button {
                     text: qsTr("Reload")
-                    enabled: memoriesModel ? !memoriesModel.loading : false
+                    enabled: memoriesModel ? (!memoriesModel.loading && !memoriesWindow.moving) : false
                     onClicked: memoriesModel.reload()
                 }
 
@@ -184,6 +187,7 @@ ApplicationWindow {
                 Button {
                     text: (memoriesModel && memoriesModel.isScanning) ? qsTr("Stop Scan") : qsTr("Start Scan")
                     visible: memoriesModel ? memoriesModel.canScan : false
+                    enabled: !memoriesWindow.moving
                     onClicked: {
                         if (memoriesModel.isScanning) {
                             memoriesModel.stopScan()
@@ -197,7 +201,7 @@ ApplicationWindow {
 
                 Button {
                     text: qsTr(".csv Import")
-                    enabled: memoriesModel ? memoriesModel.canEdit : false
+                    enabled: memoriesWindow.editable
                     onClicked: csvImportDialog.open()
                 }
 
@@ -314,24 +318,12 @@ ApplicationWindow {
                         // Store row as stable property
                         property int delegateRow: row
                         property int delegateColumn: column
-                        property bool isSaving: false
-
-                        // Initialize saving state when delegate is created
-                        Component.onCompleted: {
-                            if (memoriesModel && delegateRow >= 0 && delegateRow < memoriesModel.rowCount()) {
-                                isSaving = memoriesModel.isRowSaving(delegateRow)
-                            }
-                        }
-
-                        // Listen for saving state changes
-                        Connections {
-                            target: memoriesModel
-                            function onRowSavingChanged(changedRow, saving) {
-                                if (changedRow === cellDelegate.delegateRow) {
-                                    cellDelegate.isSaving = saving
-                                }
-                            }
-                        }
+                        // A binding, so a reused delegate never keeps another row's state;
+                        // savingRevision makes it re-check whenever saving changes
+                        readonly property bool isSaving: memoriesModel
+                                                         ? (memoriesModel.savingRevision >= 0
+                                                            && memoriesModel.isRowSaving(delegateRow))
+                                                         : false
 
                         // Cell width comes from tableView.columnWidthProvider
                         implicitHeight: 35
@@ -347,12 +339,18 @@ ApplicationWindow {
 
                         border.color: palette.mid
 
-                        // Context menu
+                        // Context menu. Above the cell content so text fields don't take the
+                        // right-click; left clicks still reach the cell.
                         MouseArea {
                             anchors.fill: parent
+                            z: 50
                             acceptedButtons: Qt.RightButton
                             onClicked: (mouse) => {
                                 if (mouse.button === Qt.RightButton) {
+                                    if (!memoriesWindow.editable) {
+                                        editDisabledMenu.popup()
+                                        return
+                                    }
                                     contextMenu.contextRow = delegateRow
                                     contextMenu.contextColumn = delegateColumn
                                     contextMenu.popup()
@@ -451,7 +449,7 @@ ApplicationWindow {
                     }
 
                     ProgressBar {
-                        visible: memoriesModel ? memoriesModel.loading : false
+                        visible: memoriesModel ? (memoriesModel.loading || memoriesModel.moving) : false
                         from: 0
                         to: memoriesModel ? memoriesModel.maxProgress : 1
                         value: memoriesModel ? memoriesModel.progress : 0
@@ -499,9 +497,14 @@ ApplicationWindow {
             property string originalValue: cellData || ""
 
             text: cellData || ""
-            enabled: memoriesModel ? (memoriesModel.canEdit && cellColumn !== 1) : false
-            readOnly: memoriesModel ? (!memoriesModel.canEdit || cellColumn === 1) : true
+            readOnly: !memoriesWindow.editable || cellColumn === 1
             selectByMouse: true
+
+            // Typing while editing is off explains why nothing happens
+            Keys.onPressed: (event) => {
+                if (!memoriesWindow.editable && cellColumn !== 1 && event.text.length > 0)
+                    ToolTip.show(memoriesWindow.blockedText, 3000)
+            }
 
             inputMask: memoriesModel ? memoriesModel.getInputMask(cellColumn) : ""
 
@@ -545,8 +548,23 @@ ApplicationWindow {
                 var value = cellData || ""
                 return Math.max(0, options.indexOf(value))
             }
-            enabled: memoriesModel ? memoriesModel.canEdit : false
             anchors.fill: parent
+
+            // Keep the value readable when editing is off; catch clicks instead of disabling
+            MouseArea {
+                anchors.fill: parent
+                enabled: !memoriesWindow.editable
+                acceptedButtons: Qt.LeftButton
+                onClicked: parent.ToolTip.show(memoriesWindow.blockedText, 3000)
+            }
+
+            // Arrow keys would otherwise change the value after tabbing in
+            Keys.onPressed: (event) => {
+                if (!memoriesWindow.editable) {
+                    event.accepted = true
+                    ToolTip.show(memoriesWindow.blockedText, 3000)
+                }
+            }
 
             // Update originalValue when cellData changes
             onCellDataChanged: {
@@ -574,7 +592,7 @@ ApplicationWindow {
         property int contextColumn: -1
 
         MenuItem {
-            text: qsTr("Use Current")
+            text: qsTr("Overwrite with current VFO")
             onTriggered: {
                 if (contextMenu.contextRow >= 0) {
                     memoriesModel.updateFromCurrent(contextMenu.contextRow)
@@ -582,11 +600,40 @@ ApplicationWindow {
             }
         }
 
+        MenuSeparator {}
+
         MenuItem {
-            text: qsTr("Add Current")
+            text: qsTr("Insert above from current VFO")
             onTriggered: {
                 if (contextMenu.contextRow >= 0) {
-                    memoriesModel.addCurrentToMemory(contextMenu.contextRow)
+                    memoriesWindow.requestInsert(contextMenu.contextRow, true, false)
+                }
+            }
+        }
+
+        MenuItem {
+            text: qsTr("Insert below from current VFO")
+            onTriggered: {
+                if (contextMenu.contextRow >= 0) {
+                    memoriesWindow.requestInsert(contextMenu.contextRow, false, false)
+                }
+            }
+        }
+
+        MenuItem {
+            text: qsTr("Insert above (blank)")
+            onTriggered: {
+                if (contextMenu.contextRow >= 0) {
+                    memoriesWindow.requestInsert(contextMenu.contextRow, true, true)
+                }
+            }
+        }
+
+        MenuItem {
+            text: qsTr("Insert below (blank)")
+            onTriggered: {
+                if (contextMenu.contextRow >= 0) {
+                    memoriesWindow.requestInsert(contextMenu.contextRow, false, true)
                 }
             }
         }
@@ -600,6 +647,44 @@ ApplicationWindow {
                     memoriesModel.deleteMemory(contextMenu.contextRow)
                 }
             }
+        }
+    }
+
+    // Shown on right-click while editing is off
+    Menu {
+        id: editDisabledMenu
+
+        MenuItem {
+            text: memoriesWindow.blockedText
+        }
+    }
+
+    Dialog {
+        id: insertConfirmDialog
+
+        property int row: -1
+        property bool above: true
+        property bool blank: false
+        property alias text: insertConfirmLabel.text
+
+        title: qsTr("Insert memory")
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        // A fixed width stops the wrapped label and the dialog sizing each other
+        contentWidth: 400
+
+        Label {
+            id: insertConfirmLabel
+            wrapMode: Text.WordWrap
+            width: insertConfirmDialog.availableWidth
+        }
+
+        onAccepted: {
+            if (blank)
+                memoriesModel.insertBlank(row, above)
+            else
+                memoriesModel.insertFromCurrent(row, above)
         }
     }
 

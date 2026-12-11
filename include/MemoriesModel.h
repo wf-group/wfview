@@ -25,6 +25,9 @@ class MemoriesModel : public QAbstractTableModel
     Q_PROPERTY(bool hasMemoryGroups READ hasMemoryGroups NOTIFY hasMemoryGroupsChanged)
     Q_PROPERTY(bool canScan READ canScan NOTIFY canScanChanged)
     Q_PROPERTY(bool memoryModeActive READ memoryModeActive WRITE setMemoryModeActive NOTIFY memoryModeActiveChanged)
+    Q_PROPERTY(bool moving READ moving NOTIFY movingChanged)
+    // Changes whenever any channel starts or stops saving; QML bindings read it to re-check isRowSaving()
+    Q_PROPERTY(int savingRevision READ savingRevision NOTIFY savingChanged)
 
 public:
     enum MemoryRoles {
@@ -70,6 +73,8 @@ public:
     bool hasMemoryGroups() const { return m_hasMemoryGroups; }
     bool canScan() const { return m_canScan; }
     bool memoryModeActive() const { return m_memoryModeActive; }
+    bool moving() const { return m_moving; }
+    int savingRevision() const { return m_savingRevision; }
 
     // Property setters
     void setIsAdmin(bool isAdmin);
@@ -81,7 +86,9 @@ public:
     // Invokable methods for QML
     Q_INVOKABLE void recallMemory(int row);
     Q_INVOKABLE void deleteMemory(int row);
-    Q_INVOKABLE void addCurrentToMemory(int row);
+    Q_INVOKABLE void insertFromCurrent(int row, bool above);
+    Q_INVOKABLE void insertBlank(int row, bool above);
+    Q_INVOKABLE QString insertConfirmText(int row, bool above) const;
     Q_INVOKABLE void updateFromCurrent(int row);
     Q_INVOKABLE bool isColumnVisible(int column) const;
     Q_INVOKABLE QString getColumnName(int column) const;
@@ -111,8 +118,9 @@ signals:
     void currentGroupChanged();
     void hasMemoryGroupsChanged();
     void memoryModeActiveChanged();
+    void movingChanged();
     void memoryModeRequest(bool enable);
-    void rowSavingChanged(int row, bool saving);
+    void savingChanged();
 
 public slots:
     void receiveMemory(memoryType mem);
@@ -122,6 +130,7 @@ public slots:
 private slots:
     void onTimeout();
     void loadNextMemory();
+    void onMoveTimeout();
 
 private:
     bool m_initialized = false;
@@ -207,11 +216,43 @@ private:
     void configureColumnsForMode(int row, modeInfo mode, quint8 split = 0);
     void configureColumnsBForMode(int row, modeInfo mode);
     QVariant getCellData(const MemoryRow &mem, int col) const;
+    // Where an insert goes, and which channels move (from, to) to make room, in write order
+    struct InsertPlan {
+        bool ok = false;
+        int channel = 0;
+        QVector<QPair<int, int>> moves;
+    };
+
+    // One write of an insert; each waits for the radio to read back before the next
+    struct MoveStep {
+        int from = -1;      // Channel the data came from, -1 for the new memory
+        int channel = 0;    // Channel written
+        bool del = false;   // Clear the channel instead of writing it
+        bool localOnly = false; // Only show a blank row; this radio cannot clear a channel
+        memoryType data;
+    };
+
     void writeMemoryToRadio(int row);
+    void sendMemory(const memoryType& mem);
+    void insertMemory(int row, bool above, memoryType mem);
+    InsertPlan planInsert(int row, bool above) const;
+    int insertRowSorted(const MemoryRow& newRow);
+    int setChannelRow(const MemoryRow& newRow);
+    bool isChannelFree(int channel) const;
+    void setMoving(bool moving);
+    void setChannelSaving(int channel, bool saving, quint64 frequency = 0);
+    void startMoveStep();
+    void moveStepReply(const memoryType& mem);
+    void retryMoveStep();
+    void finishMoveStep();
+    memoryType memoryFromCurrentVfo() const;
+    void copyTones(uchar receiver, QString* tone, QString* tsql, quint16* dtcs, quint8* dvsql) const;
+    memoryType blankMemory() const;
     bool checkASCII(const QString &str) const;
     void setLoading(bool loading);
     void setProgress(int progress);
-    void setStatusText(const QString &text);
+    // Shows text in the status bar and clears it after expireSeconds (0 keeps it)
+    void setStatusText(const QString &text, int expireSeconds = 10);
     int findRowByMemoryNumber(int memNum) const;
     bool readCSVRow(QTextStream &in, QStringList *row);
 
@@ -267,7 +308,15 @@ private:
     QStringList m_p25Sql, m_dPmrSql, m_dPmrSCRM;
     QStringList m_nxdnSql, m_nxdnEnc, m_dcrSql, m_dcrEnc;
 
-    QSet<int> m_savingRows;  // Track which rows are currently saving
+    QHash<int, quint64> m_savingChannels;  // Channels written and waiting for their read-back, with the frequency sent
+    int m_savingRevision = 0;
+
+    QVector<MoveStep> m_moveSteps;
+    int m_moveIndex = 0;
+    int m_moveRetries = 0;
+    bool m_moving = false;
+    QTimer m_moveTimer;
+    QTimer m_statusTimer;
 
 };
 
