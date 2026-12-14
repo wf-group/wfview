@@ -83,6 +83,8 @@ private:
     QString ptDevSlave;
 
     pttType_t pttType = pttCIV;
+    bool pttAsserted = false; // the PTT line state we set (RTS/DTR PTT)
+    void setPttLine(bool on);  // mutex must be held
 
     bool isConnected; // port opened
     mutable QMutex mutex;

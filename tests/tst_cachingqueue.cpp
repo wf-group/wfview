@@ -25,6 +25,7 @@ private slots:
     void warnsAboutBacklog();
     void startupReadsBacklogIsQuiet();
     void transmitPollIntervalRules();
+    void setOnlyPttConfirmsItself();
 
 private:
     int waiting(queuePriority prio, funcs func, bool reads = true);
@@ -265,6 +266,45 @@ void CachingQueueTest::transmitPollIntervalRules()
     // A stopped queue stays stopped.
     QCOMPARE(transmitPollInterval(-1, true, true, true, 4), qint64(-1));
     QCOMPARE(transmitPollInterval(0, true, true, true, 4), qint64(0));
+}
+
+void CachingQueueTest::setOnlyPttConfirmsItself()
+{
+    // Like the IC-706 family: PTT can be set but the radio never reports it,
+    // so the TX button, rigctld and TCI must follow what was sent.
+    qRegisterMetaType<cacheItem>();
+    caps.commands.insert(funcTransceiverStatus, makeCmd(funcTransceiverStatus, false, true));
+
+    QList<cacheItem> values;
+    QList<cacheItem> updates;
+    QObject receiver;
+    connect(queue, &cachingQueue::sendValue, &receiver,
+            [&values](cacheItem item) { values.append(item); }, Qt::QueuedConnection);
+    connect(queue, &cachingQueue::cacheUpdated, &receiver,
+            [&updates](cacheItem item) { updates.append(item); }, Qt::QueuedConnection);
+    queue->interval(20); // macOS passes values on only at a tick
+
+    queue->add(priorityImmediate, queueItem(funcTransceiverStatus, QVariant::fromValue<bool>(true), false, 0));
+    QTRY_COMPARE(values.size(), 1);
+    QCOMPARE(values.at(0).value.toBool(), true);
+    // The first value is announced, though the cache did not hold one before.
+    QTRY_COMPARE(updates.size(), 1);
+    QCOMPARE(updates.at(0).value.toBool(), true);
+    QCOMPARE(queue->getCache(funcTransceiverStatus, 0).value.toBool(), true);
+
+    queue->add(priorityImmediate, queueItem(funcTransceiverStatus, QVariant::fromValue<bool>(false), false, 0));
+    QTRY_COMPARE(values.size(), 2);
+    QCOMPARE(values.at(1).value.toBool(), false);
+    QTRY_COMPARE(updates.size(), 2);
+    QCOMPARE(updates.at(1).value.toBool(), false);
+
+    // A radio that reports its PTT state is left to do so.
+    caps.commands.insert(funcTransceiverStatus, makeCmd(funcTransceiverStatus, true, true));
+    queue->add(priorityImmediate, queueItem(funcTransceiverStatus, QVariant::fromValue<bool>(true), false, 0));
+    QTest::qWait(100);
+    QCOMPARE(values.size(), 2);
+
+    caps.commands.remove(funcTransceiverStatus);
 }
 
 int runCachingQueueTests(int argc, char **argv)

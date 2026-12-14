@@ -161,13 +161,10 @@ void commHandler::sendDataOut(const QByteArray &writeData)
 
         if(writeData.endsWith(QByteArrayLiteral("\x1C\x00\xFD")))
         {
-            // Query
-            bool ptt = false;
-
-            if (pttType == pttRTS)
-                ptt = port->isRequestToSend();
-            else if (pttType == pttDTR)
-                ptt = port->isDataTerminalReady();
+            // Query. Answer with the state we set: reading the line back
+            // relies on the serial driver, and some (virtual and USB ports
+            // among them) cannot report RTS or DTR.
+            const bool ptt = pttAsserted;
 
             //qDebug(logSerial()) << "Looks like PTT Query, ptt is:"<<ptt;
 
@@ -185,24 +182,13 @@ void commHandler::sendDataOut(const QByteArray &writeData)
         } else if(writeData.endsWith(QByteArrayLiteral("\x1C\x00\x01\xFD")))
         {
             // PTT ON
-            if (pttType == pttRTS) {
-                port->setRequestToSend(true);
-            }
-            else if (pttType == pttDTR) {
-                port->setDataTerminalReady(true);
-            }
+            setPttLine(true);
             mutex.unlock();
             return;
         } else if(writeData.endsWith(QByteArrayLiteral("\x1C\x00\x00\xFD")))
         {
             // PTT OFF
-            if (pttType == pttRTS) {
-                port->setRequestToSend(false);
-            }
-            else if (pttType == pttDTR) {
-                port->setDataTerminalReady(false);
-            }
-
+            setPttLine(false);
             mutex.unlock();
             return;
         }
@@ -364,6 +350,23 @@ void commHandler::setPTTType(pttType_t ptt)
     this->pttType = ptt;
 }
 
+void commHandler::setPttLine(bool on)
+{
+    // mutex must be held.
+    bool ok = true;
+    if (pttType == pttRTS)
+        ok = port->setRequestToSend(on);
+    else if (pttType == pttDTR)
+        ok = port->setDataTerminalReady(on);
+
+    // Some drivers report a failure and switch the line anyway, so keep the
+    // requested state either way: it is what wfview shows as TX or RX.
+    pttAsserted = on;
+    if (!ok)
+        qWarning(logSerial()) << "Could not set" << (pttType == pttRTS ? "RTS" : "DTR")
+                              << (on ? "on" : "off") << "for PTT on" << portName << ":" << port->errorString();
+}
+
 void commHandler::openPort()
 {
     bool success;
@@ -372,6 +375,7 @@ void commHandler::openPort()
     {
         port->setDataTerminalReady(false);
         port->setRequestToSend(false);
+        pttAsserted = false;
         isConnected = true;
         qInfo(logSerial()) << "Opened port: " << portName;
         return;
@@ -393,6 +397,7 @@ void commHandler::closePort()
         port->close();
         //delete port;
     }
+    pttAsserted = false;
     isConnected = false;
 }
 

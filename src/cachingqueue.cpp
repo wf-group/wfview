@@ -319,6 +319,25 @@ bool cachingQueue::readRemapped(funcs cmd) const
     }
 }
 
+bool cachingQueue::setConfirmsItself(const queueItem &item) const
+{
+    // Only PTT for now: the TX button, rigctld and TCI all follow it, and on
+    // radios such as the IC-706 family the radio never answers for it.
+    if (rigCaps == nullptr || item.command != funcTransceiverStatus || !item.param.isValid())
+        return false;
+    auto it = rigCaps->commands.constFind(item.command);
+    return it != rigCaps->commands.constEnd() && it->setCmd && !it->getCmd;
+}
+
+bool cachingQueue::cachedValueValid(funcs func, uchar receiver) const
+{
+    for (auto it = cache.constFind(func); it != cache.constEnd() && it->command == func; ++it) {
+        if (it->receiver == receiver)
+            return it->value.isValid();
+    }
+    return false;
+}
+
 funcs cachingQueue::checkCommandAvailable(funcs cmd,bool set)
 {
     QMutexLocker locker(&mutex);
@@ -406,7 +425,21 @@ void cachingQueue::add(queuePriority prio ,queueItem item, bool unique)
             //Immediately update the cache (even if we aren't sending a value)
             if (!isRawCommand && !item.recurring && prio == priorityImmediate)
             {
+                const bool confirmOnSet = setConfirmsItself(item);
+                const bool wasCached = confirmOnSet && cachedValueValid(item.command, item.receiver);
                 updateCache(false,item.command,item.param,item.receiver);
+                if (confirmOnSet) {
+                    // The radio will never report this value, so what we sent
+                    // is all anyone can know. Pass it on as if the radio had
+                    // answered, and announce the first one too: updateCache()
+                    // only announces changes to a value it already holds.
+                    items.enqueue(cacheItem(item.command, item.param, item.receiver));
+                    if (!wasCached)
+                        emit cacheUpdated(cacheItem(item.command, item.param, item.receiver));
+#ifndef Q_OS_MACOS
+                    waiting.wakeOne();
+#endif
+                }
             }
         }
     }
