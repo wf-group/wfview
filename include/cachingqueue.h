@@ -146,6 +146,10 @@ private:
     static constexpr qint64 startupReadsMaxMs = 10000;
 
     bool readRemapped(funcs cmd) const;
+    // mutex must be held: a PTT set on a radio that cannot report its PTT
+    // state, so the value sent stands in for the reply that will never come.
+    bool setConfirmsItself(const queueItem &item) const;
+    bool cachedValueValid(funcs func, uchar receiver) const; // mutex must be held
     queuePriority rotationSlot(quint16 counter) const;
     qint64 checkStartupReads(qint64 now); // mutex must be held; ms the startup reads took when they end, else -1
     // mutex must be held; returns a warning or "", and sets debugOnly when it is
