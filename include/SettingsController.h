@@ -23,6 +23,7 @@
 #include "audioconverter.h"
 #include "rigidentities.h"
 #include "rigserver.h"
+#include "serverlisten.h"
 #include "wfviewtypes.h"
 #include "cluster.h"
 #include "prefs.h" // So we can get all of the enums

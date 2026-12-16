@@ -25,6 +25,7 @@
 #include "audiodevices.h"
 #include "wfviewtypes.h"
 #include "icomudpbase.h" // passcode()
+#include "serverlisten.h"
 
 namespace {
 
@@ -349,6 +350,10 @@ QString selectListenAddress(const QString& existingAddress, bool replaceAll)
     for (const ListenOption& option : std::as_const(ipv6Options))
         options.append(option);
 
+    options.prepend({ QStringLiteral("all IPv6 interfaces (::)"), serverListen::allIPv6() });
+    options.prepend({ QStringLiteral("all IPv4 interfaces (0.0.0.0)"), serverListen::allIPv4() });
+    options.prepend({ QStringLiteral("all interfaces, IPv4 and IPv6"), serverListen::allInterfaces() });
+
     std::cout << "\nServer listen interface.\n";
     std::cout << "  [A] automatic (prefer a non-loopback IPv4 interface, then IPv6)\n";
     for (int i = 0; i < options.size(); ++i) {
@@ -369,6 +374,9 @@ QString selectListenAddress(const QString& existingAddress, bool replaceAll)
         if (!replaceAll && s.compare("k", Qt::CaseInsensitive) == 0) {
             return existingAddress;
         }
+        if (s.compare(serverListen::allInterfaces(), Qt::CaseInsensitive) == 0) {
+            return serverListen::allInterfaces();
+        }
 
         bool ok = false;
         const int v = s.toInt(&ok);
@@ -381,7 +389,7 @@ QString selectListenAddress(const QString& existingAddress, bool replaceAll)
             return manual.toString();
         }
 
-        std::cout << "Invalid selection. Enter A, a listed number, or an IPv4/IPv6 address.\n";
+        std::cout << "Invalid selection. Enter A, a listed number, \"any\", or an IPv4/IPv6 address.\n";
     }
 }
 
@@ -825,7 +833,9 @@ int run(const QString& settingsFile)
         std::cout << "  ServerScopePort  = " << scopePort << "\n";
     }
     std::cout << "  ServerListenAddr = "
-              << (listenAddress.trimmed().isEmpty() ? "automatic" : listenAddress.toStdString()) << "\n";
+              << (listenAddress.trimmed().isEmpty() ? "automatic"
+                  : serverListen::isWildcard(listenAddress) ? serverListen::wildcardDescription(listenAddress).toStdString()
+                  : listenAddress.toStdString()) << "\n";
     std::cout << "  WfShareEnabled   = " << (wfShareEnabled ? "true" : "false") << "\n";
     std::cout << "  WfShareDirect    = " << (wfShareDirectEnabled ? "true" : "false") << "\n";
     if (wfShareEnabled) {

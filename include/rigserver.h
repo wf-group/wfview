@@ -159,11 +159,20 @@ protected:
     virtual void dropUnauthorizedClients();
     cachingQueue *queue;
     networkStatus status;
+    // The address to bind: one interface, or a wildcard for all interfaces.
     QHostAddress serverListenAddress() const;
+    // True when the configured listen address selects every interface.
+    bool serverListensOnAllInterfaces() const;
+    // A concrete local address for the server's endpoint IDs and MAC, even
+    // when binding to all interfaces.
+    QHostAddress serverIdentityAddress() const;
+    // The bind address as shown in logs and error messages.
+    QString serverListenAddressText(const QHostAddress& address) const;
     QString serverListenHardwareAddress(const QHostAddress& address) const;
     quint32 serverEndpointId(const QHostAddress& address, quint16 port) const;
 
 private:
+    QHostAddress automaticListenAddress() const;
     // rigServer should have no private vars as it is only ever subclassed.
 
 };

@@ -437,6 +437,7 @@ HEADERS  += \
     include/rigctld.h \
     include/rigidentities.h \
     include/rigserver.h \
+    include/serverlisten.h \
     include/rigstate.h \
     include/rtpaudio.h \
     include/rxaudioprocessor.h \

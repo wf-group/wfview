@@ -2829,7 +2829,7 @@ ApplicationWindow {
                                     }
                                     Label {
                                         Layout.fillWidth: true
-                                        text: qsTr("Automatic prefers a non-loopback IPv4 address, then falls back to IPv6.")
+                                        text: qsTr("Automatic prefers a non-loopback IPv4 address, then falls back to IPv6. All interfaces accepts clients on every network.")
                                         wrapMode: Text.WordWrap
                                     }
                                 }

@@ -537,6 +537,18 @@ QVariantList SettingsController::serverListenAddressOptions() const
         { QStringLiteral("text"), tr("Automatic (IPv4 preferred)") },
         { QStringLiteral("value"), QString() }
     });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All interfaces (IPv4 and IPv6)") },
+        { QStringLiteral("value"), serverListen::allInterfaces() }
+    });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All IPv4 interfaces (0.0.0.0)") },
+        { QStringLiteral("value"), serverListen::allIPv4() }
+    });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All IPv6 interfaces (::)") },
+        { QStringLiteral("value"), serverListen::allIPv6() }
+    });
 
     QStringList seen;
     QVariantList ipv6Options;
@@ -575,7 +587,7 @@ QVariantList SettingsController::serverListenAddressOptions() const
         options.append(item);
 
     const QString current = serverConfig.listenAddress.trimmed();
-    if (!current.isEmpty() && !seen.contains(current)) {
+    if (!current.isEmpty() && !seen.contains(current) && !serverListen::isWildcard(current)) {
         options.append(QVariantMap{
             { QStringLiteral("text"), tr("Unavailable (%1)").arg(current) },
             { QStringLiteral("value"), current }
