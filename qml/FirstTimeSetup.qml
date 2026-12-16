@@ -44,7 +44,7 @@ ApplicationWindow {
         mid: _sysTheme ? undefined : MainController.settings.options["Color.Mid"]
         dark: _sysTheme ? undefined : MainController.settings.options["Color.Dark"]
         light: _sysTheme ? undefined : MainController.settings.options["Color.Light"]
-        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.PlaceholderText"]
+        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.Placeholder"]
     }
 
     // Exit: quit wfview, setup is not marked complete.
