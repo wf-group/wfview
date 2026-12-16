@@ -536,9 +536,12 @@ ApplicationWindow {
         AbstractButton {
             id: swatch
             readonly property color shown: qmlColor(cur)
-            // Black, white or grey. Qt's color dialog ignores its hue slider (the
-            // rainbow bar) until the color has some saturation.
-            readonly property bool colorless: shown.hsvSaturation === 0
+            // Black, white or grey. From Qt 6.10.3, Qt's color dialog ignores its
+            // hue slider (the rainbow bar) until the color has some saturation.
+            // qtRuntimeVersion is set in main.cpp, in QT_VERSION form.
+            readonly property bool hueSliderNeedsSaturation:
+                typeof qtRuntimeVersion !== "undefined" && qtRuntimeVersion >= 0x060A03
+            readonly property bool colorless: hueSliderNeedsSaturation && shown.hsvSaturation === 0
 
             implicitWidth: 32
             implicitHeight: 20
