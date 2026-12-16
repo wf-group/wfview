@@ -5753,6 +5753,7 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
             rc->setColors(m_settings->getCurrentColorPreset());
             rc->setTuningFloorZeros(prefs->niceTS);
             rc->receiveStepSize(stepSize);
+            rc->setFreqLock(freqLock);
             m_settings->ensureReceiverSettings(i);
             const QVariantMap receiverPrefs = m_settings->receiverSettings(i);
             rc->setScopeDisplaySettings(receiverPrefs.value("PlotFloor").toInt(),

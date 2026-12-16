@@ -87,6 +87,7 @@ class ReceiverController : public QObject
     Q_PROPERTY(uchar bsrReg READ getBsrReg WRITE setBsrReg NOTIFY bsrRegChanged)
     Q_PROPERTY(bool vfoBSelected READ vfoBSelected NOTIFY vfoBSelectedChanged)
     Q_PROPERTY(bool memoryMode READ memoryMode NOTIFY memoryModeChanged)
+    Q_PROPERTY(bool freqLock READ freqLock NOTIFY freqLockChanged)
     Q_PROPERTY(bool satelliteMode READ satelliteMode NOTIFY satelliteModeChanged)
     Q_PROPERTY(bool splitEnabled READ splitEnabled NOTIFY splitEnabledChanged)
     Q_PROPERTY(int receiverIndex READ getReceiver CONSTANT)
@@ -307,8 +308,8 @@ public slots:
         emit colorsChanged();
     }
 
-    void setFreqLock(bool lock) { m_freqLock = lock;}
-    bool freqLock() { return m_freqLock;}
+    void setFreqLock(bool lock);
+    bool freqLock() const { return m_freqLock; }
 
     void receiveMeter(meter_t meter, double level);
 
@@ -401,6 +402,7 @@ signals:
     void bsrRegChanged();
     void vfoBSelectedChanged();
     void memoryModeChanged();
+    void freqLockChanged();
     void satelliteModeChanged();
     void splitEnabledChanged();
 

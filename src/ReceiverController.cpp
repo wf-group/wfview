@@ -421,10 +421,7 @@ void ReceiverController::updatePassbandModeParameters(const modeInfo &m)
 
 void ReceiverController::onWheelTune(int angleDeltaY, int modifiers)
 {
-    //if (freqLock)
-    //    return;
-
-    if (angleDeltaY == 0)
+    if (m_freqLock || angleDeltaY == 0)
         return;
 
     holdFrequencyUpdates(false);
@@ -452,7 +449,7 @@ void ReceiverController::onWheelTune(int angleDeltaY, int modifiers)
 
 void ReceiverController::tuneSteps(int steps, int modifiers, bool uniqueQueue)
 {
-    if (steps == 0)
+    if (m_freqLock || steps == 0)
         return;
 
     unsigned int stepsHz = stepSize;
@@ -486,7 +483,7 @@ void ReceiverController::tuneSteps(int steps, int modifiers, bool uniqueQueue)
 void ReceiverController::tuneToFrequencyMHz(double freqMHz)
 {
     // Click/drag tuning from the spectrum or waterfall.
-    if (freqMHz <= 0.0)
+    if (m_freqLock || freqMHz <= 0.0)
         return;
 
     const quint64 hz = roundFrequency(quint64(std::llround(freqMHz * 1E6)), stepSize);
@@ -499,7 +496,7 @@ void ReceiverController::tuneToFrequencyMHz(double freqMHz)
 void ReceiverController::setExactFrequencyMHz(double freqMHz)
 {
     // Direct frequency entry: use the value as typed, without step rounding.
-    if (freqMHz <= 0.0)
+    if (m_freqLock || freqMHz <= 0.0)
         return;
 
     const quint64 hz = quint64(std::llround(freqMHz * 1E6));
@@ -1379,8 +1376,21 @@ void ReceiverController::setCustomEdgeFreqs(double startMHz, double endMHz)
     queue->addUnique(priorityImmediate,queueItem(funcScopeFixedEdgeFreq,QVariant::fromValue(spectrumBounds(startMHz, endMHz, scopeEdge)),false,t.receiver));
 }
 
+void ReceiverController::setFreqLock(bool lock)
+{
+    if (m_freqLock == lock)
+        return;
+
+    m_freqLock = lock;
+    emit freqLockChanged();
+}
+
 void ReceiverController::setFrequencyA(quint64 f, bool u)
 {
+    // F Lock blocks user tuning only; reports from the radio (u == false) still apply.
+    if (u && m_freqLock)
+        return;
+
     if (frequencyA != f)
     {
         frequencyA = f;
@@ -1442,6 +1452,9 @@ void ReceiverController::requestScopeEdge()
 
 void ReceiverController::setFrequencyB(quint64 f, bool u)
 {
+    if (u && m_freqLock)
+        return;
+
     if (frequencyB != f)
     {
         frequencyB = f;

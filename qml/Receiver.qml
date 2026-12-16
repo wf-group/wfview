@@ -481,12 +481,15 @@ Control {
                                 visible: controller && ((controller.uiFlags & ReceiverController.ShowVFOA) !== 0)
 
                                 // The radio is on a memory channel; tuning here would only change the hidden VFO.
-                                readOnly: controller ? controller.memoryMode : false
+                                // F Lock also makes the display read-only so the digits cannot be scrolled or typed.
+                                readOnly: controller ? (controller.memoryMode || controller.freqLock) : false
 
                                 HoverHandler { id: leftFreqHover }
 
                                 AboveToolTip {
-                                    text: qsTr("Memory mode active. Switch to VFO mode for tuning")
+                                    text: (controller && controller.freqLock)
+                                          ? qsTr("Frequency is locked (F Lock)")
+                                          : qsTr("Memory mode active. Switch to VFO mode for tuning")
                                     visible: leftFreq.readOnly && leftFreqHover.hovered
                                 }
 
@@ -654,6 +657,15 @@ Control {
                                 tuningStep: MainController ? MainController.stepSize : 0
 
                                 visible: controller && ((controller.uiFlags & ReceiverController.ShowVFOB) !== 0)
+
+                                readOnly: controller ? controller.freqLock : false
+
+                                HoverHandler { id: rightFreqHover }
+
+                                AboveToolTip {
+                                    text: qsTr("Frequency is locked (F Lock)")
+                                    visible: rightFreq.readOnly && rightFreqHover.hovered
+                                }
 
                                 onWheelTuning: {
                                     if (controller)
