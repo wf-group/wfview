@@ -18,7 +18,7 @@ Control {
     property bool restoringReceiverUiState: true
     property bool receiverFullScreen: false
     readonly property bool miniRxButtons: boolReceiverSettingValue(
-        MainController.settings ? MainController.settings.options["Interface.MiniRxButtons"] : undefined, true)
+        MainController.settings ? MainController.settings.options["Interface.MiniRxButtons"] : undefined, false)
     readonly property bool sMeterOnTop: boolReceiverSettingValue(
         MainController.settings ? MainController.settings.options["Interface.SMeterOnTop"] : undefined, false)
     // "Larger digits and primary meter": scales the frequency displays and the S/power meter.
@@ -469,10 +469,10 @@ Control {
 
                                 frequency: controller ? controller.frequencyA : 0
 
-                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "#1f1d1d"
-                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "white"
-                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "gray"
-                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#434343"
+                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "black"
+                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "#ff7800"
+                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "#604401"
+                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#604401"
                                 highlightColor: MainController.settings ? MainController.settings.options["Color.FreqHighlight"] : "#5a5a5a"
                                 fontName: MainController.settings ? MainController.settings.options["Interface.FreqFont"] : ""
                                 resetLowerDigits: controller ? controller.tuningFloorZeros : false
@@ -481,12 +481,15 @@ Control {
                                 visible: controller && ((controller.uiFlags & ReceiverController.ShowVFOA) !== 0)
 
                                 // The radio is on a memory channel; tuning here would only change the hidden VFO.
-                                readOnly: controller ? controller.memoryMode : false
+                                // F Lock also makes the display read-only so the digits cannot be scrolled or typed.
+                                readOnly: controller ? (controller.memoryMode || controller.freqLock) : false
 
                                 HoverHandler { id: leftFreqHover }
 
                                 AboveToolTip {
-                                    text: qsTr("Memory mode active. Switch to VFO mode for tuning")
+                                    text: (controller && controller.freqLock)
+                                          ? qsTr("Frequency is locked (F Lock)")
+                                          : qsTr("Memory mode active. Switch to VFO mode for tuning")
                                     visible: leftFreq.readOnly && leftFreqHover.hovered
                                 }
 
@@ -644,16 +647,25 @@ Control {
 
                                 frequency: controller ? controller.frequencyB : 0
 
-                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "#1f1d1d"
-                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "white"
-                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "gray"
-                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#434343"
+                                backgroundColor: MainController.settings ? MainController.settings.options["Color.FreqBackground"] : "black"
+                                digitColor: MainController.settings ? MainController.settings.options["Color.FreqForeground"] : "#ff7800"
+                                unitsColor: MainController.settings ? MainController.settings.options["Color.FreqUnits"] : "#604401"
+                                inactiveColor: MainController.settings ? MainController.settings.options["Color.FreqInactive"] : "#604401"
                                 highlightColor: MainController.settings ? MainController.settings.options["Color.FreqHighlight"] : "#5a5a5a"
                                 fontName: MainController.settings ? MainController.settings.options["Interface.FreqFont"] : ""
                                 resetLowerDigits: controller ? controller.tuningFloorZeros : false
                                 tuningStep: MainController ? MainController.stepSize : 0
 
                                 visible: controller && ((controller.uiFlags & ReceiverController.ShowVFOB) !== 0)
+
+                                readOnly: controller ? controller.freqLock : false
+
+                                HoverHandler { id: rightFreqHover }
+
+                                AboveToolTip {
+                                    text: qsTr("Frequency is locked (F Lock)")
+                                    visible: rightFreq.readOnly && rightFreqHover.hovered
+                                }
 
                                 onWheelTuning: {
                                     if (controller)
@@ -2528,7 +2540,7 @@ Control {
         bandPanel.open = boolReceiverSetting("BandDrawerOpen", bandPanel.locked) || bandPanel.locked
         bandPanel.slide = bandPanel.open ? bandPanel.width : 0
 
-        sidePanel.locked = boolReceiverSetting("ControlDrawerLocked", false)
+        sidePanel.locked = boolReceiverSetting("ControlDrawerLocked", root.receiverIndex === 0)
         sidePanel.open = boolReceiverSetting("ControlDrawerOpen", sidePanel.locked) || sidePanel.locked
         sidePanel.slide = sidePanel.open ? sidePanel.width : 0
         root.receiverFullScreen = boolReceiverSetting("DetachedFullScreen", false)

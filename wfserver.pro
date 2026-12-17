@@ -17,6 +17,8 @@ CONFIG += c++17
 include(version.pri)
 
 DEFINES += BUILD_WFSERVER
+# wfserver always includes wfshare (IAX) station support.
+DEFINES += WFSHARE_SUPPORT
 
 # FTDI support requires the library from https://ftdichip.com/software-examples/ft4222h-software-examples/
 DEFINES += FTDI_SUPPORT
@@ -207,6 +209,7 @@ SOURCES += \
     src/radio/kenwoodserver.cpp \
     src/radio/yaesucommander.cpp \
     src/radio/yaesuvalues.cpp \
+    src/radio/yaesustatusblock.cpp \
     src/radio/yaesuserver.cpp \
     src/radio/yaesuudpaudio.cpp \
     src/radio/yaesuudpbase.cpp \
@@ -274,6 +277,7 @@ HEADERS  += \
     include/logcategories.h \
     include/mcphooks.h \
     include/rigserver.h \
+    include/serverlisten.h \
     include/packettypes.h \
     include/repeaterattributes.h \
     include/tcpserver.h \
@@ -290,6 +294,7 @@ HEADERS  += \
     include/kenwoodserver.h \
     include/yaesucommander.h \
     include/yaesuvalues.h \
+    include/yaesustatusblock.h \
     include/yaesuserver.h \
     include/yaesuudpaudio.h \
     include/yaesuudpbase.h \

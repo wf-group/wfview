@@ -53,6 +53,7 @@ class MainController : public QObject {
     Q_PROPERTY(SelectRadioController* selectRadio READ selectRadio CONSTANT)
     // Qt 6.9+ Controls give TextField/TextArea their own right-click edit menu.
     Q_PROPERTY(bool nativeTextContextMenu READ nativeTextContextMenu CONSTANT)
+    Q_PROPERTY(bool wfShareAvailable READ wfShareAvailable CONSTANT)
 
 
 public:
@@ -280,6 +281,11 @@ public:
 
     MemoriesModel* memoriesModel() const { return m_memoriesModel; }
     bool slowLoad() const { return m_slowLoad; }
+#ifdef WFSHARE_SUPPORT
+    bool wfShareAvailable() const { return true; }
+#else
+    bool wfShareAvailable() const { return false; }
+#endif
     bool nativeTextContextMenu() const { return QVersionNumber::fromString(QString::fromLatin1(qVersion())) >= QVersionNumber(6, 9); }
 
     void setSlowLoad(bool value) {
@@ -527,7 +533,8 @@ private:
 #endif
     void buildUiSpecs();
     void setRadioStatusText(const QString& text);
-    void setFooterMessageText(const QString& text);
+    // Footer text clears itself after expireSeconds (<= 0: kept until replaced).
+    void setFooterMessageText(const QString& text, int expireSeconds = 10);
     void setRigModelName(const QString& modelName);
     funcs modSourceCommand(int dataMode) const;
     const rigInput* findModSourceInput(int dataMode, int reg) const;
@@ -538,8 +545,10 @@ private:
     int startDisconnectActions();
     void setClosingActionsText(const QString& text);
     void disconnectRig();
+    void releaseRigCapsBeforeRigDeletion();
     funcType inputLevelCommand(inputTypes input) const;
     uchar currentDataMode() const;
+    uchar commandReceiver(funcs func, uchar rx) const;
     void receiveModInput(const rigInput& input, int dataMode);
     void processModLevel(inputTypes input, int level);
     void updateCurrentModSource(bool requestLevel);
@@ -575,6 +584,8 @@ private:
     void applyRxAudioProcPrefs(const rxAudioProcessingPrefs& p);
     void prepareRadioClockSync();
     void sendRadioClockSync();
+    void scheduleRadioClockRepeat();
+    void stopRadioClockSync();
     void setupClusterClient();
     void stopClusterClient();
     void applyClusterSettingsToClient(bool includeTcpEnable);
@@ -598,6 +609,7 @@ private:
     void ensureServerTxAudio(quint8 codec, quint32 sampleRate);
     void stopServerHostAudio();
     void setupTciRxBridge();
+    void refreshTciRxBridge();
     void stopTciRxBridge();
     void setupUsbAudioBridge();
     void stopUsbAudioBridge();
@@ -639,9 +651,8 @@ private:
 
     QString windowTitle = "wfview";
     QString m_footerMessageText;
-    // Radio/port errors shown in the footer expire after this timer fires.
-    QTimer m_footerErrorTimer;
-    QString m_footerErrorText;
+    // Clears the footer text when its expiry runs out.
+    QTimer m_footerMessageTimer;
     // Audio device warnings already shown for this connection (role:problem).
     QSet<QString> m_reportedAudioProblems;
     // A serial port warning was already given (or deliberately skipped) for
@@ -705,6 +716,9 @@ private:
     QThread* usbRxOutputThread = nullptr;
     audioHandlerBase* tciRxOutputAudio = nullptr;
     QThread* tciRxOutputThread = nullptr;
+    // The radio audio format the TCI RX bridge decodes, as it was built.
+    quint8 tciRxBridgeCodec = 0;
+    quint32 tciRxBridgeRate = 0;
     audioHandlerBase* usbTxInputAudio = nullptr;
     QThread* usbTxInputThread = nullptr;
     audioHandlerBase* usbRadioTxAudio = nullptr;
@@ -789,6 +803,8 @@ private:
     QHash<int, double> m_meterLevels;
     int m_meterLevelsRevision = 0;
     QTimer radioClockSyncTimer;
+    QTimer radioClockRepeatTimer;
+    bool radioClockSyncIsRepeat = false;
     timekind radioClockTime;
     datekind radioClockDate;
     timekind radioClockUtcOffset;
@@ -852,6 +868,11 @@ private:
             // Set any properties needed
             m_memoriesModel->setIsAdmin(false);
             m_memoriesModel->setSlowLoad(m_slowLoad);
+            // Connected here, not in the Memories window, so an insert that is
+            // moving channels still gets its replies after the window is closed
+            connect(this, &MainController::memoryReceived, m_memoriesModel, &MemoriesModel::receiveMemory);
+            connect(this, &MainController::memoryNameReceived, m_memoriesModel, &MemoriesModel::receiveMemoryName);
+            connect(this, &MainController::memorySplitReceived, m_memoriesModel, &MemoriesModel::receiveMemorySplit);
             m_memoriesModel->populate();
             emit memoriesModelChanged();
         }

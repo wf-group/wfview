@@ -80,9 +80,7 @@ ApplicationWindow {
         id: heightReleaseTimer
         interval: 300
         onTriggered: {
-            mainGroup.targetHeight = Qt.binding(function() {
-                return Math.max(leftControlsColumn.implicitHeight, mainControlsFlow.implicitHeight)
-            })
+            mainGroup.targetHeight = Qt.binding(function() { return mainGroup.fullHeight })
         }
     }
 
@@ -134,8 +132,8 @@ ApplicationWindow {
 
     minimumWidth:  radioConnected ? 360 : mainLayout.implicitWidth + contentHorizontalPadding * 2
     //minimumHeight: mainLayout.implicitHeight+30
+    // mainGroup's height already includes its padding (see mainGroup.fullHeight)
     minimumHeight: mainLayout.implicitHeight + 8
-                   + mainGroup.padding * 2
                    + scopeVFOGroup.padding * 2
                    + mainLayout.spacing * 2
     onMinimumWidthChanged: {
@@ -438,8 +436,10 @@ ApplicationWindow {
     Dialog {
         id: unsavedSettingsDialog
         title: qsTr("Unsaved settings")
-        width: 480
-        height: 150
+        // Sized from the content (plus the layout's 16 px margins) so large
+        // system fonts do not push the buttons out of the dialog.
+        width: Math.max(480, implicitWidth + 32)
+        height: Math.max(150, implicitHeight + 32)
         x: Math.round((win.width - width) / 2)
         y: Math.round((win.height - height) / 2)
         visible: false
@@ -750,6 +750,9 @@ ApplicationWindow {
         sourceComponent: Component {
             Settings {
                 controller: MainController.settings
+                // Deferred so the Settings window is not closed from inside
+                // its own button handler.
+                onQuitRequested: Qt.callLater(win.shutdownAndQuit)
             }
         }
     }
@@ -1284,7 +1287,15 @@ ApplicationWindow {
         modal: true
         closePolicy: Popup.NoAutoClose
 
-        property var problems: []
+        // The problem rows are created once, when the window is built, and
+        // are never destroyed: only their text changes. Replacing a Repeater's
+        // model while the dialog is shown or closing (as on a reconnect with
+        // the same bad device) destroyed delegates that were still in use and
+        // crashed wfview. Problems beyond the last slot are folded into it.
+        readonly property int maxProblems: 6
+        property var headlines: ["", "", "", "", "", ""]
+        property var details: ["", "", "", "", "", ""]
+        property int problemCount: 0
 
         background: Rectangle {
             color: win.palette.window
@@ -1294,10 +1305,26 @@ ApplicationWindow {
         }
 
         function addProblem(headline, detail) {
-            var list = problems.slice()
-            list.push({ "headline": headline, "detail": detail })
-            problems = list
+            var h = headlines.slice()
+            var d = details.slice()
+            if (problemCount < maxProblems) {
+                h[problemCount] = headline
+                d[problemCount] = detail
+                problemCount++
+            } else {
+                var last = maxProblems - 1
+                d[last] = (d[last] !== "" ? d[last] + "\n\n" : "") + headline
+                          + (detail !== "" ? "\n" + detail : "")
+            }
+            headlines = h
+            details = d
             win.presentProblemDialog(audioDeviceProblemDialog)
+        }
+
+        function clearProblems() {
+            problemCount = 0
+            headlines = ["", "", "", "", "", ""]
+            details = ["", "", "", "", "", ""]
         }
 
         function present() {
@@ -1314,7 +1341,7 @@ ApplicationWindow {
         }
 
         onClosed: {
-            problems = []
+            clearProblems()
             if (!win.presentNextProblemDialog())
                 win.shrinkAfterDialog()
         }
@@ -1327,14 +1354,16 @@ ApplicationWindow {
             spacing: 12
 
             Repeater {
-                model: audioDeviceProblemDialog.problems
+                // Constant model: the slots are permanent.
+                model: audioDeviceProblemDialog.maxProblems
                 delegate: ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
+                    visible: index < audioDeviceProblemDialog.problemCount
 
                     Label {
                         Layout.fillWidth: true
-                        text: modelData.headline
+                        text: audioDeviceProblemDialog.headlines[index] || ""
                         horizontalAlignment: Text.AlignHCenter
                         font.bold: true
                         color: win.palette.windowText
@@ -1343,7 +1372,7 @@ ApplicationWindow {
                     Label {
                         Layout.fillWidth: true
                         visible: text !== ""
-                        text: modelData.detail
+                        text: audioDeviceProblemDialog.details[index] || ""
                         horizontalAlignment: Text.AlignHCenter
                         color: win.palette.windowText
                         wrapMode: Text.WordWrap
@@ -1925,7 +1954,7 @@ ApplicationWindow {
                                     palette.disabled.mid = MainController.settings.options["Color.Mid"]
                                     palette.disabled.dark = MainController.settings.options["Color.Dark"]
                                     palette.disabled.light = Qt.darker(MainController.settings.options["Color.Light"], 1.2)
-                                    palette.disabled.placeholderText = Qt.darker(MainController.settings.options["Color.PlaceholderText"], 1.5)
+                                    palette.disabled.placeholderText = Qt.darker(MainController.settings.options["Color.Placeholder"], 1.5)
                                 } catch (e) {
                                     // Qt 5 does not expose palette disabled groups to QML.
                                 }
@@ -2080,7 +2109,11 @@ ApplicationWindow {
         Frame {
             id: mainGroup
             Layout.fillWidth: true
-            property real targetHeight: Math.max(leftControlsColumn.implicitHeight, mainControlsFlow.implicitHeight)
+            // The Frame's height includes its padding; without it the tallest
+            // contents were clipped by 2 * padding and ran into the border.
+            readonly property real fullHeight: Math.max(leftControlsColumn.implicitHeight, mainControlsFlow.implicitHeight)
+                                               + topPadding + bottomPadding
+            property real targetHeight: fullHeight
             Layout.preferredHeight: targetHeight
             clip: true
             padding: 3
@@ -2709,6 +2742,7 @@ ApplicationWindow {
                 }
                 Button {
                     text: qsTr("Rig Creator")
+                    visible: win.settingAsBool(MainController.settings.options["Interface.RigCreatorEnable"], false)
                     onClicked: {
                         const w = rigCreatorComponent.createObject(win)
                         if (w) {
@@ -2801,7 +2835,7 @@ ApplicationWindow {
         id: aboutDialog
         width: 700
         height: 621
-        title: qsTr("About wfview")
+        title: qsTr("About wfview™")
         modal: true
         x: Math.round((win.width - width) / 2)
         y: Math.round((win.height - height) / 2)

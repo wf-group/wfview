@@ -3,7 +3,9 @@
 
 #include "audiohandlertciinput.h"
 #include "audiohandlertcioutput.h"
+#ifdef WFSHARE_SUPPORT
 #include "iaxclientsession.h"
+#endif
 #include "icomserver.h"
 #include "kenwoodserver.h"
 #include "lancodecs.h"
@@ -313,15 +315,31 @@ MainController::MainController(QString settingsFile, QString logFileName, bool d
     m_clusterOutputTimer.setSingleShot(true);
     m_clusterOutputTimer.setInterval(500);
     connect(&m_clusterOutputTimer, &QTimer::timeout, this, &MainController::clusterOutputTextChanged);
-    m_footerErrorTimer.setSingleShot(true);
-    connect(&m_footerErrorTimer, &QTimer::timeout, this, [this]() {
-        // Only clear the error if nothing newer has replaced it.
-        if (m_footerMessageText == m_footerErrorText)
-            setFooterMessageText(QString());
-        m_footerErrorText.clear();
+    // Every footer message restarts this timer, so when it fires the text
+    // shown is the one it was started for.
+    m_footerMessageTimer.setSingleShot(true);
+    connect(&m_footerMessageTimer, &QTimer::timeout, this, [this]() {
+        setFooterMessageText(QString());
     });
     radioClockSyncTimer.setSingleShot(true);
+    // The clock is set on the minute: a coarse timer may fire up to 5% early,
+    // up to 3 s on the wait for the next minute, so the set would come early.
+    radioClockSyncTimer.setTimerType(Qt::PreciseTimer);
     connect(&radioClockSyncTimer, &QTimer::timeout, this, &MainController::sendRadioClockSync);
+    // "Set radio time on connect" can repeat every N minutes, for a rig that
+    // stays connected for days with a clock that drifts.
+    radioClockRepeatTimer.setSingleShot(true);
+    connect(&radioClockRepeatTimer, &QTimer::timeout, this, [this]() {
+        if (connStatus == connectionStatus_t::connConnected && prefs->setRadioTime
+                && prefs->setRadioTimeInterval > 0 && !waitingToSetRadioClock) {
+            radioClockSyncIsRepeat = true;
+            prepareRadioClockSync();
+        }
+    });
+    connect(m_settings.get(), &SettingsController::rsChanged, this, [this](SettingsController::prefRsItems items) {
+        if (items.testFlag(prefRsItem::rs_setRadioTime) || items.testFlag(prefRsItem::rs_setRadioTimeInterval))
+            scheduleRadioClockRepeat();
+    });
 
     connect(m_settings.get(), &SettingsController::colChanged, this, &MainController::colChanged);
     connect(m_settings.get(), &SettingsController::ifChanged, this, &MainController::ifChanged);
@@ -1214,20 +1232,36 @@ bool MainController::executeMacroRadioStep(funcs func, const QString& parameter,
         return true;
     }
 
+    const funcType type = rigCaps->commands.value(func);
+    const bool level = isMacroLevelFunc(func);
+    // Whole-radio levels (RF power, mic gain, ...) use receiver 0; see
+    // commandReceiver(). Using the selected receiver made the cache lookup
+    // miss with Sub selected, which queued a read whose old-value reply
+    // arrived after the set and bounced the slider. Only levels are
+    // remapped: other commands without a 0x29 form, such as the scope
+    // commands, still carry the receiver in their payload.
+    const uchar valueRx = level ? commandReceiver(func, rx) : rx;
+
     // Commands that take no value (or a read) are sent on their own.
     if (param.isEmpty()) {
-        queue->add(priorityImmediate, func, false, rx);
+        queue->add(priorityImmediate, func, false, valueRx);
         return true;
     }
 
-    const funcType type = rigCaps->commands.value(func);
-    const QVariant current = queue->getCache(func, rx).value;
-    int valueType = current.isValid() ? current.userType()
-                                      : ((isMacroLevelFunc(func) || type.maxVal > 255) ? int(QMetaType::UShort)
-                                                                                         : int(QMetaType::UChar));
+    // Levels are always sent as ushort, like the UI sliders do. The cached
+    // value can't be used for these: Icom replies are cached as uchar, and a
+    // uchar is encoded as two BCD digits, which fails above 99 (about 38%).
+    // Yaesu sends uchar values in hex, so those levels were wrong too.
+    // The cache isn't read for levels at all: a stale entry makes getCache()
+    // queue a read ahead of the set, and its old-value reply moves the
+    // slider back after the immediate UI update below.
+    const QVariant current = level ? QVariant() : queue->getCache(func, valueRx).value;
+    int valueType = level ? int(QMetaType::UShort)
+                  : current.isValid() ? current.userType()
+                  : (type.maxVal > 255 ? int(QMetaType::UShort) : int(QMetaType::UChar));
 
     if (valueType == QMetaType::QString) {
-        queue->add(priorityImmediate, queueItem(func, QVariant::fromValue<QString>(param), false, rx));
+        queue->add(priorityImmediate, queueItem(func, QVariant::fromValue<QString>(param), false, valueRx));
         return true;
     }
 
@@ -1238,12 +1272,12 @@ bool MainController::executeMacroRadioStep(funcs func, const QString& parameter,
             *error = tr("use on or off");
             return false;
         }
-        queue->add(priorityImmediate, queueItem(func, QVariant::fromValue<bool>(boolValue), false, rx));
+        queue->add(priorityImmediate, queueItem(func, QVariant::fromValue<bool>(boolValue), false, valueRx));
         return true;
     }
 
     QString number = param;
-    const bool percent = number.endsWith(QLatin1Char('%')) || isMacroLevelFunc(func);
+    const bool percent = number.endsWith(QLatin1Char('%')) || level;
     if (number.endsWith(QLatin1Char('%')))
         number.chop(1);
     bool ok = false;
@@ -1301,7 +1335,15 @@ bool MainController::executeMacroRadioStep(funcs func, const QString& parameter,
         return false;
     }
 
-    queue->add(priorityImmediate, queueItem(func, value, false, rx));
+    queue->add(priorityImmediate, queueItem(func, value, false, valueRx));
+
+    // The radio doesn't report level changes, so the UI would otherwise wait
+    // for the next poll (several seconds) before its slider moved. Apply the
+    // new value to the UI now, the same way a poll reply would; these cases
+    // in receiveValueFromQueue() only update the UI and don't send anything.
+    if (level)
+        receiveValueFromQueue(cacheItem(func, value, valueRx));
+
     return true;
 }
 
@@ -1653,6 +1695,19 @@ uchar MainController::currentDataMode() const
     return 0;
 }
 
+// The receiver a command is sent, polled and cached on. On command29 radios
+// (IC-7610 and others), commands without a 0x29 form (RF power, mic gain,
+// monitor gain, compressor, drive, ...) apply to the whole radio, and their
+// replies are always parsed as receiver 0, so they must use receiver 0 even
+// while Sub is selected. Everything else uses rx.
+uchar MainController::commandReceiver(funcs func, uchar rx) const
+{
+    if (rigCaps && rigCaps->hasCommand29 && rigCaps->commands.contains(func) &&
+        !rigCaps->commands.value(func).cmd29)
+        return 0;
+    return rx;
+}
+
 QVariantList MainController::modSourceOptions(int dataMode) const
 {
     QVariantList values;
@@ -1859,7 +1914,7 @@ void MainController::setModSource(int dataMode, int reg)
 
     const auto levelCommand = inputLevelCommand(it->type);
     if (levelCommand.cmd != funcNone)
-        queue->addUnique(priorityHigh, queueItem(levelCommand.cmd, true, currentReceiver));
+        queue->addUnique(priorityHigh, queueItem(levelCommand.cmd, true, commandReceiver(levelCommand.cmd, currentReceiver)));
 
     if (currentDataMode() == dataMode)
         updateCurrentModSource(true);
@@ -2410,7 +2465,8 @@ void MainController::setMonitorGain(int value)
     }
 
     if (rigCaps && rigCaps->commands.contains(funcMonitorGain)) {
-        queue->addUnique(priorityImmediate, queueItem(funcMonitorGain, QVariant::fromValue<ushort>(ushort(value)), false, currentReceiver));
+        queue->addUnique(priorityImmediate, queueItem(funcMonitorGain, QVariant::fromValue<ushort>(ushort(value)), false,
+                                                      commandReceiver(funcMonitorGain, currentReceiver)));
     }
 }
 
@@ -2438,7 +2494,8 @@ void MainController::setMicGain(int value)
     }
 
     if (cmd.cmd != funcNone) {
-        queue->addUnique(priorityImmediate, queueItem(cmd.cmd, QVariant::fromValue<ushort>(ushort(value)), false, currentReceiver));
+        queue->addUnique(priorityImmediate, queueItem(cmd.cmd, QVariant::fromValue<ushort>(ushort(value)), false,
+                                                      commandReceiver(cmd.cmd, currentReceiver)));
     }
 }
 
@@ -3295,6 +3352,9 @@ void MainController::disposeAudioHandler(audioHandlerBase*& handler, QThread*& t
 void MainController::setupUsbAudioBridge()
 {
     stopUsbAudioBridge();
+
+    // USB RX audio is encoded to rxSetup's codec and rate, as LAN audio is.
+    refreshTciRxBridge();
 
     const AudioRouteState route = currentAudioRoute();
     if (!prefs || route.rxSource != RadioRxAudioSource::LocalUsb)
@@ -4202,7 +4262,26 @@ void MainController::setupTciRxBridge()
             Qt::QueuedConnection);
     tciRxOutputThread->start(QThread::TimeCriticalPriority);
     QMetaObject::invokeMethod(tciRxOutputAudio, "init", Qt::QueuedConnection, Q_ARG(audioSetup, tciRx));
-    qInfo(logAudio()) << "TCI RX audio bridge enabled";
+    tciRxBridgeCodec = tciRx.codec;
+    tciRxBridgeRate = tciRx.sampleRate;
+    qInfo(logAudio()) << "TCI RX audio bridge enabled, codec" << tciRx.codec << "rate" << tciRx.sampleRate;
+}
+
+void MainController::refreshTciRxBridge()
+{
+    // The bridge decodes the radio's RX audio, so it must use the codec and
+    // rate the radio audio path is about to use. It is built when the TCI
+    // server starts; rebuild it only if those have changed since, which
+    // happens before a connection, while no audio is flowing.
+    if (!prefs || !tci)
+        return;
+    if (tciRxOutputAudio && tciRxBridgeCodec == prefs->rxSetup.codec &&
+        tciRxBridgeRate == prefs->rxSetup.sampleRate)
+        return;
+    qInfo(logAudio()) << "TCI RX audio bridge: radio audio changed from codec" << tciRxBridgeCodec
+                      << "rate" << tciRxBridgeRate << "to codec" << prefs->rxSetup.codec
+                      << "rate" << prefs->rxSetup.sampleRate;
+    setupTciRxBridge();
 }
 
 void MainController::stopTciRxBridge()
@@ -4373,6 +4452,9 @@ void MainController::clearClusterOutput()
 
 void MainController::testWfShareConnection()
 {
+#ifndef WFSHARE_SUPPORT
+    qWarning(logSystem()) << "wfshare test unavailable: wfshare support was not compiled into this build";
+#else
     if (!prefs) {
         qWarning(logSystem()) << "wfshare test failed: settings are not loaded";
         return;
@@ -4440,6 +4522,7 @@ void MainController::testWfShareConnection()
     });
 
     session->connectToServer(host, port, username, password, calledNumber);
+#endif
 }
 
 void MainController::resetUsbControllers()
@@ -4741,12 +4824,45 @@ void MainController::connectionHandler()
     emit connStatusChanged();
 }
 
+// Tells everything holding the rig's capabilities that they are going away,
+// before the rig (which owns them) is deleted. The rig's destructor does this
+// too, but from the rig thread: listeners on the main thread, such as each
+// rigctld client, only got it as a queued call that ran after the rig was
+// freed. A rigctld request handled in between (WSJT-X polls about once a
+// second) looked up a command in the freed capabilities and crashed.
+void MainController::releaseRigCapsBeforeRigDeletion()
+{
+    if (!queue || queue->getRigCaps() == nullptr)
+        return;
+
+    // Callers have already deleted the receivers and dropped their queued slot
+    // calls, so receiveRigCaps(nullptr) below finds none left.
+
+    // Emitted from this (main) thread: main-thread listeners - rigctld clients,
+    // this controller - drop the pointer now. The rig's own setRigCaps(nullptr)
+    // then changes nothing and is not emitted again.
+    queue->setRigCaps(nullptr);
+
+    // Listeners on their own threads get it queued; wait until each has
+    // processed it, so none can use the capabilities after the rig is deleted.
+    // Neither thread blocks on the main thread, so this cannot deadlock.
+    const auto flush = [](QObject *object) {
+        if (object && object->thread() != QThread::currentThread() && object->thread()->isRunning())
+            QMetaObject::invokeMethod(object, []() {}, Qt::BlockingQueuedConnection);
+    };
+    flush(tci);
+#if defined(USB_CONTROLLER)
+    flush(usbControllerDev);
+#endif
+}
+
 void MainController::disconnectRig()
 {
     setClosingActionsText(QString());
     m_connectMacroTimer.stop();
     stopMacro();
     m_pttTimeoutTimer.stop();
+    stopRadioClockSync();
 
     // disconnect and delete
     resetTxAudioOwnership();
@@ -4772,6 +4888,8 @@ void MainController::disconnectRig()
     emit currentReceiverChanged();
     emit receiverCountChanged();
     emit detachedChanged();
+
+    releaseRigCapsBeforeRigDeletion();
 
     if (rig) {
         QMetaObject::invokeMethod(rig, &rigCommander::closeComm,
@@ -4828,6 +4946,9 @@ void MainController::openRigConnection()
 
     // Set a suitable queue interval to ensure polling happens quickly enough.
     queue->interval(prefs->wfShareEnabled ? wfShareCmdInterval_ms : cmdStartupInterval_ms);
+
+    // rxSetup is fixed for this connection from here on.
+    refreshTciRxBridge();
 
     if (prefs->wfShareEnabled)
     {
@@ -5216,11 +5337,9 @@ void MainController::receivePortError(errorType err)
 
     const QString device = err.device.trimmed();
     if (!message.isEmpty()) {
-        m_footerErrorText = device.isEmpty()
-                                ? tr("ERROR: %1").arg(message)
-                                : tr("ERROR: %1: %2").arg(device, message);
-        setFooterMessageText(m_footerErrorText);
-        m_footerErrorTimer.start(20000);
+        setFooterMessageText(device.isEmpty()
+                                 ? tr("ERROR: %1").arg(message)
+                                 : tr("ERROR: %1: %2").arg(device, message));
     }
 
     if (!prefs || !prefs->wfShareEnabled)
@@ -5233,6 +5352,24 @@ void MainController::receivePortError(errorType err)
     queue->clearCache();
     resetTxAudioOwnership();
     stopRadioServer();
+
+    for (auto *r : std::as_const(receivers)) {
+        if (!r)
+            continue;
+        // Drop queued slot calls (e.g. setScopeData); they would run after the
+        // rig, and the rigCaps it owns, have been destroyed below.
+        QCoreApplication::removePostedEvents(r, QEvent::MetaCall);
+        r->deleteLater();
+    }
+    receivers.clear();
+    updateSplitTxFrequency();
+    detached.clear();
+    currentReceiver = 0;
+    emit currentReceiverChanged();
+    emit receiverCountChanged();
+    emit detachedChanged();
+
+    releaseRigCapsBeforeRigDeletion();
 
     if (rig) {
         QMetaObject::invokeMethod(rig, &rigCommander::closeComm,
@@ -5255,21 +5392,6 @@ void MainController::receivePortError(errorType err)
         m_cwSender->receiveEnabled(false);
     }
 
-    for (auto *r : std::as_const(receivers)) {
-        if (!r)
-            continue;
-        // The rig and its rigCaps are gone; queued slot calls must not run.
-        QCoreApplication::removePostedEvents(r, QEvent::MetaCall);
-        r->deleteLater();
-    }
-    receivers.clear();
-    updateSplitTxFrequency();
-    detached.clear();
-    currentReceiver = 0;
-    emit currentReceiverChanged();
-    emit receiverCountChanged();
-    emit detachedChanged();
-
     if (m_memoriesModel) {
         m_memoriesModel->deleteLater();
         m_memoriesModel = nullptr;
@@ -5279,6 +5401,7 @@ void MainController::receivePortError(errorType err)
     queue->interval(-1);
     m_rxPollInterval_ms = 0;
     setRigModelName(QString());
+    stopRadioClockSync();
     connStatus = connectionStatus_t::connDisconnected;
     emit connStatusChanged();
 }
@@ -5294,7 +5417,7 @@ void MainController::receiveModInput(const rigInput& input, int dataMode)
 
     const auto oldLevelCommand = inputLevelCommand(pref->inputSource[dataMode].type);
     if (oldLevelCommand.cmd != funcNone)
-        queue->del(oldLevelCommand.cmd, currentReceiver);
+        queue->del(oldLevelCommand.cmd, commandReceiver(oldLevelCommand.cmd, currentReceiver));
 
     pref->inputSource[dataMode] = input;
     m_currentModSrc[dataMode] = input;
@@ -5373,10 +5496,12 @@ void MainController::updateCurrentModSource(bool requestLevel)
     // once the mode is known to carry audio, and the poll is removed in other modes.
     if (levelCommand.cmd != funcNone)
     {
+        // Whole-radio levels are polled on receiver 0 so there is one poll, not one per receiver.
+        const uchar levelRx = commandReceiver(levelCommand.cmd, currentReceiver);
         if (!audioMode)
-            queue->del(levelCommand.cmd, currentReceiver);
+            queue->del(levelCommand.cmd, levelRx);
         else if (requestLevel && m_currentModeKind != modeUnknown)
-            queue->addUnique(priorityMedium, levelCommand.cmd, true, currentReceiver);
+            queue->addUnique(priorityMedium, levelCommand.cmd, true, levelRx);
     }
 
     if (changed)
@@ -5628,6 +5753,7 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
             rc->setColors(m_settings->getCurrentColorPreset());
             rc->setTuningFloorZeros(prefs->niceTS);
             rc->receiveStepSize(stepSize);
+            rc->setFreqLock(freqLock);
             m_settings->ensureReceiverSettings(i);
             const QVariantMap receiverPrefs = m_settings->receiverSettings(i);
             rc->setScopeDisplaySettings(receiverPrefs.value("PlotFloor").toInt(),
@@ -5670,8 +5796,6 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
             detached[i] = m_settings->receiverSetting(i, QStringLiteral("Detached"), false).toBool();
         connStatus = connectionStatus_t::connConnected;
         // A successful connection supersedes any earlier connection errors.
-        m_footerErrorTimer.stop();
-        m_footerErrorText.clear();
         setFooterMessageText(QString());
         updateAudioRouteState();
         checkAudioDeviceConfiguration();
@@ -5703,6 +5827,7 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
     {
         stopRadioServer();
         resetTxAudioOwnership();
+        stopRadioClockSync();
         setFooterMessageText(QString());
         setRigModelName(QString());
         connStatus = connectionStatus_t::connDisconnected;
@@ -6220,7 +6345,8 @@ void MainController::receiveValueFromQueue(cacheItem val)
         break;
 
     case funcMicGain:
-        if (val.receiver == currentReceiver) {
+        // Whole-radio on command29 radios: replies arrive on receiver 0 even with Sub selected.
+        if (val.receiver == commandReceiver(funcMicGain, currentReceiver)) {
             const int value = val.value.value<ushort>();
             if (m_micGain != value) {
                 m_micGain = value;
@@ -6238,7 +6364,8 @@ void MainController::receiveValueFromQueue(cacheItem val)
         receivers[val.receiver]->setAfGain(val.value.value<ushort>(),false);
         break;
     case funcMonitorGain:
-        if (val.receiver == currentReceiver) {
+        // Whole-radio on command29 radios: replies arrive on receiver 0 even with Sub selected.
+        if (val.receiver == commandReceiver(funcMonitorGain, currentReceiver)) {
             const int value = val.value.value<ushort>();
             if (m_monitorGain != value) {
                 m_monitorGain = value;
@@ -6751,7 +6878,7 @@ void MainController::setDefPrefs()
     defprefs->compMeterReverse = false;
     defprefs->region = "1";
     defprefs->showBands = true;
-    defprefs->miniRxButtons = true;
+    defprefs->miniRxButtons = false;
     defprefs->showTuningDial = true;
     defprefs->wideRitSlider = false;
     defprefs->alwaysSaveOnExit = false;
@@ -6774,6 +6901,7 @@ void MainController::setDefPrefs()
     defprefs->manufacturer = manufIcom;
     defprefs->useUTC = false;
     defprefs->setRadioTime = false;
+    defprefs->setRadioTimeInterval = 0;
     defprefs->forceVfoMode = true;
     defprefs->autoPowerOn=true;
 
@@ -7048,6 +7176,7 @@ void MainController::loadSettings(QString settingsFile)
 
     prefs->useUTC = settings->value("UseUTC", defprefs->useUTC).toBool();
     prefs->setRadioTime = settings->value("SetRadioTime", defprefs->setRadioTime).toBool();
+    prefs->setRadioTimeInterval = settings->value("SetRadioTimeInterval", defprefs->setRadioTimeInterval).toInt();
 
     prefs->rigCreatorEnable = settings->value("RigCreator",false).toBool();
     prefs->region = settings->value("Region",defprefs->region).toString();
@@ -7641,7 +7770,7 @@ void MainController::setManufacturer(manufacturersType_t man)
             }
             rigFilesFound++;
 
-            float ver = rigSettings->value("Version","0.0").toString().toFloat();
+            const QVersionNumber ver = parseRigFileVersion(rigSettings->value("Version").toString());
 
             rigSettings->beginGroup("Rig");
             manufacturersType_t manuf = static_cast<manufacturersType_t>(rigSettings->value("Manufacturer", manufIcom).toInt());
@@ -7650,7 +7779,7 @@ void MainController::setManufacturer(manufacturersType_t man)
                 QString model = rigSettings->value("Model","").toString();
                 QString path = systemRigDir.absoluteFilePath(rig);
 
-                qInfo() << QString("Found Rig %0 with CI-V address of %1 and version %2").arg(model).arg(civ,4,10,QChar('0')).arg(ver,0,'f',2);
+                qInfo() << QString("Found Rig %0 with CI-V address of %1 and version %2").arg(model).arg(civ,4,10,QChar('0')).arg(ver.toString());
                 // Any user modified rig files will override system provided ones.
                 this->rigList.insert(civ,rigInfo(civ,model,path,ver));
             }
@@ -7678,7 +7807,7 @@ void MainController::setManufacturer(manufacturersType_t man)
             }
             rigFilesFound++;
 
-            float ver = rigSettings->value("Version","0.0").toString().toFloat();
+            const QVersionNumber ver = parseRigFileVersion(rigSettings->value("Version").toString());
 
             rigSettings->beginGroup("Rig");
 
@@ -7692,12 +7821,12 @@ void MainController::setManufacturer(manufacturersType_t man)
 
                 if (it != this->rigList.end())
                 {
-                    if (ver >= it.value().version) {
-                        qInfo() << QString("Found User Rig %0 with CI-V address of 0x%1 and newer or same version than system one (%2>=%3)").arg(model).arg(civ,4,16,QChar('0')).arg(ver,0,'f',2).arg(it.value().version,0,'f',2);
+                    if (ver.normalized() >= it.value().version.normalized()) {
+                        qInfo() << QString("Found User Rig %0 with CI-V address of 0x%1 and newer or same version than system one (%2>=%3)").arg(model).arg(civ,4,16,QChar('0')).arg(ver.toString()).arg(it.value().version.toString());
                         this->rigList.insert(civ,rigInfo(civ,model,path,ver));
                     }
                 } else {
-                    qInfo() << QString("Found New User Rig %0 with CI-V address of 0x%1 version %2").arg(model).arg(civ,4,16,QChar('0')).arg(ver,0,'f',2);
+                    qInfo() << QString("Found New User Rig %0 with CI-V address of 0x%1 version %2").arg(model).arg(civ,4,16,QChar('0')).arg(ver.toString());
                     this->rigList.insert(civ,rigInfo(civ,model,path,ver));
                 }
                 // Any user modified rig files will override system provided ones.
@@ -7763,8 +7892,16 @@ void MainController::setRadioStatusText(const QString& text)
     emit radioStatusTextChanged();
 }
 
-void MainController::setFooterMessageText(const QString& text)
+void MainController::setFooterMessageText(const QString& text, int expireSeconds)
 {
+    // The text is cleared after expireSeconds unless something newer
+    // replaces it first; expireSeconds <= 0 keeps it until replaced. Setting
+    // the same text again restarts its expiry.
+    if (text.isEmpty() || expireSeconds <= 0)
+        m_footerMessageTimer.stop();
+    else
+        m_footerMessageTimer.start(std::chrono::seconds(expireSeconds));
+
     if (m_footerMessageText == text)
         return;
 
@@ -7835,6 +7972,36 @@ void MainController::sendRadioClockSync()
         queue->add(priorityHighest, queueItem(funcDate, QVariant::fromValue<datekind>(radioClockDate)));
 
     waitingToSetRadioClock = false;
+    radioClockSyncIsRepeat = false;
+    scheduleRadioClockRepeat();
+}
+
+void MainController::scheduleRadioClockRepeat()
+{
+    radioClockRepeatTimer.stop();
+    // A repeat already waiting for its minute boundary goes too: the setting
+    // has changed. The set on connect is left alone.
+    if (radioClockSyncIsRepeat && waitingToSetRadioClock) {
+        radioClockSyncTimer.stop();
+        waitingToSetRadioClock = false;
+        radioClockSyncIsRepeat = false;
+    }
+    if (connStatus != connectionStatus_t::connConnected || !prefs->setRadioTime || prefs->setRadioTimeInterval <= 0
+            || !rigCaps || !rigCaps->commands.contains(funcTime))
+        return;
+    // prepareRadioClockSync() waits for the next minute boundary: start it half
+    // a minute before the one setRadioTimeInterval minutes after this set.
+    radioClockRepeatTimer.start(prefs->setRadioTimeInterval * 60000 - 30000);
+}
+
+void MainController::stopRadioClockSync()
+{
+    // Disconnected: drop any set waiting for its minute boundary and any
+    // pending repeat, so nothing from this connection carries into the next.
+    radioClockSyncTimer.stop();
+    radioClockRepeatTimer.stop();
+    waitingToSetRadioClock = false;
+    radioClockSyncIsRepeat = false;
 }
 
 void MainController::setStepSize(quint64 st)

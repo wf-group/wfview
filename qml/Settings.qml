@@ -33,6 +33,9 @@ ApplicationWindow {
 
     property var controller  // 'required' keyword is Qt 6 only
 
+    // Close wfview through the main window's normal shutdown.
+    signal quitRequested()
+
     // Meter faces for Interface.MeterStyle and Interface.PopoutMeterStyle.
     readonly property var meterStyleChoices: [
         { text: qsTr("Modern"), value: 0 },
@@ -82,7 +85,7 @@ ApplicationWindow {
             palette.disabled.mid = controller.options["Color.Mid"]
             palette.disabled.dark = controller.options["Color.Dark"]
             palette.disabled.light = Qt.darker(controller.options["Color.Light"], 1.2)
-            palette.disabled.placeholderText = Qt.darker(controller.options["Color.PlaceholderText"], 1.5)
+            palette.disabled.placeholderText = Qt.darker(controller.options["Color.Placeholder"], 1.5)
         } catch (e) {
             // Qt 5 does not expose palette disabled groups to QML.
         }
@@ -364,6 +367,23 @@ ApplicationWindow {
         }
     }
 
+    // The window has a fixed default width; widen it if the one-row Language
+    // group does not fit the page area (long translated labels, large fonts).
+    function fitWidthToContent() {
+        // The group fills the page width, so the page width is what it gets
+        // unless its minimum width pushes it wider.
+        const pageWidth = settingsStack.width
+        if (pageWidth <= 0)
+            return
+        const extra = Math.ceil(languageGroup.neededWidth - pageWidth)
+        if (extra <= 0)
+            return
+        let wanted = width + extra + contentMargin
+        if (_fitArea.width > 0)
+            wanted = Math.min(wanted, _fitArea.width - 48)
+        width = Math.max(width, wanted)
+    }
+
     function showOnScreen(ownerWindow) {
         const platform = String(MainController.platformName())
         const wayland = platform.indexOf("wayland") !== -1
@@ -374,6 +394,7 @@ ApplicationWindow {
         if (rect)
             _fitArea = Qt.rect(rect.x, rect.y, rect.width, rect.height)
         sizeToContent()
+        fitWidthToContent()
 
         if (rect && !wayland) {
             const margin = 24
@@ -391,6 +412,7 @@ ApplicationWindow {
 
         // Layout implicit sizes may only settle after the first polish.
         Qt.callLater(sizeToContent)
+        Qt.callLater(fitWidthToContent)
     }
 
     function commitIntegerOption(key, field, minimum, maximum) {
@@ -472,6 +494,15 @@ ApplicationWindow {
             return "#" + a + r + g + b
         }
 
+        function openPicker() {
+            if (!controller) return
+            const c = swatch.shown
+            // Start fully transparent colors as solid, or the color chosen would
+            // stay invisible.
+            dlg.selectedColor = Qt.rgba(c.r, c.g, c.b, c.a > 0 ? c.a : 1)
+            dlg.open()
+        }
+
         // ---------- UI ----------
         Button {
             text: label
@@ -480,11 +511,7 @@ ApplicationWindow {
             ToolTip.visible: tooltip && hovered  // NEW: show tooltip on hover if provided
             ToolTip.delay: 500  // NEW: optional delay before showing
 
-            onClicked: {
-                if (!controller) return
-                dlg.selectedColor = qmlColor(cur)
-                dlg.open()
-            }
+            onClicked: openPicker()
         }
 
         TextField {
@@ -506,13 +533,52 @@ ApplicationWindow {
             }
         }
 
-        Rectangle {
-            // QLedLabel stand-in
-            width: 10
-            height: 18
-            radius: 2
-            border.width: 1
-            color: qmlColor(cur)
+        AbstractButton {
+            id: swatch
+            readonly property color shown: qmlColor(cur)
+            // Black, white or grey. From Qt 6.10.3, Qt's color dialog ignores its
+            // hue slider (the rainbow bar) until the color has some saturation.
+            // qtRuntimeVersion is set in main.cpp, in QT_VERSION form.
+            readonly property bool hueSliderNeedsSaturation:
+                typeof qtRuntimeVersion !== "undefined" && qtRuntimeVersion >= 0x060A03
+            readonly property bool colorless: hueSliderNeedsSaturation && shown.hsvSaturation === 0
+
+            implicitWidth: 32
+            implicitHeight: 20
+            Accessible.name: label
+            onClicked: openPicker()
+
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            ToolTip.text: colorless
+                          ? qsTr("Click to choose a color - use the large field before the rainbow bar")
+                          : qsTr("Click to choose a color")
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+
+            background: Item {
+                // Checkerboard, seen through a transparent color
+                Rectangle {
+                    anchors.fill: parent
+                    visible: swatch.shown.a < 1
+                    color: "#ffffff"
+                    Repeater {
+                        model: swatch.shown.a < 1 ? 8 : 0
+                        Rectangle {
+                            x: (index % 4) * 8
+                            y: Math.floor(index / 4) * 10
+                            width: 8
+                            height: 10
+                            color: (index + Math.floor(index / 4)) % 2 ? "#ffffff" : "#a0a0a0"
+                        }
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    color: swatch.shown
+                    border.width: swatch.hovered || swatch.visualFocus ? 2 : 1
+                    border.color: swatch.hovered || swatch.visualFocus ? window.palette.highlight : "#808080"
+                }
+            }
         }
 
         // Keep textbox synced when controller changes the color (including preset switches),
@@ -760,8 +826,10 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 currentIndex: 0
                 onCurrentIndexChanged: {
-                    if (window.visible)
+                    if (window.visible) {
                         Qt.callLater(window.sizeToContent)
+                        Qt.callLater(window.fitWidthToContent)
+                    }
                 }
 
                 // =========================
@@ -1609,6 +1677,25 @@ ApplicationWindow {
                         spacing: 10
 
                         GroupBox {
+                            id: languageGroup
+                            title: qsTr("Language")
+                            Layout.fillWidth: true
+                            // Never narrower than the one-row chooser, so the
+                            // outline always encloses it.
+                            readonly property real neededWidth: settingsLanguageChooser.implicitWidth
+                                                                + leftPadding + rightPadding
+                            Layout.minimumWidth: neededWidth
+
+                            LanguageChooser {
+                                id: settingsLanguageChooser
+                                horizontal: true
+                                liveApply: false
+                                code: (controller && controller.options["Interface.Language"]) || Language.autoCode
+                                onChosen: function(code) { languageChangeDialog.ask(code) }
+                            }
+                        }
+
+                        GroupBox {
                             title: qsTr("Waterfall and Spectrum")
                             Layout.fillWidth: true
 
@@ -2053,7 +2140,7 @@ ApplicationWindow {
                                     CheckBox {
                                         id: miniRxButtonsChk
                                         text: qsTr("Mini RX Buttons")
-                                        checked: optBool("Interface.MiniRxButtons", true)
+                                        checked: optBool("Interface.MiniRxButtons", false)
                                         onClicked: if (controller) controller.setOption("Interface.MiniRxButtons", checked)
                                         ToolTip.visible: hovered
                                         ToolTip.text: qsTr("Use compact menu buttons to open the Bands and RX Settings panels")
@@ -2249,7 +2336,7 @@ ApplicationWindow {
                                 GridLayout {
                                     id: gridLayoutColors
                                     columns: 3
-                                    columnSpacing: 40
+                                    columnSpacing: 24
                                     rowSpacing: 6
 
                                     ColorRow { key: "Color.Window"; label: qsTr("Window"); tooltip: qsTr("General window background color") }
@@ -2497,6 +2584,23 @@ ApplicationWindow {
                                     text: qsTr("Set radio time on connect (takes up to a minute)")
                                     checked: optBool("Radio.SetRadioTime", false)
                                     onClicked: if (controller) controller.setOption("Radio.SetRadioTime", checked)
+                                }
+
+                                RowLayout {
+                                    Layout.leftMargin: 32
+                                    enabled: setRadioTimeChk.checked
+                                    Label { text: qsTr("and again every") }
+                                    SpinBox {
+                                        id: setRadioTimeIntervalSpin
+                                        from: 0
+                                        to: 1440
+                                        value: controller ? Math.max(0, Number(controller.options["Radio.SetRadioTimeInterval"]) || 0) : 0
+                                        editable: true
+                                        ToolTip.visible: hovered
+                                        ToolTip.text: qsTr("For a radio that stays connected: sets its clock again every so many minutes. 0 sets it on connect only.")
+                                        onValueModified: if (controller) controller.setOption("Radio.SetRadioTimeInterval", value)
+                                    }
+                                    Label { text: qsTr("minutes (0: on connect only)") }
                                 }
 
                                 MacroPref {
@@ -2769,7 +2873,7 @@ ApplicationWindow {
                                     }
                                     Label {
                                         Layout.fillWidth: true
-                                        text: qsTr("Automatic prefers a non-loopback IPv4 address, then falls back to IPv6.")
+                                        text: qsTr("Automatic prefers a non-loopback IPv4 address, then falls back to IPv6. All interfaces accepts clients on every network.")
                                         wrapMode: Text.WordWrap
                                     }
                                 }
@@ -4051,6 +4155,7 @@ ApplicationWindow {
                         GroupBox {
                             title: qsTr("wfshare Remote Access")
                             Layout.fillWidth: true
+                            visible: MainController.wfShareAvailable
 
                             GridLayout {
                                 anchors.fill: parent
@@ -4655,6 +4760,91 @@ ApplicationWindow {
         }
 
         onAccepted: MainController.revertSettingsToDefault()
+    }
+
+    // Switching language live re-lays out every window and has crashed Qt, so
+    // recommend a restart instead.
+    Dialog {
+        id: languageChangeDialog
+        title: qsTr("Change language")
+        width: 520
+        x: Math.round((window.width - width) / 2)
+        y: Math.round((window.height - height) / 2)
+        modal: true
+        closePolicy: Popup.CloseOnEscape
+
+        property string pendingCode
+        property bool handled: false
+
+        function ask(code) {
+            pendingCode = code
+            handled = false
+            open()
+        }
+
+        function finish() {
+            handled = true
+            close()
+        }
+
+        background: Rectangle {
+            color: window.palette.window
+            border.color: window.palette.highlight
+            border.width: 1
+            radius: 4
+        }
+
+        contentItem: Label {
+            width: languageChangeDialog.availableWidth
+            text: qsTr("For stability, it's recommended to save your settings right now and close wfview. When you re-open it, the new language will be active.")
+            color: window.palette.text
+            wrapMode: Text.WordWrap
+        }
+
+        footer: DialogButtonBox {
+            alignment: Qt.AlignRight
+            background: Item {}
+
+            Button {
+                text: qsTr("Save and Close")
+                DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+                highlighted: true
+                onClicked: {
+                    languageChangeDialog.finish()
+                    if (controller) {
+                        controller.setOption("Interface.Language", languageChangeDialog.pendingCode)
+                        controller.save()
+                    }
+                    window.quitRequested()
+                }
+            }
+            Button {
+                text: qsTr("Cancel (revert)")
+                DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
+                onClicked: {
+                    languageChangeDialog.finish()
+                    settingsLanguageChooser.resync()
+                }
+            }
+            Button {
+                text: qsTr("Apply Now and Continue (risky)")
+                DialogButtonBox.buttonRole: DialogButtonBox.ApplyRole
+                onClicked: {
+                    languageChangeDialog.finish()
+                    if (controller)
+                        controller.setOption("Interface.Language", languageChangeDialog.pendingCode)
+                    // After the dialog has closed and this handler returned.
+                    Qt.callLater(languageChangeDialog.applyPending)
+                }
+            }
+        }
+
+        function applyPending() {
+            Language.apply(pendingCode)
+        }
+
+        // Escape counts as Cancel.
+        onClosed: if (!handled) settingsLanguageChooser.resync()
     }
 
     // ---- Keyboard shortcuts from the .ui accessibleDescription ----

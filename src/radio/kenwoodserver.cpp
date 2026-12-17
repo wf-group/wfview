@@ -16,15 +16,16 @@ void kenwoodServer::init()
     server = new QTcpServer(this);
 
     const QHostAddress listenAddress = serverListenAddress();
+    const QString listenText = serverListenAddressText(listenAddress);
     if (!server->listen(listenAddress, config->controlPort)) {
-        qInfo(logRigServer()) << "could not start on" << listenAddress.toString() << "port" << config->controlPort;
+        qInfo(logRigServer()) << "could not start on" << listenText << "port" << config->controlPort;
         emit listening(false, tr("Could not use TCP port %1 on %2: %3")
-                                  .arg(config->controlPort).arg(listenAddress.toString(), server->errorString()));
+                                  .arg(config->controlPort).arg(listenText, server->errorString()));
         return;
     }
     else
     {
-        qInfo(logRigServer()) << "started on" << listenAddress.toString() << "port" << config->controlPort;
+        qInfo(logRigServer()) << "started on" << listenText << "port" << config->controlPort;
     }
     connect(server, &QTcpServer::newConnection, this, &kenwoodServer::newConnection);
     emit listening(true, QString());

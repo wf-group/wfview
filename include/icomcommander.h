@@ -1,7 +1,9 @@
 #ifndef ICOMCOMMANDER_H
 #define ICOMCOMMANDER_H
 
+#ifdef WFSHARE_SUPPORT
 #include "iaxclientsession.h"
+#endif
 #include "rigcommander.h"
 
 // This file figures out what to send to the comm and also
@@ -151,7 +153,9 @@ private:
     audioSetup wfShareTxSetup;
     quint32 wfShareAudioRxFrames = 0;
     quint32 wfShareAudioTxFrames = 0;
+#ifdef WFSHARE_SUPPORT
     IaxStats wfShareStats;
+#endif
     networkStatus wfShareStatus;
     QThread* udpHandlerThread = nullptr;
 

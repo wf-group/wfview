@@ -8,10 +8,22 @@ ApplicationWindow {
     id: firstTimeSetupWindow
     title: qsTr("Welcome to wfview")
     color: palette.window
-    width: 540
-    height: 520
-    minimumWidth: 480
-    minimumHeight: 460
+
+    // The window is frameless, so the user cannot resize it. Size it from the
+    // content so large system fonts or text scaling (for example Windows
+    // "Text size") never push the buttons off the bottom. On a short screen
+    // the window is capped and the step area scrolls instead.
+    readonly property int contentMargin: 20
+    readonly property int screenMaxWidth: Screen.desktopAvailableWidth > 0
+                                          ? Screen.desktopAvailableWidth - 40 : 100000
+    readonly property int screenMaxHeight: Screen.desktopAvailableHeight > 0
+                                           ? Screen.desktopAvailableHeight - 40 : 100000
+    width: Math.min(screenMaxWidth,
+                    Math.max(540, buttonRow.implicitWidth + 2 * contentMargin))
+    height: Math.min(screenMaxHeight,
+                     Math.max(520, mainLayout.implicitHeight + 2 * contentMargin))
+    minimumWidth: Math.min(480, width)
+    minimumHeight: Math.min(460, height)
 
     modality: Qt.ApplicationModal
     flags: Qt.Dialog | Qt.FramelessWindowHint
@@ -32,7 +44,7 @@ ApplicationWindow {
         mid: _sysTheme ? undefined : MainController.settings.options["Color.Mid"]
         dark: _sysTheme ? undefined : MainController.settings.options["Color.Dark"]
         light: _sysTheme ? undefined : MainController.settings.options["Color.Light"]
-        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.PlaceholderText"]
+        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.Placeholder"]
     }
 
     // Exit: quit wfview, setup is not marked complete.
@@ -42,14 +54,17 @@ ApplicationWindow {
     signal showSettings(bool isNetwork, int manufacturer, int ituRegion)
     signal skipSetup()
 
-    // Steps: 0 = manufacturer, 1 = connection, 2 = ITU region, 3 = information needed
-    readonly property int stepManufacturer: 0
-    readonly property int stepConnection: 1
-    readonly property int stepRegion: 2
-    readonly property int stepInfo: 3
+    // Steps: 0 = language, 1 = manufacturer, 2 = connection, 3 = ITU region,
+    // 4 = information needed
+    readonly property int stepLanguage: 0
+    readonly property int stepManufacturer: 1
+    readonly property int stepConnection: 2
+    readonly property int stepRegion: 3
+    readonly property int stepInfo: 4
+    readonly property int firstStep: stepLanguage
     readonly property int lastStep: stepInfo
 
-    property int setupState: stepManufacturer
+    property int setupState: firstStep
     property int manufacturer: 0   // manufacturersType_t: 0 Icom, 1 Kenwood, 2 Yaesu
     property bool isNetwork: true
     property int ituRegion: 1      // ITU region 1, 2 or 3
@@ -87,7 +102,7 @@ ApplicationWindow {
         manufacturer = (m >= 0 && m <= 2) ? m : 0
         const r = s ? Number(s.option("Interface.Region")) : 1
         ituRegion = (r >= 1 && r <= 3) ? r : 1
-        setupState = stepManufacturer
+        setupState = firstStep
 
         const owner = transientParent
         const platform = String(MainController.platformName())
@@ -109,8 +124,9 @@ ApplicationWindow {
     }
 
     ColumnLayout {
+        id: mainLayout
         anchors.fill: parent
-        anchors.margins: 20
+        anchors.margins: contentMargin
         spacing: 16
 
         Label {
@@ -134,126 +150,171 @@ ApplicationWindow {
             opacity: 0.7
         }
 
-        // Step 1: Manufacturer
-        GroupBox {
+        ScrollView {
+            id: stepScroll
             Layout.fillWidth: true
-            title: qsTr("What brand is your radio?")
-            visible: setupState === stepManufacturer
+            Layout.fillHeight: true
+            Layout.minimumHeight: 80
+            clip: true
+            contentWidth: availableWidth
+            contentHeight: stepsColumn.implicitHeight
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
             ColumnLayout {
-                anchors.fill: parent
-                spacing: 8
+                id: stepsColumn
+                width: stepScroll.availableWidth
+                spacing: 16
 
-                Repeater {
-                    model: manufacturerNames
-                    RadioButton {
-                        text: modelData
-                        Accessible.name: qsTr("%1 radio").arg(modelData)
-                        checked: firstTimeSetupWindow.manufacturer === index
-                        onToggled: if (checked) firstTimeSetupWindow.manufacturer = index
-                    }
-                }
-            }
-        }
-
-        // Step 2: Connection type
-        GroupBox {
-            Layout.fillWidth: true
-            title: qsTr("How is your radio connected?")
-            visible: setupState === stepConnection
-
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 8
-
-                ButtonGroup { id: connectionGroup }
-
-                RadioButton {
-                    text: qsTr("Serial Port on this PC")
-                    ButtonGroup.group: connectionGroup
-                    onToggled: if (checked) isNetwork = false
-                }
-
-                RadioButton {
-                    text: qsTr("USB Port on This PC")
-                    ButtonGroup.group: connectionGroup
-                    onToggled: if (checked) isNetwork = false
-                }
-
-                RadioButton {
-                    text: qsTr("Ethernet Network")
-                    ButtonGroup.group: connectionGroup
-                    onToggled: if (checked) isNetwork = true
-                }
-
-                RadioButton {
-                    text: qsTr("WiFi Network")
-                    ButtonGroup.group: connectionGroup
-                    checked: true
-                    onToggled: if (checked) isNetwork = true
-                }
-            }
-        }
-
-        // Step 3: ITU region
-        GroupBox {
-            Layout.fillWidth: true
-            title: qsTr("Which ITU region are you in?")
-            visible: setupState === stepRegion
-
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 8
-
-                Repeater {
-                    model: 3
-                    RadioButton {
-                        text: qsTr("Region %1").arg(index + 1)
-                        Accessible.name: qsTr("ITU Region %1").arg(index + 1)
-                        checked: firstTimeSetupWindow.ituRegion === index + 1
-                        onToggled: if (checked) firstTimeSetupWindow.ituRegion = index + 1
-                    }
-                }
-
-                Label {
+                // Step 1: Language. Applied (and the wizard retranslated) as soon as
+                // the user picks one.
+                GroupBox {
                     Layout.fillWidth: true
-                    Layout.topMargin: 4
-                    text: qsTr("Region 1 comprises Europe, Africa, the Commonwealth of Independent States, Mongolia, and the Middle East west of the Persian Gulf, including Iraq.") + "\n"
-                          + qsTr("Region 2 covers the Americas including Greenland, and some of the eastern Pacific Islands.") + "\n"
-                          + qsTr("Region 3 contains most of non-FSU Asia east of and including Iran, and most of Oceania.") + "\n"
-                          + qsTr("(Text paraphrased from Wikipedia)")
-                    wrapMode: Text.WordWrap
-                    opacity: 0.8
+                    title: qsTr("Please select a language")
+                    visible: setupState === stepLanguage
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 12
+
+                        LanguageChooser {
+                            code: (MainController.settings && MainController.settings.options["Interface.Language"])
+                                  || Language.autoCode
+                            onChosen: function(code) {
+                                if (MainController.settings)
+                                    MainController.settings.setOption("Interface.Language", code)
+                            }
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: qsTr("The language can also be set later in Settings --> User Interface")
+                            wrapMode: Text.WordWrap
+                            opacity: 0.8
+                        }
+                    }
                 }
-            }
-        }
 
-        // Step 4: What you'll need
-        GroupBox {
-            Layout.fillWidth: true
-            title: qsTr("For your %1 radio, you will need the following information:")
-                   .arg(manufacturerNames[manufacturer])
-            visible: setupState === stepInfo
+                // Step 2: Manufacturer
+                GroupBox {
+                    Layout.fillWidth: true
+                    title: qsTr("What brand is your radio?")
+                    visible: setupState === stepManufacturer
 
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 12
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 8
 
-                Repeater {
-                    model: neededDetails
-                    Label {
-                        Layout.fillWidth: true
-                        text: "• " + modelData
-                        wrapMode: Text.WordWrap
-                        font.pixelSize: 14
+                        Repeater {
+                            model: manufacturerNames
+                            RadioButton {
+                                text: modelData
+                                Accessible.name: qsTr("%1 radio").arg(modelData)
+                                checked: firstTimeSetupWindow.manufacturer === index
+                                onToggled: if (checked) firstTimeSetupWindow.manufacturer = index
+                            }
+                        }
+                    }
+                }
+
+                // Step 3: Connection type
+                GroupBox {
+                    Layout.fillWidth: true
+                    title: qsTr("How is your radio connected?")
+                    visible: setupState === stepConnection
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 8
+
+                        ButtonGroup { id: connectionGroup }
+
+                        RadioButton {
+                            text: qsTr("Serial Port on this PC")
+                            ButtonGroup.group: connectionGroup
+                            onToggled: if (checked) isNetwork = false
+                        }
+
+                        RadioButton {
+                            text: qsTr("USB Port on This PC")
+                            ButtonGroup.group: connectionGroup
+                            onToggled: if (checked) isNetwork = false
+                        }
+
+                        RadioButton {
+                            text: qsTr("Ethernet Network")
+                            ButtonGroup.group: connectionGroup
+                            onToggled: if (checked) isNetwork = true
+                        }
+
+                        RadioButton {
+                            text: qsTr("WiFi Network")
+                            ButtonGroup.group: connectionGroup
+                            checked: true
+                            onToggled: if (checked) isNetwork = true
+                        }
+                    }
+                }
+
+                // Step 4: ITU region
+                GroupBox {
+                    Layout.fillWidth: true
+                    title: qsTr("Which ITU region are you in?")
+                    visible: setupState === stepRegion
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 8
+
+                        Repeater {
+                            model: 3
+                            RadioButton {
+                                text: qsTr("Region %1").arg(index + 1)
+                                Accessible.name: qsTr("ITU Region %1").arg(index + 1)
+                                checked: firstTimeSetupWindow.ituRegion === index + 1
+                                onToggled: if (checked) firstTimeSetupWindow.ituRegion = index + 1
+                            }
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            text: qsTr("Region 1 comprises Europe, Africa, the Commonwealth of Independent States, Mongolia, and the Middle East west of the Persian Gulf, including Iraq.") + "\n"
+                                  + qsTr("Region 2 covers the Americas including Greenland, and some of the eastern Pacific Islands.") + "\n"
+                                  + qsTr("Region 3 contains most of non-FSU Asia east of and including Iran, and most of Oceania.") + "\n"
+                                  + qsTr("(Text paraphrased from Wikipedia)")
+                            wrapMode: Text.WordWrap
+                            opacity: 0.8
+                        }
+                    }
+                }
+
+                // Step 5: What you'll need
+                GroupBox {
+                    Layout.fillWidth: true
+                    title: qsTr("For your %1 radio, you will need the following information:")
+                           .arg(manufacturerNames[manufacturer])
+                    visible: setupState === stepInfo
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        spacing: 12
+
+                        Repeater {
+                            model: neededDetails
+                            Label {
+                                Layout.fillWidth: true
+                                text: "• " + modelData
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 14
+                            }
+                        }
                     }
                 }
             }
         }
-
-        Item { Layout.fillHeight: true }
 
         RowLayout {
+            id: buttonRow
             Layout.fillWidth: true
             spacing: 10
 
@@ -279,7 +340,7 @@ ApplicationWindow {
 
             Button {
                 text: qsTr("Back")
-                visible: setupState > stepManufacturer
+                visible: setupState > firstStep
                 onClicked: setupState--
             }
 

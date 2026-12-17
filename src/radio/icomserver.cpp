@@ -32,32 +32,36 @@ void icomServer::init()
     srand(time(NULL)); // Generate random 
     //timeStarted.start();
     localIP = serverListenAddress();
-    const QString macTemp = serverListenHardwareAddress(localIP);
+    const QHostAddress identityIP = serverIdentityAddress();
+    const QString listenText = serverListenAddressText(localIP);
+    const QString macTemp = serverListenHardwareAddress(identityIP);
 
     memset(macAddress, 0x00, sizeof(macAddress));
     const QByteArray macBytes = macTemp.toLocal8Bit();
     memcpy(macAddress, macBytes.constData(), qMin<int>(sizeof(macAddress), macBytes.size()));
     memcpy(&macAddress, QByteArrayLiteral("\x00\x90\xc7").constData(), 3);
 
-    qInfo(logRigServer()) << "Server listen address:" << localIP.toString();
+    qInfo(logRigServer()) << "Server listen address:" << listenText;
+    if (serverListensOnAllInterfaces())
+        qInfo(logRigServer()) << "Server identity address:" << identityIP.toString();
 
 
-    controlId = serverEndpointId(localIP, config->controlPort);
-    civId = serverEndpointId(localIP, config->civPort);
-    audioId = serverEndpointId(localIP, config->audioPort);
+    controlId = serverEndpointId(identityIP, config->controlPort);
+    civId = serverEndpointId(identityIP, config->civPort);
+    audioId = serverEndpointId(identityIP, config->audioPort);
 
     udpControl = new QUdpSocket(this);
 
     if (!udpControl->bind(localIP, config->controlPort))
     {
         // We couldn't bind to the selected port.
-        qCritical(logUdp()) << "**** Unable to bind to UDP Control address/port" << localIP.toString() << config->controlPort << "Cannot continue! ****";
-        emit listening(false, tr("Could not use UDP port %1 (Control) on %2").arg(config->controlPort).arg(localIP.toString()));
+        qCritical(logUdp()) << "**** Unable to bind to UDP Control address/port" << listenText << config->controlPort << "Cannot continue! ****";
+        emit listening(false, tr("Could not use UDP port %1 (Control) on %2").arg(config->controlPort).arg(listenText));
         return;
     }
     else
     {
-        qInfo(logRigServer()) << "Server Bound Control to:" << localIP.toString() << config->controlPort;
+        qInfo(logRigServer()) << "Server Bound Control to:" << listenText << config->controlPort;
         QUdpSocket::connect(udpControl, &QUdpSocket::readyRead, this, &icomServer::controlReceived);
     }
 
@@ -66,13 +70,13 @@ void icomServer::init()
     if (!udpCiv->bind(localIP, config->civPort))
     {
         // We couldn't bind to the selected port.
-        qCritical(logUdp()) << "**** Unable to bind to UDP CI-V address/port" << localIP.toString() << config->civPort << "Cannot continue! ****";
-        emit listening(false, tr("Could not use UDP port %1 (CI-V) on %2").arg(config->civPort).arg(localIP.toString()));
+        qCritical(logUdp()) << "**** Unable to bind to UDP CI-V address/port" << listenText << config->civPort << "Cannot continue! ****";
+        emit listening(false, tr("Could not use UDP port %1 (CI-V) on %2").arg(config->civPort).arg(listenText));
         return;
     }
     else
     {
-        qInfo(logRigServer()) << "Server Bound CI-V to:" << localIP.toString() << config->civPort;
+        qInfo(logRigServer()) << "Server Bound CI-V to:" << listenText << config->civPort;
         QUdpSocket::connect(udpCiv, &QUdpSocket::readyRead, this, &icomServer::civReceived);
     }
 
@@ -81,13 +85,13 @@ void icomServer::init()
     if (!icomUdpAudio->bind(localIP, config->audioPort))
     {
         // We couldn't bind to the selected port.
-        qCritical(logUdp()) << "**** Unable to bind to UDP Audio address/port" << localIP.toString() << config->audioPort << "Cannot continue! ****";
-        emit listening(false, tr("Could not use UDP port %1 (Audio) on %2").arg(config->audioPort).arg(localIP.toString()));
+        qCritical(logUdp()) << "**** Unable to bind to UDP Audio address/port" << listenText << config->audioPort << "Cannot continue! ****";
+        emit listening(false, tr("Could not use UDP port %1 (Audio) on %2").arg(config->audioPort).arg(listenText));
         return;
     }
     else
     {
-        qInfo(logRigServer()) << "Server Bound Audio to:" << localIP.toString() << config->audioPort;
+        qInfo(logRigServer()) << "Server Bound Audio to:" << listenText << config->audioPort;
         QUdpSocket::connect(icomUdpAudio, &QUdpSocket::readyRead, this, &icomServer::audioReceived);
     }
 

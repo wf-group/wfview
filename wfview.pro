@@ -268,6 +268,7 @@ SOURCES += \
     src/CWSenderController.cpp \
     src/ControllerController.cpp \
     src/DebugController.cpp \
+    src/LanguageController.cpp \
     src/LogModel.cpp \
     src/LoggingController.cpp \
     src/MainController.cpp \
@@ -321,8 +322,6 @@ SOURCES += \
     src/freqctrlquick.cpp \
     src/freqmemory.cpp \
     src/ft4222handler.cpp \
-    src/iaxclientsession.cpp \
-    src/iaxradiotransport.cpp \
     src/keyboard.cpp \
     src/logcategories.cpp \
     src/main.cpp \
@@ -341,6 +340,7 @@ SOURCES += \
     src/radio/kenwoodserver.cpp \
     src/radio/yaesucommander.cpp \
     src/radio/yaesuvalues.cpp \
+    src/radio/yaesustatusblock.cpp \
     src/radio/yaesuserver.cpp \
     src/radio/yaesuudpaudio.cpp \
     src/radio/yaesuudpbase.cpp \
@@ -364,6 +364,7 @@ HEADERS  += \
     include/CWSenderController.h \
     include/ControllerController.h \
     include/DebugController.h \
+    include/LanguageController.h \
     include/LogModel.h \
     include/LoggingController.h \
     include/MainController.h \
@@ -418,8 +419,6 @@ HEADERS  += \
     include/pingdelaytracker.h \
     include/icomudpcivdata.h \
     include/icomudphandler.h \
-    include/iaxclientsession.h \
-    include/iaxradiotransport.h \
     include/kenwoodcommander.h \
     include/lancodecs.h \
     include/kenwoodserver.h \
@@ -438,6 +437,7 @@ HEADERS  += \
     include/rigctld.h \
     include/rigidentities.h \
     include/rigserver.h \
+    include/serverlisten.h \
     include/rigstate.h \
     include/rtpaudio.h \
     include/rxaudioprocessor.h \
@@ -449,6 +449,7 @@ HEADERS  += \
     include/wfviewtypes.h \
     include/yaesucommander.h \
     include/yaesuvalues.h \
+    include/yaesustatusblock.h \
     include/yaesuserver.h \
     include/yaesuudpaudio.h \
     include/yaesuudpbase.h \
@@ -482,6 +483,20 @@ contains(CONFIG, mcp) {
         include/mcpprobe.h \
         include/mcpserver.h \
         include/mcptools.h
+}
+
+
+# Optional wfshare (IAX-based remote access) support. Off unless qmake is run
+# with CONFIG+=wfshare, for example: qmake "CONFIG+=wfshare" ../wfview.pro
+# When it is off, the wfshare settings are hidden and the feature is disabled.
+contains(CONFIG, wfshare) {
+    DEFINES += WFSHARE_SUPPORT
+    SOURCES += \
+        src/iaxclientsession.cpp \
+        src/iaxradiotransport.cpp
+    HEADERS += \
+        include/iaxclientsession.h \
+        include/iaxradiotransport.h
 }
 
 

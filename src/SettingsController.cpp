@@ -537,6 +537,18 @@ QVariantList SettingsController::serverListenAddressOptions() const
         { QStringLiteral("text"), tr("Automatic (IPv4 preferred)") },
         { QStringLiteral("value"), QString() }
     });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All interfaces (IPv4 and IPv6)") },
+        { QStringLiteral("value"), serverListen::allInterfaces() }
+    });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All IPv4 interfaces (0.0.0.0)") },
+        { QStringLiteral("value"), serverListen::allIPv4() }
+    });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All IPv6 interfaces (::)") },
+        { QStringLiteral("value"), serverListen::allIPv6() }
+    });
 
     QStringList seen;
     QVariantList ipv6Options;
@@ -575,7 +587,7 @@ QVariantList SettingsController::serverListenAddressOptions() const
         options.append(item);
 
     const QString current = serverConfig.listenAddress.trimmed();
-    if (!current.isEmpty() && !seen.contains(current)) {
+    if (!current.isEmpty() && !seen.contains(current) && !serverListen::isWildcard(current)) {
         options.append(QVariantMap{
             { QStringLiteral("text"), tr("Unavailable (%1)").arg(current) },
             { QStringLiteral("value"), current }
@@ -786,8 +798,10 @@ QVariantMap SettingsController::defaultReceiverSettings(int index) const
     result["Detached"] = false;
     result["BandDrawerLocked"] = false;
     result["BandDrawerOpen"] = false;
-    result["ControlDrawerLocked"] = false;
-    result["ControlDrawerOpen"] = false;
+    // Show and lock the Main receiver settings drawer by default so new
+    // users see it.
+    result["ControlDrawerLocked"] = (index == 0);
+    result["ControlDrawerOpen"] = (index == 0);
     result["DetachedFullScreen"] = false;
     result["DetachedX"] = 0;
     result["DetachedY"] = 0;
@@ -1059,6 +1073,7 @@ void SettingsController::load()
 
     prefs.useUTC = settings->value("UseUTC", defPrefs.useUTC).toBool();
     prefs.setRadioTime = settings->value("SetRadioTime", defPrefs.setRadioTime).toBool();
+    prefs.setRadioTimeInterval = settings->value("SetRadioTimeInterval", defPrefs.setRadioTimeInterval).toInt();
     prefs.setModSrcOnConnect = settings->value("SetModSrcOnConnect", defPrefs.setModSrcOnConnect).toBool();
     prefs.connectDataOffModSrc = settings->value("ConnectDataOffModSrc", defPrefs.connectDataOffModSrc).toInt();
     prefs.connectDataOnModSrc = settings->value("ConnectDataOnModSrc", defPrefs.connectDataOnModSrc).toInt();
@@ -1072,6 +1087,9 @@ void SettingsController::load()
 
     prefs.rigCreatorEnable = settings->value("RigCreator",false).toBool();
     prefs.region = settings->value("Region",defPrefs.region).toString();
+    prefs.uiLanguage = settings->value("Language", defPrefs.uiLanguage).toString();
+    if (prefs.uiLanguage.trimmed().isEmpty())
+        prefs.uiLanguage = defPrefs.uiLanguage;
     //bandbtns->setRegion(prefs.region);
     prefs.showBands = settings->value("ShowBands",defPrefs.showBands).toBool();
     prefs.miniRxButtons = settings->value("MiniRxButtons",defPrefs.miniRxButtons).toBool();
@@ -1525,6 +1543,10 @@ void SettingsController::load()
                                             settings->value("IaxPassword", defPrefs.wfSharePassword)).toString();
     prefs.wfShareCalledNumber = settings->value("WfShareCalledNumber",
                                                 settings->value("IaxCalledNumber", defPrefs.wfShareCalledNumber)).toString();
+#ifndef WFSHARE_SUPPORT
+    // wfshare was not compiled in: never use it, but leave the stored setting alone.
+    prefs.wfShareEnabled = false;
+#endif
     settings->endGroup();
 
     settings->beginGroup("Server");
@@ -1909,6 +1931,7 @@ void SettingsController::save()
 
     settings->setValue("UseUTC",prefs.useUTC);
     settings->setValue("SetRadioTime",prefs.setRadioTime);
+    settings->setValue("SetRadioTimeInterval", prefs.setRadioTimeInterval);
     settings->setValue("SetModSrcOnConnect", prefs.setModSrcOnConnect);
     settings->setValue("ConnectDataOffModSrc", prefs.connectDataOffModSrc);
     settings->setValue("ConnectDataOnModSrc", prefs.connectDataOnModSrc);
@@ -1923,6 +1946,7 @@ void SettingsController::save()
     settings->setValue("RigCreator",prefs.rigCreatorEnable);
     settings->setValue("FrequencyUnits",prefs.frequencyUnits);
     settings->setValue("Region",prefs.region);
+    settings->setValue("Language", prefs.uiLanguage);
     settings->setValue("ShowBands",prefs.showBands);
     settings->setValue("MiniRxButtons",prefs.miniRxButtons);
     settings->setValue("ShowTuningDial",prefs.showTuningDial);
@@ -2118,7 +2142,9 @@ void SettingsController::save()
     settings->endGroup();
 
     settings->beginGroup("Experimental");
+#ifdef WFSHARE_SUPPORT
     settings->setValue("WfShareEnabled", prefs.wfShareEnabled);
+#endif
     settings->setValue("WfShareDirectMode", prefs.wfShareDirectMode);
     settings->setValue("WfShareHost", prefs.wfShareHost);
     settings->setValue("WfSharePort", prefs.wfSharePort);
@@ -2501,7 +2527,7 @@ void SettingsController::setDefPrefs()
     defPrefs.compMeterReverse = false;
     defPrefs.region = "1";
     defPrefs.showBands = true;
-    defPrefs.miniRxButtons = true;
+    defPrefs.miniRxButtons = false;
     defPrefs.showTuningDial = true;
     defPrefs.wideRitSlider = false;
     defPrefs.alwaysSaveOnExit = false;
@@ -2524,6 +2550,7 @@ void SettingsController::setDefPrefs()
     defPrefs.manufacturer = manufIcom;
     defPrefs.useUTC = false;
     defPrefs.setRadioTime = false;
+    defPrefs.setRadioTimeInterval = 0;
     defPrefs.setModSrcOnConnect = false;
     defPrefs.connectDataOffModSrc = 0;
     defPrefs.connectDataOnModSrc = 0;
@@ -2574,6 +2601,9 @@ void SettingsController::setDefPrefs()
     addShortcut(QStringLiteral("Ctrl+Shift+C"), QStringLiteral("app.openCwSender"), 0, 0);
     addShortcut(QStringLiteral("Ctrl+Shift+O"), QStringLiteral("app.popoutReceiver"), 0, 0, 0);
     addShortcut(QStringLiteral("Ctrl+Shift+I"), QStringLiteral("app.popinReceiver"), 0, 0, 0);
+    // Keypad "*" arrives unshifted; the main-keyboard "*" (Shift+8 on US layouts) arrives as Shift+*.
+    addShortcut(QStringLiteral("*"), QStringLiteral("app.enterFrequency"), 0, 0);
+    addShortcut(QStringLiteral("Shift+*"), QStringLiteral("app.enterFrequency"), 0, 0);
     addShortcut(QStringLiteral("F5"), funcString[funcMode], 1, modeLSB);
     addShortcut(QStringLiteral("F6"), funcString[funcMode], 1, modeUSB);
     addShortcut(QStringLiteral("F7"), funcString[funcMode], 1, modeAM);
@@ -2687,7 +2717,7 @@ void SettingsController::setDefPrefs()
             // Dark
             p->presetName->append("Dark");
             // Dark scheme - improved with better 3D effects and link colors
-            p->window = QColor(0x31, 0x31, 0x31, 255);           // Dark gray background
+            p->window = QColor(0x3d, 0x38, 0x46, 255);           // Dark slate background
             p->windowText = QColor(0xef, 0xf0, 0xf1, 255);       // Off-white text
             p->base = QColor(0x2d, 0x2d, 0x2d, 255);
             //p->base = QColor(0x23, 0x26, 0x29, 255);             // Darker gray for input fields
@@ -2711,13 +2741,16 @@ void SettingsController::setDefPrefs()
             p->plotBackground = QColor(0,0,0,255);
             p->axisColor = QColor(Qt::white);
             p->textColor = QColor(255,255,255,255);
-            p->gridColor = QColor(0,0,0,255);
+            p->gridColor = QColor(0x3d,0x38,0x46,255);
             p->spectrumFill = QColor("transparent");
             p->spectrumLine = QColor(Qt::yellow);
             p->underlayLine = QColor(0x96,0x33,0xff,0xff);
             p->underlayFill = QColor(20+200/4.0*1,70*(1.6-1/4.0), 150, 150);
+            p->useUnderlayFillGradient = true;
+            p->underlayFillTop = QColor(Qt::white);
+            p->underlayFillBot = QColor(Qt::black);
             p->tuningLine = QColor(0xff,0x55,0xff,0xff);
-            p->passband = QColor(0x32,0xff,0xff,0x80);
+            p->passband = QColor(0x32,0xff,0xff,0x2f);
             p->pbt = QColor(0x32,0xff,0x00,0x00);
 
             p->meterLevel = QColor(0x14,0x8c,0xd2).darker();
@@ -2732,14 +2765,14 @@ void SettingsController::setDefPrefs()
             p->wfGrid = QColor("transparent");
             p->wfText = QColor(Qt::white);
             p->clusterSpots = QColor(Qt::red);
-            p->clusterSpotLine = QColor(Qt::yellow);
+            p->clusterSpotLine = QColor(0x00,0xff,0x0c);
             p->buttonOff = QColor("transparent");
             p->buttonOn = QColor(0x50,0x50,0x50);
 
-            p->freqBackground = QColor(0x1f,0x1d,0x1d);
-            p->freqForeground = QColor(Qt::white);
-            p->freqUnits = QColor(Qt::gray);
-            p->freqInactive = QColor(0x43,0x43,0x43);
+            p->freqBackground = QColor(Qt::black);
+            p->freqForeground = QColor(0xff,0x78,0x00);          // Amber digits
+            p->freqUnits = QColor(0x60,0x44,0x01);
+            p->freqInactive = QColor(0x60,0x44,0x01);
             p->freqHighlight = QColor(0x5a,0x5a,0x5a);
             break;
         }
@@ -3719,6 +3752,9 @@ void SettingsController::buildBindings()
     WF_BOOL("Radio.SetRadioTime", prefs.setRadioTime,
             [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_setRadioTime)); });
 
+    WF_I32("Radio.SetRadioTimeInterval", prefs.setRadioTimeInterval,
+            [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_setRadioTimeInterval)); });
+
     WF_BOOL("Radio.SetModSrcOnConnect", prefs.setModSrcOnConnect,
             [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_modSrcOnConnect)); });
 
@@ -3861,6 +3897,9 @@ void SettingsController::buildBindings()
 
     WF_STR("Interface.Region", prefs.region,
            [this](){ emit ifChanged(prefIfItems(prefIfItem::if_region)); });
+
+    // Applied live through the Language singleton; read at startup by main().
+    WF_STR("Interface.Language", prefs.uiLanguage, [](){});
 
     WF_BOOL("Interface.ShowBands", prefs.showBands,
             [this](){ emit ifChanged(prefIfItems(prefIfItem::if_showBands)); });
@@ -4010,8 +4049,13 @@ void SettingsController::buildBindings()
     WF_BOOL("UDP.AdminLogin", udpPrefs.adminLogin,
             [this](){ emit udpChanged(prefUDPItems(prefUDPItem::u_adminLogin)); });
 
+    // One setting for both directions: loading copies it to TX too, so do the
+    // same on a change, or TX kept the old rate until wfview was restarted.
     WF_I32("UDP.SampleRate", prefs.rxSetup.sampleRate,
-           [this](){ emit udpChanged(prefUDPItems(prefUDPItem::u_sampleRate)); });
+           [this](){
+               prefs.txSetup.sampleRate = prefs.rxSetup.sampleRate;
+               emit udpChanged(prefUDPItems(prefUDPItem::u_sampleRate));
+           });
 
     WF_U16("UDP.RxLatency", prefs.rxSetup.latency,
            [this](){ emit udpChanged(prefUDPItems(prefUDPItem::u_rxLatency)); });
