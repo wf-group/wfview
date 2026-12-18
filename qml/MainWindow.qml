@@ -26,6 +26,17 @@ ApplicationWindow {
     // Once a radio has been connected, the window keeps its size on disconnect
     // rather than shrinking to the logo, so the shrunken size is never saved.
     property bool hasConnectedOnce: false
+    // Window x/y/width/height exclude the title bar and borders, which are not
+    // known before the window is shown, so allow for them.
+    readonly property int windowFrameAllowance: 40
+    readonly property rect availableScreen: {
+        // Re-evaluate when the window moves to another screen or the scaling changes
+        void(win.screen); void(Screen.height); void(Screen.desktopAvailableHeight)
+        return MainController.availableScreenGeometry(win)
+    }
+    readonly property int maximumContentHeight: availableScreen.height > 0
+                                                ? Math.max(300, availableScreen.height - windowFrameAllowance)
+                                                : 16777215
     readonly property int contentHorizontalPadding: 8
     readonly property int contentTopPadding: 4
     readonly property int mainControlSpacing: 6
@@ -133,9 +144,12 @@ ApplicationWindow {
     minimumWidth:  radioConnected ? 360 : mainLayout.implicitWidth + contentHorizontalPadding * 2
     //minimumHeight: mainLayout.implicitHeight+30
     // mainGroup's height already includes its padding (see mainGroup.fullHeight)
-    minimumHeight: mainLayout.implicitHeight + 8
-                   + scopeVFOGroup.padding * 2
-                   + mainLayout.spacing * 2
+    // Capped at the screen, or the stacked controls of a narrow window make it
+    // taller than a small (or scaled) screen with no way to shrink it.
+    minimumHeight: Math.min(mainLayout.implicitHeight + 8
+                            + scopeVFOGroup.padding * 2
+                            + mainLayout.spacing * 2,
+                            maximumContentHeight)
     onMinimumWidthChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
             win.width = win.minimumWidth
@@ -1568,9 +1582,25 @@ ApplicationWindow {
             }
             win.width = Math.max(g.width, win.minimumWidth)
             win.height = Math.max(g.height, win.minimumHeight)
+            // The content can need more height than was saved: keep the bottom on screen
+            const area = win.availableScreen
+            if (!win.waylandPlatform && area.height > 0 && win.y + win.height > area.y + area.height)
+                win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - win.height)
             if (g.maximized)
                 win.visibility = Window.Maximized
         }
+    }
+
+    // First connection with no saved size: the window is still shrunk to the
+    // logo, which is too narrow for the controls, so pick a usable size.
+    function applyDefaultConnectedGeometry() {
+        const area = win.availableScreen
+        if (area.width <= 0 || area.height <= 0)
+            return
+        win.width = Math.max(win.minimumWidth, Math.min(1280, area.width - 16))
+        win.height = Math.min(800, win.maximumContentHeight)
+        win.x = Math.round(area.x + (area.width - win.width) / 2)
+        win.y = Math.round(area.y + (area.height - win.height + win.windowFrameAllowance) / 2)
     }
 
     function rememberConnectedWindowGeometry() {
@@ -1632,6 +1662,7 @@ ApplicationWindow {
             win.scheduleStartupGeometryRestore()
         } else {
             win.connectedGeometryRestored = true
+            win.applyDefaultConnectedGeometry()
         }
     }
 
@@ -1807,6 +1838,7 @@ ApplicationWindow {
             // current height, so it could not be shrunk. Say 0 explicitly.
             // (Hiding the frame instead stops the inner layout updating.)
             Layout.preferredHeight: scopeColumn.implicitHeight > 0 ? -1 : 0
+            Layout.minimumHeight: scopeColumn.implicitHeight
             padding: 0
 
             contentItem: ColumnLayout {
@@ -2115,6 +2147,11 @@ ApplicationWindow {
                                                + topPadding + bottomPadding
             property real targetHeight: fullHeight
             Layout.preferredHeight: targetHeight
+            // Gives way (clipped) when the screen is too short for everything,
+            // so that the buttons below stay visible.
+            Layout.fillHeight: true
+            Layout.minimumHeight: 0
+            Layout.maximumHeight: targetHeight
             clip: true
             padding: 3
 

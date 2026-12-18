@@ -372,6 +372,8 @@ public:
     Q_INVOKABLE void testWfShareConnection();
     Q_INVOKABLE void resetUsbControllers();
     Q_INVOKABLE void revertSettingsToDefault();
+    // The area of the window's screen not taken up by the taskbar, which QML's Screen doesn't have.
+    Q_INVOKABLE QRect availableScreenGeometry(QObject *window) const;
     Q_INVOKABLE QVariantMap restoredMainWindowGeometry() const;
     Q_INVOKABLE void saveMainWindowGeometry(int x, int y, int width, int height, bool maximized);
 
