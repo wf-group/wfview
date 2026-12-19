@@ -2449,6 +2449,30 @@ ApplicationWindow {
                                 enabled: MainController.modGainActive
                             }
                         }
+                        ColumnLayout {
+                            visible: rangeControlVisible("compressorLevel")
+                            Slider {
+                                WheelArea {}
+                                id: compressorLevelSlider
+                                readonly property var spec: controlSpec("compressorLevel", 0, 255)
+                                from: spec.min
+                                to: spec.max
+                                value: MainController.compressorLevel
+                                enabled: spec.available ?? false
+                                orientation: Qt.Vertical
+                                Layout.preferredHeight: win.mainControlSliderHeight
+                                onMoved: MainController.compressorLevel = Math.round(value)
+
+                                HoverHandler { id: hoverCompressorLevel }
+                                ToolTip.visible: hoverCompressorLevel.hovered
+                                ToolTip.text: Math.round((value - from) / Math.max(1, to - from) * 100).toString() + " %"
+                                ToolTip.delay: 300
+                            }
+                            Label {
+                                text: qsTr("Comp")
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+                        }
                     }
                 }
 

@@ -2228,6 +2228,7 @@ void MainController::buildUiSpecs()
         {"txPower", rangeSpec(funcRFPower, 0, 255, true)},
         {"monitorGain", rangeSpec(funcMonitorGain, 0, 255, true)},
         {"micGain", rangeSpec(funcMicGain, 0, 255, true)},
+        {"compressorLevel", rangeSpec(funcCompressorLevel, 0, 255, true)},
         {"ritFrequency", rangeSpec(funcRitFreq, -500, 500)}
     };
     emit uiSpecsChanged();
@@ -2481,6 +2482,19 @@ void MainController::setMicGain(int value)
         queue->addUnique(priorityImmediate, queueItem(cmd.cmd, QVariant::fromValue<ushort>(ushort(value)), false,
                                                       commandReceiver(cmd.cmd, currentReceiver)));
     }
+}
+
+void MainController::setCompressorLevel(int value)
+{
+    value = qBound(0, value, 255);
+
+    if (m_compressorLevel != value) {
+        m_compressorLevel = value;
+        emit compressorLevelChanged();
+    }
+
+    queue->addUnique(priorityImmediate, queueItem(funcCompressorLevel, QVariant::fromValue<ushort>(ushort(value)), false,
+                     commandReceiver(funcCompressorLevel, currentReceiver)));
 }
 
 void MainController::setDualScope(bool enabled)
@@ -6379,6 +6393,16 @@ void MainController::receiveValueFromQueue(cacheItem val)
         receivers[val.receiver]->setNrLevel(val.value.value<ushort>(),false);
         break;
     case funcCompressorLevel:
+    {
+        if (val.receiver == commandReceiver(funcCompressorLevel, currentReceiver)) {
+            const int value = val.value.value<ushort>();
+            if (m_compressorLevel != value) {
+                m_compressorLevel = value;
+                emit compressorLevelChanged();
+            }
+        }
+        break;
+    }
     case funcAPFLevel:
     case funcDriveGain:
     case funcVoxGain:

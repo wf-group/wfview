@@ -95,6 +95,7 @@ public:
     Q_PROPERTY(int monitorGain READ monitorGain WRITE setMonitorGain NOTIFY monitorGainChanged)
     Q_PROPERTY(bool monitorEnabled READ monitorEnabled WRITE setMonitorEnabled NOTIFY monitorEnabledChanged)
     Q_PROPERTY(int micGain READ micGain WRITE setMicGain NOTIFY micGainChanged)
+    Q_PROPERTY(int compressorLevel READ compressorLevel WRITE setCompressorLevel NOTIFY compressorLevelChanged)
     Q_PROPERTY(QString modGainLabel READ modGainLabel NOTIFY modSourcesChanged)
     Q_PROPERTY(int modGainMin READ modGainMin NOTIFY modSourcesChanged)
     Q_PROPERTY(int modGainMax READ modGainMax NOTIFY modSourcesChanged)
@@ -243,6 +244,7 @@ public:
     int monitorGain() const { return m_monitorGain; }
     bool monitorEnabled() const { return m_monitorEnabled; }
     int micGain() const { return m_micGain; }
+    int compressorLevel() const { return m_compressorLevel; }
     QString modGainLabel() const { return m_modGainLabel; }
     int modGainMin() const { return m_modGainMin; }
     bool modGainActive() const
@@ -381,6 +383,7 @@ public slots:
     void setMonitorGain(int value);
     void setMonitorEnabled(bool enabled);
     void setMicGain(int value);
+    void setCompressorLevel(int value);
     void setRitFrequency(int value);
     // Unkeying waits for TX audio still on its way to the radio unless
     // waitForTxAudio is false (macros, whose next step must not run keyed).
@@ -458,6 +461,7 @@ signals:
     void monitorGainChanged();
     void monitorEnabledChanged();
     void micGainChanged();
+    void compressorLevelChanged();
     void modSourcesChanged();
     void ritFrequencyChanged();
     void transmittingChanged();
@@ -747,6 +751,7 @@ private:
     int m_monitorGain = 0;
     bool m_monitorEnabled = false;
     int m_micGain = 0;
+    int m_compressorLevel = 0;
     QString m_modGainLabel = "Mic";
     int m_modGainMin = 0;
     int m_modGainMax = 255;
