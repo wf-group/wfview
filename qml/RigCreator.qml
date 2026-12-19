@@ -48,7 +48,7 @@ ApplicationWindow {
             palette.disabled.mid = MainController.settings.options["Color.Mid"]
             palette.disabled.dark = MainController.settings.options["Color.Dark"]
             palette.disabled.light = Qt.darker(MainController.settings.options["Color.Light"], 1.2)
-            palette.disabled.placeholderText = Qt.darker(MainController.settings.options["Color.PlaceholderText"], 1.5)
+            palette.disabled.placeholderText = Qt.darker(MainController.settings.options["Color.Placeholder"], 1.5)
         } catch (e) {
             // Qt 5 does not expose palette disabled groups to QML.
         }
@@ -68,7 +68,7 @@ ApplicationWindow {
         mid: _sysTheme ? undefined : MainController.settings.options["Color.Mid"]
         dark: _sysTheme ? undefined : MainController.settings.options["Color.Dark"]
         light: _sysTheme ? undefined : MainController.settings.options["Color.Light"]
-        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.PlaceholderText"]
+        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.Placeholder"]
 
         disabled {
             window: _sysTheme ? undefined : MainController.settings.options["Color.Window"]

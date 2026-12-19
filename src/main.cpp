@@ -19,6 +19,7 @@
 #include <QDir>
 #include <QFile>
 #include <QLocale>
+#include <QVersionNumber>
 #endif
 
 #include <QFileInfo>
@@ -1341,6 +1342,14 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlEngine::quit, &a, &QCoreApplication::quit);
     g_lang->setEngine(&engine);
+
+    // Runtime Qt version, in QT_VERSION form (0xMMNNPP), so QML can work around
+    // bugs in the Qt libraries actually loaded rather than the ones built against.
+    {
+        const QVersionNumber qtRuntime = QVersionNumber::fromString(QString::fromLatin1(qVersion()));
+        engine.rootContext()->setContextProperty("qtRuntimeVersion",
+            (qtRuntime.majorVersion() << 16) | (qtRuntime.minorVersion() << 8) | qtRuntime.microVersion());
+    }
 
     std::cout << "DEBUG: Creating MainController" << std::endl;
     auto g_mwc = std::make_unique<MainController>(settingsFile, logFilename, debugMode, noAutoConnect, &a);
