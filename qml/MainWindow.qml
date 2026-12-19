@@ -37,6 +37,18 @@ ApplicationWindow {
     readonly property int maximumContentHeight: availableScreen.height > 0
                                                 ? Math.max(300, availableScreen.height - windowFrameAllowance)
                                                 : 16777215
+    // Narrowest window that still shows the meters beside one column of controls,
+    // and all of the bottom buttons, without cutting them off on the right.
+    // 320 is the narrow scope settings pane; scopeFlowPaneWidth itself depends
+    // on the window width, so using it would stop a wide window shrinking.
+    readonly property int minimumConnectedWidth: {
+        const controls = leftControlsColumn.Layout.maximumWidth + mainControlSpacing
+                       + Math.max(320, levelsControlsGroup.implicitWidth)
+                       + mainGroup.leftPadding + mainGroup.rightPadding
+        const needed = Math.ceil(Math.max(controls, lowerButtonsFrame.implicitWidth))
+                     + contentHorizontalPadding * 2
+        return availableScreen.width > 0 ? Math.min(needed, availableScreen.width - 16) : needed
+    }
     readonly property int contentHorizontalPadding: 8
     readonly property int contentTopPadding: 4
     readonly property int mainControlSpacing: 6
@@ -141,7 +153,7 @@ ApplicationWindow {
     // height is set once in Component.onCompleted instead.
     visible: false
 
-    minimumWidth:  radioConnected ? 360 : mainLayout.implicitWidth + contentHorizontalPadding * 2
+    minimumWidth:  radioConnected ? minimumConnectedWidth : mainLayout.implicitWidth + contentHorizontalPadding * 2
     //minimumHeight: mainLayout.implicitHeight+30
     // mainGroup's height already includes its padding (see mainGroup.fullHeight)
     // Capped at the screen, or the stacked controls of a narrow window make it
