@@ -169,6 +169,12 @@ ApplicationWindow {
     onMinimumHeightChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
             win.height = win.minimumHeight
+        // The window grows downwards to its new minimum, e.g. for Dual Scope
+        if (win.radioConnected && win.height <= win.minimumHeight) {
+            keepOnScreenTimer.grown = true
+            keepOnScreenTimer.restart()
+            Qt.callLater(win.keepGrownWindowOnScreen)
+        }
     }
     onWidthChanged: keepOnScreenTimer.restart()
     onHeightChanged: keepOnScreenTimer.restart()
@@ -1605,20 +1611,30 @@ ApplicationWindow {
 
     function keepBottomOnScreen() {
         const area = win.availableScreen
-        if (!win.waylandPlatform && area.height > 0 && win.y + win.height > area.y + area.height)
-            win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - win.height)
+        // minimumHeight may already be raised but not yet applied to height
+        const h = Math.max(win.height, win.minimumHeight)
+        if (!win.waylandPlatform && area.height > 0 && win.y + h > area.y + area.height)
+            win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - h)
     }
 
-    // Making the window narrower stacks the controls and raises minimumHeight,
-    // which grows the window downwards, past the bottom of the screen. Move it
-    // up once the resizing pauses; a taller size the user chose is left alone.
+    function keepGrownWindowOnScreen() {
+        if (win.radioConnected && win.visibility === Window.Windowed)
+            win.keepBottomOnScreen()
+    }
+
+    // More content (Dual Scope, or controls stacking in a narrower window)
+    // raises minimumHeight, which grows the window downwards, past the bottom
+    // of the screen. It is moved up at once, and again when the size settles,
+    // as the window system overrides moves while an edge is being dragged.
+    // A taller size the user chose is left alone.
     Timer {
         id: keepOnScreenTimer
+        property bool grown: false
         interval: 250
         onTriggered: {
-            if (win.radioConnected && win.visibility === Window.Windowed
-                    && win.height <= win.minimumHeight)
-                win.keepBottomOnScreen()
+            if (grown || win.height <= win.minimumHeight)
+                win.keepGrownWindowOnScreen()
+            grown = false
         }
     }
 
