@@ -158,6 +158,8 @@ ApplicationWindow {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
             win.height = win.minimumHeight
     }
+    onWidthChanged: keepOnScreenTimer.restart()
+    onHeightChanged: keepOnScreenTimer.restart()
 
     component OptionalMeterSlot: Item {
         id: optionalMeterSlot
@@ -1582,12 +1584,29 @@ ApplicationWindow {
             }
             win.width = Math.max(g.width, win.minimumWidth)
             win.height = Math.max(g.height, win.minimumHeight)
-            // The content can need more height than was saved: keep the bottom on screen
-            const area = win.availableScreen
-            if (!win.waylandPlatform && area.height > 0 && win.y + win.height > area.y + area.height)
-                win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - win.height)
+            // The content can need more height than was saved
+            win.keepBottomOnScreen()
             if (g.maximized)
                 win.visibility = Window.Maximized
+        }
+    }
+
+    function keepBottomOnScreen() {
+        const area = win.availableScreen
+        if (!win.waylandPlatform && area.height > 0 && win.y + win.height > area.y + area.height)
+            win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - win.height)
+    }
+
+    // Making the window narrower stacks the controls and raises minimumHeight,
+    // which grows the window downwards, past the bottom of the screen. Move it
+    // up once the resizing pauses; a taller size the user chose is left alone.
+    Timer {
+        id: keepOnScreenTimer
+        interval: 250
+        onTriggered: {
+            if (win.radioConnected && win.visibility === Window.Windowed
+                    && win.height <= win.minimumHeight)
+                win.keepBottomOnScreen()
         }
     }
 
