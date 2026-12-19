@@ -20,13 +20,13 @@ Item {
     // Helper function to build the about text
     function buildAboutText() {
         let head = "<html><head></head><body>";
-        let copyright = "Copyright 2017-2026 Elliott H. Liggett, W6EL and Phil E. Taylor, M0VSE. All rights reserved.<br/>wfview source code is <a href=\"https://github.com/wf-group/wfview/blob/main/LICENSE\">licensed</a> under the GNU GPLv3.";
+        let copyright = "Copyright 2017-2026 Elliott H. Liggett, W6EL and Phil E. Taylor, M0VSE. All rights reserved. 'wfview' and the 'W' logo are trademarks of Elliott H. Liggett.<br/>wfview source code is <a href=\"https://github.com/wf-group/wfview/blob/main/LICENSE\">licensed</a> under the GNU GPLv3.";
         let scm = "<br/><br/>Source code and issues managed by Roeland Jansen, PA3MET";
         let doctest = "<br/><br/>Testing and development mentorship from Jim Nijkamp, PA8E.";
         
         let dedication = "<br/><br/><b>This version of wfview is dedicated to the natural pursuit of freedom by people everywhere.</b> " +
                         "<br/><br/>Special thanks to Tony Collen, N0RUA/AE0KW (SK), for his work on open890, which was the inspiration for our support of the Kenwood TS-890. " +
-                        "<br/><br/>Special thanks to our translators:<br/>DD5LP (German)<br/>Siwij Cat TA1YEP (Turkish)<br/>OK2HAM (Czech)<br/>JG3HLX (Japanese)<br/>Dawid SQ6EMM (Polish)<br/>Jim PA8E (Dutch)";
+                        "<br/><br/>Special thanks to our translators:<br/>DD5LP (German)<br/>Siwij Cat TA1YEP (Turkish)<br/>OK2HAM (Czech)<br/>JG3HLX (Japanese)<br/>Dawid SQ6EMM (Polish)<br/>Jim PA8E (Dutch)<br/>Pascal F5LLX (French)";
 	let fontCredit = "<br/><br/>wfview includes the following open-source fonts:<br/>\"VFD\" is EnsoniqVFD.otf from EPSWave, contributed by  Mike Jennings (@tymcode on github)<br/>\"LCD Segments\" is LCD14.otf by Fredrick Brennan (@ctrlcctrlv on github)<br/>\"LCD Raster\" and \"LCD Screen\" are from Brad Neil (@FriedOrange on github)"
 
         let website = "<br/><br/>Please visit <a href=\"https://wfview.org/\"  style=\"color: cyan;\">https://wfview.org/</a> for the latest information.";
@@ -170,7 +170,9 @@ Item {
             icon.source: "qrc:/resources/wfview.png"  // or use Image if resource path differs
             icon.width: 128
             icon.height: 128
-            
+            // Disable the style's icon tinting so the logo keeps its colors
+            icon.color: "transparent"
+
             background: Rectangle {
                 color: "transparent"
             }
@@ -199,7 +201,7 @@ Item {
             Layout.fillWidth: true
             Layout.leftMargin: 10
             Layout.rightMargin: 10
-            text: "wfview " + wfviewVersion
+            text: "wfview™ " + wfviewVersion
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
         }

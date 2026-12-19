@@ -277,6 +277,7 @@ HEADERS  += \
     include/logcategories.h \
     include/mcphooks.h \
     include/rigserver.h \
+    include/serverlisten.h \
     include/packettypes.h \
     include/repeaterattributes.h \
     include/tcpserver.h \

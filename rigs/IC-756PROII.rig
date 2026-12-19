@@ -1,5 +1,7 @@
 [General]
-Version=3.0
+
+Version=2.0.2
+
 
 [Rig]
 Antennas\1\Name=ANT1

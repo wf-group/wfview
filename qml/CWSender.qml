@@ -7,6 +7,11 @@ import WFVIEW 1.0
 ApplicationWindow {
     id: cwSenderWindow
     transientParent: null
+    // Keep the CW Sender above other windows. Explicit flags replace the
+    // default decorations, so the title bar and buttons are requested here.
+    flags: Qt.Window | Qt.WindowStaysOnTopHint
+           | Qt.WindowTitleHint | Qt.WindowSystemMenuHint
+           | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint
     title: qsTr("CW Sender")
     width: 835
     height: 451
@@ -28,7 +33,7 @@ ApplicationWindow {
         mid: _sysTheme ? undefined : MainController.settings.options["Color.Mid"]
         dark: _sysTheme ? undefined : MainController.settings.options["Color.Dark"]
         light: _sysTheme ? undefined : MainController.settings.options["Color.Light"]
-        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.PlaceholderText"]
+        placeholderText: _sysTheme ? undefined : MainController.settings.options["Color.Placeholder"]
     }
 
     property var cwSenderController: null
@@ -51,7 +56,7 @@ ApplicationWindow {
             palette.disabled.mid = MainController.settings.options["Color.Mid"]
             palette.disabled.dark = MainController.settings.options["Color.Dark"]
             palette.disabled.light = Qt.darker(MainController.settings.options["Color.Light"], 1.2)
-            palette.disabled.placeholderText = Qt.darker(MainController.settings.options["Color.PlaceholderText"], 1.5)
+            palette.disabled.placeholderText = Qt.darker(MainController.settings.options["Color.Placeholder"], 1.5)
         } catch (e) {
             // Qt 5 does not expose palette disabled groups to QML.
         }

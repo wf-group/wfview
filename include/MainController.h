@@ -537,7 +537,8 @@ private:
 #endif
     void buildUiSpecs();
     void setRadioStatusText(const QString& text);
-    void setFooterMessageText(const QString& text);
+    // Footer text clears itself after expireSeconds (<= 0: kept until replaced).
+    void setFooterMessageText(const QString& text, int expireSeconds = 10);
     void setRigModelName(const QString& modelName);
     funcs modSourceCommand(int dataMode) const;
     const rigInput* findModSourceInput(int dataMode, int reg) const;
@@ -587,6 +588,8 @@ private:
     void applyRxAudioProcPrefs(const rxAudioProcessingPrefs& p);
     void prepareRadioClockSync();
     void sendRadioClockSync();
+    void scheduleRadioClockRepeat();
+    void stopRadioClockSync();
     void setupClusterClient();
     void stopClusterClient();
     void applyClusterSettingsToClient(bool includeTcpEnable);
@@ -652,9 +655,8 @@ private:
 
     QString windowTitle = "wfview";
     QString m_footerMessageText;
-    // Radio/port errors shown in the footer expire after this timer fires.
-    QTimer m_footerErrorTimer;
-    QString m_footerErrorText;
+    // Clears the footer text when its expiry runs out.
+    QTimer m_footerMessageTimer;
     // Audio device warnings already shown for this connection (role:problem).
     QSet<QString> m_reportedAudioProblems;
     // A serial port warning was already given (or deliberately skipped) for
@@ -806,6 +808,8 @@ private:
     QHash<int, double> m_meterLevels;
     int m_meterLevelsRevision = 0;
     QTimer radioClockSyncTimer;
+    QTimer radioClockRepeatTimer;
+    bool radioClockSyncIsRepeat = false;
     timekind radioClockTime;
     datekind radioClockDate;
     timekind radioClockUtcOffset;
@@ -869,6 +873,11 @@ private:
             // Set any properties needed
             m_memoriesModel->setIsAdmin(false);
             m_memoriesModel->setSlowLoad(m_slowLoad);
+            // Connected here, not in the Memories window, so an insert that is
+            // moving channels still gets its replies after the window is closed
+            connect(this, &MainController::memoryReceived, m_memoriesModel, &MemoriesModel::receiveMemory);
+            connect(this, &MainController::memoryNameReceived, m_memoriesModel, &MemoriesModel::receiveMemoryName);
+            connect(this, &MainController::memorySplitReceived, m_memoriesModel, &MemoriesModel::receiveMemorySplit);
             m_memoriesModel->populate();
             emit memoriesModelChanged();
         }

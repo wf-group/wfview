@@ -537,6 +537,18 @@ QVariantList SettingsController::serverListenAddressOptions() const
         { QStringLiteral("text"), tr("Automatic (IPv4 preferred)") },
         { QStringLiteral("value"), QString() }
     });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All interfaces (IPv4 and IPv6)") },
+        { QStringLiteral("value"), serverListen::allInterfaces() }
+    });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All IPv4 interfaces (0.0.0.0)") },
+        { QStringLiteral("value"), serverListen::allIPv4() }
+    });
+    options.append(QVariantMap{
+        { QStringLiteral("text"), tr("All IPv6 interfaces (::)") },
+        { QStringLiteral("value"), serverListen::allIPv6() }
+    });
 
     QStringList seen;
     QVariantList ipv6Options;
@@ -575,7 +587,7 @@ QVariantList SettingsController::serverListenAddressOptions() const
         options.append(item);
 
     const QString current = serverConfig.listenAddress.trimmed();
-    if (!current.isEmpty() && !seen.contains(current)) {
+    if (!current.isEmpty() && !seen.contains(current) && !serverListen::isWildcard(current)) {
         options.append(QVariantMap{
             { QStringLiteral("text"), tr("Unavailable (%1)").arg(current) },
             { QStringLiteral("value"), current }
@@ -1061,6 +1073,7 @@ void SettingsController::load()
 
     prefs.useUTC = settings->value("UseUTC", defPrefs.useUTC).toBool();
     prefs.setRadioTime = settings->value("SetRadioTime", defPrefs.setRadioTime).toBool();
+    prefs.setRadioTimeInterval = settings->value("SetRadioTimeInterval", defPrefs.setRadioTimeInterval).toInt();
     prefs.setModSrcOnConnect = settings->value("SetModSrcOnConnect", defPrefs.setModSrcOnConnect).toBool();
     prefs.connectDataOffModSrc = settings->value("ConnectDataOffModSrc", defPrefs.connectDataOffModSrc).toInt();
     prefs.connectDataOnModSrc = settings->value("ConnectDataOnModSrc", defPrefs.connectDataOnModSrc).toInt();
@@ -1918,6 +1931,7 @@ void SettingsController::save()
 
     settings->setValue("UseUTC",prefs.useUTC);
     settings->setValue("SetRadioTime",prefs.setRadioTime);
+    settings->setValue("SetRadioTimeInterval", prefs.setRadioTimeInterval);
     settings->setValue("SetModSrcOnConnect", prefs.setModSrcOnConnect);
     settings->setValue("ConnectDataOffModSrc", prefs.connectDataOffModSrc);
     settings->setValue("ConnectDataOnModSrc", prefs.connectDataOnModSrc);
@@ -2536,6 +2550,7 @@ void SettingsController::setDefPrefs()
     defPrefs.manufacturer = manufIcom;
     defPrefs.useUTC = false;
     defPrefs.setRadioTime = false;
+    defPrefs.setRadioTimeInterval = 0;
     defPrefs.setModSrcOnConnect = false;
     defPrefs.connectDataOffModSrc = 0;
     defPrefs.connectDataOnModSrc = 0;
@@ -2586,6 +2601,9 @@ void SettingsController::setDefPrefs()
     addShortcut(QStringLiteral("Ctrl+Shift+C"), QStringLiteral("app.openCwSender"), 0, 0);
     addShortcut(QStringLiteral("Ctrl+Shift+O"), QStringLiteral("app.popoutReceiver"), 0, 0, 0);
     addShortcut(QStringLiteral("Ctrl+Shift+I"), QStringLiteral("app.popinReceiver"), 0, 0, 0);
+    // Keypad "*" arrives unshifted; the main-keyboard "*" (Shift+8 on US layouts) arrives as Shift+*.
+    addShortcut(QStringLiteral("*"), QStringLiteral("app.enterFrequency"), 0, 0);
+    addShortcut(QStringLiteral("Shift+*"), QStringLiteral("app.enterFrequency"), 0, 0);
     addShortcut(QStringLiteral("F5"), funcString[funcMode], 1, modeLSB);
     addShortcut(QStringLiteral("F6"), funcString[funcMode], 1, modeUSB);
     addShortcut(QStringLiteral("F7"), funcString[funcMode], 1, modeAM);
@@ -3733,6 +3751,9 @@ void SettingsController::buildBindings()
 
     WF_BOOL("Radio.SetRadioTime", prefs.setRadioTime,
             [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_setRadioTime)); });
+
+    WF_I32("Radio.SetRadioTimeInterval", prefs.setRadioTimeInterval,
+            [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_setRadioTimeInterval)); });
 
     WF_BOOL("Radio.SetModSrcOnConnect", prefs.setModSrcOnConnect,
             [this](){ emit rsChanged(prefRsItems(prefRsItem::rs_modSrcOnConnect)); });

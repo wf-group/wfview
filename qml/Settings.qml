@@ -85,7 +85,7 @@ ApplicationWindow {
             palette.disabled.mid = controller.options["Color.Mid"]
             palette.disabled.dark = controller.options["Color.Dark"]
             palette.disabled.light = Qt.darker(controller.options["Color.Light"], 1.2)
-            palette.disabled.placeholderText = Qt.darker(controller.options["Color.PlaceholderText"], 1.5)
+            palette.disabled.placeholderText = Qt.darker(controller.options["Color.Placeholder"], 1.5)
         } catch (e) {
             // Qt 5 does not expose palette disabled groups to QML.
         }
@@ -494,6 +494,15 @@ ApplicationWindow {
             return "#" + a + r + g + b
         }
 
+        function openPicker() {
+            if (!controller) return
+            const c = swatch.shown
+            // Start fully transparent colors as solid, or the color chosen would
+            // stay invisible.
+            dlg.selectedColor = Qt.rgba(c.r, c.g, c.b, c.a > 0 ? c.a : 1)
+            dlg.open()
+        }
+
         // ---------- UI ----------
         Button {
             text: label
@@ -502,11 +511,7 @@ ApplicationWindow {
             ToolTip.visible: tooltip && hovered  // NEW: show tooltip on hover if provided
             ToolTip.delay: 500  // NEW: optional delay before showing
 
-            onClicked: {
-                if (!controller) return
-                dlg.selectedColor = qmlColor(cur)
-                dlg.open()
-            }
+            onClicked: openPicker()
         }
 
         TextField {
@@ -528,13 +533,52 @@ ApplicationWindow {
             }
         }
 
-        Rectangle {
-            // QLedLabel stand-in
-            width: 10
-            height: 18
-            radius: 2
-            border.width: 1
-            color: qmlColor(cur)
+        AbstractButton {
+            id: swatch
+            readonly property color shown: qmlColor(cur)
+            // Black, white or grey. From Qt 6.10.3, Qt's color dialog ignores its
+            // hue slider (the rainbow bar) until the color has some saturation.
+            // qtRuntimeVersion is set in main.cpp, in QT_VERSION form.
+            readonly property bool hueSliderNeedsSaturation:
+                typeof qtRuntimeVersion !== "undefined" && qtRuntimeVersion >= 0x060A03
+            readonly property bool colorless: hueSliderNeedsSaturation && shown.hsvSaturation === 0
+
+            implicitWidth: 32
+            implicitHeight: 20
+            Accessible.name: label
+            onClicked: openPicker()
+
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            ToolTip.text: colorless
+                          ? qsTr("Click to choose a color - use the large field before the rainbow bar")
+                          : qsTr("Click to choose a color")
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+
+            background: Item {
+                // Checkerboard, seen through a transparent color
+                Rectangle {
+                    anchors.fill: parent
+                    visible: swatch.shown.a < 1
+                    color: "#ffffff"
+                    Repeater {
+                        model: swatch.shown.a < 1 ? 8 : 0
+                        Rectangle {
+                            x: (index % 4) * 8
+                            y: Math.floor(index / 4) * 10
+                            width: 8
+                            height: 10
+                            color: (index + Math.floor(index / 4)) % 2 ? "#ffffff" : "#a0a0a0"
+                        }
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    color: swatch.shown
+                    border.width: swatch.hovered || swatch.visualFocus ? 2 : 1
+                    border.color: swatch.hovered || swatch.visualFocus ? window.palette.highlight : "#808080"
+                }
+            }
         }
 
         // Keep textbox synced when controller changes the color (including preset switches),
@@ -2292,7 +2336,7 @@ ApplicationWindow {
                                 GridLayout {
                                     id: gridLayoutColors
                                     columns: 3
-                                    columnSpacing: 40
+                                    columnSpacing: 24
                                     rowSpacing: 6
 
                                     ColorRow { key: "Color.Window"; label: qsTr("Window"); tooltip: qsTr("General window background color") }
@@ -2540,6 +2584,23 @@ ApplicationWindow {
                                     text: qsTr("Set radio time on connect (takes up to a minute)")
                                     checked: optBool("Radio.SetRadioTime", false)
                                     onClicked: if (controller) controller.setOption("Radio.SetRadioTime", checked)
+                                }
+
+                                RowLayout {
+                                    Layout.leftMargin: 32
+                                    enabled: setRadioTimeChk.checked
+                                    Label { text: qsTr("and again every") }
+                                    SpinBox {
+                                        id: setRadioTimeIntervalSpin
+                                        from: 0
+                                        to: 1440
+                                        value: controller ? Math.max(0, Number(controller.options["Radio.SetRadioTimeInterval"]) || 0) : 0
+                                        editable: true
+                                        ToolTip.visible: hovered
+                                        ToolTip.text: qsTr("For a radio that stays connected: sets its clock again every so many minutes. 0 sets it on connect only.")
+                                        onValueModified: if (controller) controller.setOption("Radio.SetRadioTimeInterval", value)
+                                    }
+                                    Label { text: qsTr("minutes (0: on connect only)") }
                                 }
 
                                 MacroPref {
@@ -2812,7 +2873,7 @@ ApplicationWindow {
                                     }
                                     Label {
                                         Layout.fillWidth: true
-                                        text: qsTr("Automatic prefers a non-loopback IPv4 address, then falls back to IPv6.")
+                                        text: qsTr("Automatic prefers a non-loopback IPv4 address, then falls back to IPv6. All interfaces accepts clients on every network.")
                                         wrapMode: Text.WordWrap
                                     }
                                 }

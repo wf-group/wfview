@@ -7,6 +7,8 @@
 #include <QStringList>
 #include <QtGlobal>
 #include <QColor>
+#include <QRegularExpression>
+#include <QVersionNumber>
 #include <stdint.h>
 //#include <memory>
 
@@ -201,13 +203,28 @@ struct modeInfo {
     }
 };
 
+// Version from a rig file's [General] Version key. Rig files written before
+// wfview 3.0.1 used a two-decimal number: "2.10" meant 2.1.0 and "3.01" meant
+// 3.0.1. A two-digit fraction is read that way when the major version is below
+// 3 or the fraction starts with 0, so a dotted "3.10" still means 3.10.
+// Returns a null QVersionNumber when there is no number.
+inline QVersionNumber parseRigFileVersion(const QString& text)
+{
+    const QString trimmed = text.trimmed();
+    static const QRegularExpression legacy(QStringLiteral("^(\\d+)\\.(\\d)(\\d)$"));
+    const QRegularExpressionMatch m = legacy.match(trimmed);
+    if (m.hasMatch() && (m.captured(1).toInt() < 3 || m.captured(2) == QLatin1String("0")))
+        return QVersionNumber(m.captured(1).toInt(), m.captured(2).toInt(), m.captured(3).toInt());
+    return QVersionNumber::fromString(trimmed);
+}
+
 struct rigInfo {
-    rigInfo (): civ(0), model(""), path(""),version(0.0) {};
-    rigInfo (quint16 civ, QString model, QString path, float version): civ(civ), model(model), path(path), version(version) {};
+    rigInfo (): civ(0), model(""), path("") {};
+    rigInfo (quint16 civ, QString model, QString path, QVersionNumber version): civ(civ), model(model), path(path), version(version) {};
     quint16 civ;
     QString model;
     QString path;
-    float version;
+    QVersionNumber version;
 };
 Q_DECLARE_METATYPE(rigInfo)
 

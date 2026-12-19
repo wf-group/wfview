@@ -154,6 +154,7 @@ enum prefRsItem {
     rs_modSrcOnDisconnect = 1 << 13,
     rs_macroOnConnect = 1 << 14,
     rs_macroOnDisconnect = 1 << 15,
+    rs_setRadioTimeInterval = 1 << 16,
     rs_all = ~0
 };
 
@@ -452,6 +453,7 @@ struct preferences {
     bool useUTC = false;
 
     bool setRadioTime = false;
+    int setRadioTimeInterval = 0; // minutes between settings of the radio clock; 0: on connect only
 
     // Transmit modulation sources (rigInput reg) applied on connect/disconnect
     bool setModSrcOnConnect = false;

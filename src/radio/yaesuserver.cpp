@@ -82,6 +82,7 @@ void yaesuServer::init()
     connect(queue,SIGNAL(rigCapsUpdated(rigCapabilities*)),this, SLOT(receiveRigCaps(rigCapabilities*)));
 
     const QHostAddress listenAddress = serverListenAddress();
+    const QString listenText = serverListenAddressText(listenAddress);
 
     controlSocket = new QUdpSocket(this);
     catSocket = new QUdpSocket(this);
@@ -89,27 +90,27 @@ void yaesuServer::init()
     scopeSocket = new QUdpSocket(this);
 
     if (!controlSocket->bind(listenAddress, config->controlPort)) {
-        qWarning(logRigServer()) << "Yaesu server could not bind control" << listenAddress.toString() << config->controlPort << controlSocket->errorString();
+        qWarning(logRigServer()) << "Yaesu server could not bind control" << listenText << config->controlPort << controlSocket->errorString();
         emit listening(false, tr("Could not use UDP port %1 (control) on %2: %3")
-                                  .arg(config->controlPort).arg(listenAddress.toString(), controlSocket->errorString()));
+                                  .arg(config->controlPort).arg(listenText, controlSocket->errorString()));
         return;
     }
     if (!catSocket->bind(listenAddress, config->civPort)) {
-        qWarning(logRigServer()) << "Yaesu server could not bind CAT" << listenAddress.toString() << config->civPort << catSocket->errorString();
+        qWarning(logRigServer()) << "Yaesu server could not bind CAT" << listenText << config->civPort << catSocket->errorString();
         emit listening(false, tr("Could not use UDP port %1 (CAT) on %2: %3")
-                                  .arg(config->civPort).arg(listenAddress.toString(), catSocket->errorString()));
+                                  .arg(config->civPort).arg(listenText, catSocket->errorString()));
         return;
     }
     if (!audioSocket->bind(listenAddress, config->audioPort)) {
-        qWarning(logRigServer()) << "Yaesu server could not bind audio" << listenAddress.toString() << config->audioPort << audioSocket->errorString();
+        qWarning(logRigServer()) << "Yaesu server could not bind audio" << listenText << config->audioPort << audioSocket->errorString();
         emit listening(false, tr("Could not use UDP port %1 (audio) on %2: %3")
-                                  .arg(config->audioPort).arg(listenAddress.toString(), audioSocket->errorString()));
+                                  .arg(config->audioPort).arg(listenText, audioSocket->errorString()));
         return;
     }
     if (!scopeSocket->bind(listenAddress, config->scopePort)) {
-        qWarning(logRigServer()) << "Yaesu server could not bind scope" << listenAddress.toString() << config->scopePort << scopeSocket->errorString();
+        qWarning(logRigServer()) << "Yaesu server could not bind scope" << listenText << config->scopePort << scopeSocket->errorString();
         emit listening(false, tr("Could not use UDP port %1 (scope) on %2: %3")
-                                  .arg(config->scopePort).arg(listenAddress.toString(), scopeSocket->errorString()));
+                                  .arg(config->scopePort).arg(listenText, scopeSocket->errorString()));
         return;
     }
 
@@ -118,7 +119,7 @@ void yaesuServer::init()
     connect(audioSocket, &QUdpSocket::readyRead, this, &yaesuServer::incomingAudio);
     connect(scopeSocket, &QUdpSocket::readyRead, this, &yaesuServer::incomingScope);
 
-    qInfo(logRigServer()) << "Yaesu server bound control" << listenAddress.toString() << config->controlPort
+    qInfo(logRigServer()) << "Yaesu server bound control" << listenText << config->controlPort
                           << "CAT" << config->civPort
                           << "audio" << config->audioPort
                           << "scope" << config->scopePort;

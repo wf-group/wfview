@@ -104,3 +104,28 @@ bool yaesuVfoReportNewer(qint64 reportAgeMs, quint64 reportHz, quint64 frameHz, 
 {
     return reportAgeMs >= 0 && reportAgeMs < limitMs && reportHz != frameHz;
 }
+
+namespace
+{
+constexpr int cwPitchBaseHz = 300;
+constexpr int cwPitchStepHz = 10;
+} // namespace
+
+int yaesuCwPitchHzFromSteps(int steps)
+{
+    return cwPitchBaseHz + steps * cwPitchStepHz;
+}
+
+int yaesuCwPitchStepsFromHz(int hz)
+{
+    return (hz - cwPitchBaseHz + cwPitchStepHz / 2) / cwPitchStepHz;
+}
+
+quint8 yaesuSwapToneMode(quint8 mode)
+{
+    if (mode == 1)
+        return 2;
+    if (mode == 2)
+        return 1;
+    return mode;
+}

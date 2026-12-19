@@ -2,6 +2,7 @@
 
 #include "rigserver.h"
 #include "logcategories.h"
+#include "serverlisten.h"
 
 #include <QAbstractSocket>
 #include <QHostInfo>
@@ -91,6 +92,10 @@ QHostAddress rigServer::serverListenAddress() const
 {
     const QString configured = config ? config->listenAddress.trimmed() : QString();
     if (!configured.isEmpty()) {
+        const QHostAddress wildcard = serverListen::wildcardAddress(configured);
+        if (!wildcard.isNull())
+            return wildcard;
+
         const QHostAddress address(configured);
         if (!address.isNull() && !address.isLoopback()) {
             return address;
@@ -99,6 +104,32 @@ QHostAddress rigServer::serverListenAddress() const
         qWarning(logRigServer()) << "Configured server listen address is not usable, falling back to automatic selection:" << configured;
     }
 
+    return automaticListenAddress();
+}
+
+bool rigServer::serverListensOnAllInterfaces() const
+{
+    return config && serverListen::isWildcard(config->listenAddress);
+}
+
+QHostAddress rigServer::serverIdentityAddress() const
+{
+    // A wildcard bind has no address of its own, so the server's ID and MAC
+    // come from the address automatic selection would use.
+    if (serverListensOnAllInterfaces())
+        return automaticListenAddress();
+    return serverListenAddress();
+}
+
+QString rigServer::serverListenAddressText(const QHostAddress& address) const
+{
+    if (serverListensOnAllInterfaces())
+        return serverListen::wildcardDescription(config->listenAddress);
+    return address.toString();
+}
+
+QHostAddress rigServer::automaticListenAddress() const
+{
     QList<QHostAddress> linkLocal;
     QList<QHostAddress> ipv6Candidates;
     const QList<QNetworkInterface> interfaces = QNetworkInterface::allInterfaces();
