@@ -1426,25 +1426,12 @@ void icomCommander::powerOn()
 {
     QByteArray payload;
 
-    int numFE=150;
-
-    switch (this->rigBaudRate) {
-    case 57600:
-        numFE = 75;
-        break;
-    case 38400:
-        numFE = 50;
-        break;
-    case 19200:
-        numFE = 25;
-        break;
-    case 9600:
-        numFE = 13;
-        break;
-    case 4800:
-        numFE = 7;
-        break;
-    }
+    // Icom's manuals give a minimum preamble that scales with the baud rate
+    // (150 FE at 115200 down to 7 at 4800). Over USB the baud rate is only
+    // nominal and the bytes arrive at USB speed, so the short preambles do
+    // not wake a radio in standby (an IC-7610 at 19200 needed several
+    // tries). Extra FE bytes are harmless, so always send 150.
+    const int numFE = 150;
 
     if (!usingNativeLAN || !rigCaps.hasLan) {
         for(int i=0; i < numFE; i++)
