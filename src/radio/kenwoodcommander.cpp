@@ -684,6 +684,7 @@ void kenwoodCommander::receiveRawExternalCommand(QByteArray data, uchar receiver
     QMutexLocker locker(&serialMutex);
     MCP_RADIO_TX(this, data);
     port->write(data);
+    noteCommandsSent(data);
 }
 
 
@@ -768,6 +769,30 @@ void kenwoodCommander::handleNewData(const QByteArray& data)
     {
         qInfo(logSerial()) << "Error writing to port";
     }
+    noteCommandsSent(data);
+}
+
+void kenwoodCommander::noteCommandsSent(const QByteArray &data)
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    for (const QByteArray &command : data.split(';')) {
+        const QByteArray trimmed = command.trimmed();
+        if (!trimmed.isEmpty())
+            recentCommands.append({now, command + ';'});
+    }
+    while (recentCommands.size() > 12)
+        recentCommands.removeFirst();
+}
+
+QString kenwoodCommander::recentCommandsText() const
+{
+    const qint64 since = QDateTime::currentMSecsSinceEpoch() - 1000;
+    QStringList list;
+    for (const sentCommand &sent : recentCommands) {
+        if (sent.ms >= since)
+            list.append(QString::fromLatin1(sent.data.trimmed()));
+    }
+    return list.isEmpty() ? QStringLiteral("none") : list.join(QLatin1Char(' '));
 }
 
 void kenwoodCommander::setCenteredScopeRange(uchar receiver)
@@ -1405,8 +1430,8 @@ void kenwoodCommander::parseData(QByteArray data)
             value.setValue<bool>(d.right(type.bytes).toUShort() != 0);
             break;
         case funcFA:
-            qInfo(logRig()) << "Rig error, last command sent:" << funcString[lastCommand.func] << "(min:" << lastCommand.minValue << "max:" <<
-                lastCommand.maxValue << "bytes:" << lastCommand.bytes <<  ") data:" << lastCommand.data;
+            qInfo(logRig()).noquote() << "Rig refused a command (?;). Sent in the last second, newest last:"
+                                      << recentCommandsText();
             if (lastCommand.func == funcVOIP && usingNativeLAN)
                 voipRejected();
             break;
@@ -2027,6 +2052,11 @@ void kenwoodCommander::receiveCommand(funcs func, QVariant value, uchar receiver
                 queue->delReads(func,receiver);
                 return;
             }
+            // A menu command's string ends in the space that separates the
+            // menu number from a value ("EX00706 " for EX00706 050;). A read
+            // has no value, and the radio refuses "EX00706 ;".
+            while (payload.endsWith(' '))
+                payload.chop(1);
             if (cmd.cmd == funcSelectedMode)
             {
                 // As the mode command doesn't provide filter/data settings, query for those as well
@@ -2056,6 +2086,7 @@ void kenwoodCommander::receiveCommand(funcs func, QVariant value, uchar receiver
             {
                 qInfo(logSerial()) << "Error writing to port";
             }
+            noteCommandsSent(payload);
 
             lastCommand.func = func;
             lastCommand.data = payload;

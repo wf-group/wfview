@@ -85,6 +85,17 @@ private:
     mutable QMutex serialMutex;
     QIODevice *port=nullptr;
     bool portConnected=false;
+    // Commands written to the radio recently, from any source (the queue, a
+    // wfshare or network client, rigctld). A "?;" reply names no command, and
+    // with several in flight over a network the last one sent is often not
+    // the one refused, so an error lists them all.
+    struct sentCommand {
+        qint64 ms;
+        QByteArray data;
+    };
+    QList<sentCommand> recentCommands;
+    void noteCommandsSent(const QByteArray &data);
+    QString recentCommandsText() const;
     bool isTransmitting = false;
     QByteArray lastSentCommand;
 
