@@ -143,21 +143,8 @@ servermain::servermain(const QString settingsFile)
 
 servermain::~servermain()
 {
-    for (RIGCONFIG* radio : serverConfig.rigs)
-    {
-        if (radio->rigThread != Q_NULLPTR)
-        {
-            radio->rigThread->quit();
-            radio->rigThread->wait();
-        }
-        delete radio; // This has been created by new in loadSettings();
-    }
-    serverConfig.rigs.clear();
-    if (serverThread != Q_NULLPTR) {
-        serverThread->quit();
-        serverThread->wait();
-    }
-
+    // End wfshare first, so no more client audio or CI-V arrives while the
+    // radios are being shut down.
     if (wfShareStation != Q_NULLPTR) {
         wfShareStation->disconnectFromServer();
         delete wfShareStation;
@@ -172,6 +159,25 @@ servermain::~servermain()
         wfShareTxFlushTimer->stop();
         delete wfShareTxFlushTimer;
         wfShareTxFlushTimer = Q_NULLPTR;
+    }
+
+    for (RIGCONFIG* radio : serverConfig.rigs)
+    {
+        // Audio threads (wfshare or native server audio) are children of this
+        // object: stop them here, or Qt destroys them while still running.
+        stopAudioThread(radio->rxaudio, radio->rxAudioThread);
+        stopAudioThread(radio->txaudio, radio->txAudioThread);
+        if (radio->rigThread != Q_NULLPTR)
+        {
+            radio->rigThread->quit();
+            radio->rigThread->wait();
+        }
+        delete radio; // This has been created by new in loadSettings();
+    }
+    serverConfig.rigs.clear();
+    if (serverThread != Q_NULLPTR) {
+        serverThread->quit();
+        serverThread->wait();
     }
     wfShareTxBuffer.clear();
     wfSharePendingCivToClient.clear();
@@ -190,6 +196,22 @@ servermain::~servermain()
     Pa_Terminate();
 #endif
 
+}
+
+void servermain::stopAudioThread(audioHandlerBase *&handler, QThread *&thread)
+{
+    if (thread == Q_NULLPTR) {
+        handler = Q_NULLPTR;
+        return;
+    }
+    if (handler != Q_NULLPTR && thread->isRunning()) {
+        // Close the device in its own thread; deleteLater runs on finished().
+        QMetaObject::invokeMethod(handler, &audioHandlerBase::dispose, Qt::BlockingQueuedConnection);
+    }
+    thread->quit();
+    thread->wait();
+    handler = Q_NULLPTR;
+    thread = Q_NULLPTR;
 }
 
 void servermain::openRig()

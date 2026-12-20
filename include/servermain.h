@@ -213,6 +213,7 @@ private:
     void stopNativeServerRxAudio(RIGCONFIG *radio);
     void ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
     void stopNativeServerTxAudio(RIGCONFIG *radio);
+    void stopAudioThread(audioHandlerBase *&handler, QThread *&thread);
     void ensureWfShareRxAudio(RIGCONFIG *radio);
     void ensureWfShareTxAudio(RIGCONFIG *radio);
     void sendWfShareAudio(const audioPacket &packet);

@@ -2280,9 +2280,11 @@ void MainController::setTransmit(bool enabled, bool waitForTxAudio)
         if (source == TxAudioInput::LocalInput)
             setTxAudioSource(TxAudioInput::LocalInput);
     } else {
-        if (releaseTxAudioOwnership(PttOrigin::Wfview) &&
-            currentAudioRoute().rxSource == RadioRxAudioSource::WfShare)
-            setTxAudioSource(TxAudioInput::None);
+        // Keep the microphone open after unkey: the TX audio processor (self-monitor,
+        // meters, spectrum) runs during receive, and reopening the device on every
+        // PTT clips the start of each over. Mic audio still goes to the radio only
+        // while PTT holds TX audio (updateLocalTxForwarding).
+        releaseTxAudioOwnership(PttOrigin::Wfview);
     }
 
     if (rigCaps && rigCaps->commands.contains(funcTransceiverStatus)) {
@@ -2336,9 +2338,7 @@ void MainController::handlePttTimeout()
         queue->add(priorityImmediate, queueItem(funcTransceiverStatus, QVariant::fromValue<bool>(false), false, uchar(0)));
 
     handleRigCtlTransmitRequested(false);
-    if (releaseTxAudioOwnership(PttOrigin::Wfview) &&
-        currentAudioRoute().rxSource == RadioRxAudioSource::WfShare)
-        setTxAudioSource(TxAudioInput::None);
+    releaseTxAudioOwnership(PttOrigin::Wfview);
 
     emit pttTimeoutExpired(seconds);
 }
@@ -3283,9 +3283,7 @@ void MainController::handleRigCtlTransmitRequested(bool transmit)
     }
 
     m_pttTimeoutTimer.stop();
-    if (releaseTxAudioOwnership(PttOrigin::RigCtl) &&
-        currentAudioRoute().rxSource == RadioRxAudioSource::WfShare)
-        setTxAudioSource(TxAudioInput::None);
+    releaseTxAudioOwnership(PttOrigin::RigCtl);
 }
 
 void MainController::handleExternalTransmitRequested(bool transmit)
@@ -3308,9 +3306,7 @@ void MainController::handleExternalTransmitRequested(bool transmit)
         return;
     }
 
-    if (releaseTxAudioOwnership(PttOrigin::ExternalCiv) &&
-        currentAudioRoute().rxSource == RadioRxAudioSource::WfShare)
-        setTxAudioSource(TxAudioInput::None);
+    releaseTxAudioOwnership(PttOrigin::ExternalCiv);
 }
 
 audioHandlerBase* MainController::createAudioHandler(const audioSetup& setup)
@@ -3444,6 +3440,12 @@ void MainController::setupLocalTxBridge()
     localTx.type = prefs->audioSystem;
     localTx.isinput = true;
     localTx.txProc = prefs->txSetup.txProc;
+    if (haveWfShareTxOutput && !haveUsbTxOutput) {
+        // The wfshare station decodes TX audio as 16 kHz Opus (see
+        // icomCommander::wfShareTxSetup); the LAN audio settings do not apply.
+        localTx.codec = 0x40;
+        localTx.sampleRate = 16000;
+    }
 
     usbTxInputAudio = createAudioHandler(localTx);
     if (!usbTxInputAudio) {
