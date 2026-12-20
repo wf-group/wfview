@@ -874,7 +874,8 @@ McpTools::McpTools(McpHost *host, const McpAppInfo &info, const std::atomic_bool
     addTool("get_connection",
             "Radio connection",
             "Returns how the application connects to the radio: connection type and status, serial port and baud "
-            "rate, network addresses and ports, wfshare settings, and the rigctld, TCI and server ports. Passwords are "
+            "rate, network addresses and ports, wfshare settings and call statistics (audio format, voice frames sent "
+            "and received, gaps, late frames, retransmits, lag), and the rigctld, TCI and server ports. Passwords are "
             "masked.",
             {},
             [this](const QJsonObject &a) { return toolConnection(a); });
@@ -902,7 +903,8 @@ McpTools::McpTools(McpHost *host, const McpAppInfo &info, const std::atomic_bool
     addTool("get_audio_config",
             "Audio configuration",
             "Returns the audio setup: audio system, the configured input and output devices, sample rates, codecs, "
-            "latency and gains, which audio paths are active, and audio processing settings.",
+            "latency and gains, which audio paths are active, and audio processing settings. With wfshare it also "
+            "shows the formats offered, the format the call agreed and the voice statistics.",
             {},
             [this](const QJsonObject &a) { return toolAudioConfig(a); });
 

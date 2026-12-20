@@ -31,7 +31,7 @@ public slots:
     void serialCommSetup(rigTypedef rigList, quint16 rigCivAddr, QString rigSerialPort, quint32 rigBaudRate, QString vsp, bool vspUseQueue, quint16 tcp, quint8 wf) override;
     void networkCommSetup(rigTypedef rigList, quint16 rigCivAddr, udpPreferences prefs, audioSetup rxSetup, audioSetup txSetup, QString vsp, bool vspUseQueue, quint16 tcp) override;
     void wfShareCommSetup(rigTypedef rigList, quint16 rigCivAddr, QString host, quint16 port,
-                          QString username, QString password, QString calledNumber,
+                          QString username, QString password, QString calledNumber, QString audioFormats,
                           audioSetup rxSetup, audioSetup txSetup) override;
     void setLocalAudioVolume(quint8 level) override;
     void dataFromServer(QByteArray data) override;

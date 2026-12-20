@@ -63,6 +63,7 @@ SOURCES += \
     $$PWD/../src/radio/lancodecs.cpp \
     $$PWD/../src/logcategories.cpp \
     $$PWD/../src/radiotransportframe.cpp \
+    $$PWD/../src/wfshareprotocol.cpp \
     $$PWD/../src/rigctlcompat.cpp \
     $$PWD/../src/cachingqueue.cpp \
     $$PWD/../src/rigctld.cpp \
@@ -82,6 +83,7 @@ HEADERS += \
     $$PWD/../include/pingdelaytracker.h \
     $$PWD/../include/radiotransport.h \
     $$PWD/../include/radiotransportframe.h \
+    $$PWD/../include/wfshareprotocol.h \
     $$PWD/../include/rigctlcompat.h \
     $$PWD/../include/rigctld.h \
     $$PWD/../include/cachingqueue.h \

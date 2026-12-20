@@ -64,7 +64,7 @@ public slots:
     virtual void serialCommSetup(rigTypedef rigList, quint16 rigCivAddr, QString rigSerialPort, quint32 rigBaudRate, QString vsp, bool vspUseQueue, quint16 tcp, quint8 wf);
     virtual void networkCommSetup(rigTypedef rigList, quint16 rigCivAddr, udpPreferences prefs, audioSetup rxSetup, audioSetup txSetup, QString vsp, bool vspUseQueue, quint16 tcp);
     virtual void wfShareCommSetup(rigTypedef rigList, quint16 rigCivAddr, QString host, quint16 port,
-                                  QString username, QString password, QString calledNumber,
+                                  QString username, QString password, QString calledNumber, QString audioFormats,
                                   audioSetup rxSetup, audioSetup txSetup);
     virtual void setLocalAudioVolume(quint8 level) { emit haveSetVolume(level); }
     virtual void closeComm();
@@ -100,6 +100,8 @@ signals:
     // wfshare: the audio codec and rate agreed for the call, so the
     // microphone can be opened to match.
     void wfShareAudioFormat(quint8 codec, quint32 sampleRate);
+    // wfshare IAX call statistics (iax::statsToVariantMap), for diagnostics.
+    void wfShareCallStats(QVariantMap stats);
 
     void haveNetworkAudioLevels(const networkAudioLevels l);
     void dataForComm(const QByteArray &outData);

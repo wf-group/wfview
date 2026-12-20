@@ -98,12 +98,13 @@ void rigCommander::networkCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigC
 }
 
 void rigCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigCivAddr, QString host, quint16 port,
-                                    QString username, QString password, QString calledNumber,
+                                    QString username, QString password, QString calledNumber, QString audioFormats,
                                     audioSetup rxSetup, audioSetup txSetup)
 {
     Q_UNUSED(rigList)
     Q_UNUSED(rigCivAddr)
     Q_UNUSED(host)
+    Q_UNUSED(audioFormats)
     Q_UNUSED(port)
     Q_UNUSED(username)
     Q_UNUSED(password)

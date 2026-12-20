@@ -2,6 +2,7 @@
 
 #include "mcptools.h"
 #include "servermain.h"
+#include "iaxclientsession.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -54,6 +55,15 @@ QString McpHostServer::settingsFileName() const
 QSettings::Format McpHostServer::settingsFormat() const
 {
     return m_server && m_server->settings ? m_server->settings->format() : QSettings::IniFormat;
+}
+
+QJsonObject McpHostServer::wfShareCallJson() const
+{
+    if (!m_server)
+        return QJsonObject();
+    QJsonObject call = QJsonObject::fromVariantMap(iax::statsToVariantMap(m_server->wfShareStats));
+    call["active"] = m_server->wfShareClientConnected;
+    return call;
 }
 
 QJsonObject McpHostServer::connectionInfo()
@@ -109,7 +119,9 @@ QJsonObject McpHostServer::connectionInfo()
                                {"password", Mcp::maskSecret(p.wfSharePassword)},
                                {"directEnabled", p.wfShareDirectEnabled},
                                {"directPort", int(p.wfShareDirectPort)},
-                               {"clientConnected", m_server->wfShareClientConnected}};
+                               {"clientConnected", m_server->wfShareClientConnected},
+                               {"audioFormats", iax::voiceFormatListToString(p.wfShareAudioFormats)},
+                               {"call", wfShareCallJson()}};
     return d;
 }
 
@@ -137,6 +149,14 @@ QJsonObject McpHostServer::audioConfig()
     d["audioSystem"] = Mcp::audioTypeName(int(m_server->prefs.audioSystem));
     d["resampleQuality"] = int(config.resampleQuality);
     d["radios"] = radios;
+    const auto &p = m_server->prefs;
+    if (p.wfShareEnabled || p.wfShareDirectEnabled) {
+        // During a wfshare call the radio's audio devices run in the call's
+        // agreed format (rx/tx above), not the native server's codec.
+        d["wfshare"] = QJsonObject{{"formatsOffered", iax::voiceFormatListToString(p.wfShareAudioFormats)},
+                                   {"agreedFormat", iax::voiceFormatName(m_server->wfShareVoiceFormat)},
+                                   {"call", wfShareCallJson()}};
+    }
     return d;
 }
 

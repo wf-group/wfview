@@ -225,6 +225,7 @@ SOURCES += \
     src/serverwizard.cpp \
     src/commhandler.cpp \
     src/radiotransportframe.cpp \
+    src/wfshareprotocol.cpp \
     src/rigcommander.cpp \
     src/rigidentities.cpp \
     src/logcategories.cpp \
@@ -287,6 +288,7 @@ HEADERS  += \
     include/wfviewtypes.h \
     include/vsphandler.h \
     include/radiotransportframe.h \
+    include/wfshareprotocol.h \
     include/icomudpaudio.h \
     include/icomudpbase.h \
     include/pingdelaytracker.h \

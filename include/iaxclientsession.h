@@ -6,6 +6,7 @@
 #include <QElapsedTimer>
 #include <QHostAddress>
 #include <QList>
+#include <QVariantMap>
 #include <QMap>
 #include <QObject>
 #include <QTimer>
@@ -86,6 +87,7 @@ enum class InformationElement : quint8 {
 
 // IAX2 media format bits, as Asterisk numbers them (format_compatibility.h).
 constexpr quint64 FormatUlaw = 1ULL << 2;
+constexpr quint64 FormatSlin = 1ULL << 6;     // 16-bit PCM 8 kHz, big-endian on the wire
 constexpr quint64 FormatSlin16 = 1ULL << 15;
 constexpr quint64 FormatOpus = 1ULL << 34;
 
@@ -139,6 +141,21 @@ QString voiceFormatName(quint64 format);
 bool voiceFormatToAudioCodec(quint64 format, quint8 *codec, quint32 *sampleRate);
 // Milliseconds of audio in one payload of the given format (Opus: 20).
 quint32 voicePayloadDurationMs(quint64 format, int payloadBytes);
+// Converts between wfview's sample order and the wire's: 8 kHz slin is
+// big-endian in IAX, the others pass unchanged. The same swap works both ways.
+QByteArray voicePayloadWireOrder(quint64 format, const QByteArray &payload);
+
+// The formats wfview supports, best first.
+QList<quint64> defaultVoicePreference();
+// Setting text: format keys ("opus", "slin16", "slin", "ulaw") separated by
+// commas, best first. Unknown keys are ignored; an empty result means the
+// default.
+QString voiceFormatKey(quint64 format);
+QList<quint64> parseVoiceFormatList(const QString &text);
+QString voiceFormatListToString(const QList<quint64> &formats);
+
+// Call statistics as a map (for diagnostics, and to pass between threads).
+QVariantMap statsToVariantMap(const IaxStats &stats);
 
 }
 
@@ -168,7 +185,8 @@ public slots:
 
 public:
     quint64 voiceFormat() const;
-    // Formats offered or accepted, best first. Default: Opus, slin16, µ-law.
+    // Formats offered or accepted, best first. Default: defaultVoicePreference().
+    // An empty list means the default.
     void setVoiceFormatPreference(const QList<quint64> &preference);
 
 signals:
@@ -273,7 +291,7 @@ private:
     // VNAK rate limits: the peer VNAKs every frame that arrives after a lost
     // one, and answering each in full floods the link with duplicates.
     quint32 statsTicks = 0;
-    QList<quint64> voicePreference{iax::FormatOpus, iax::FormatSlin16, iax::FormatUlaw};
+    QList<quint64> voicePreference = iax::defaultVoicePreference();
     quint64 currentVoiceFormat = 0;
     quint64 directOfferedFormat = 0;      // from a direct caller's NEW
     quint64 directOfferedCapability = 0;

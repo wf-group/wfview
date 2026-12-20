@@ -27,5 +27,7 @@ public:
     McpHostResult setTransmit(bool on) override;
 
 private:
+    QJsonObject wfShareCallJson() const;
+
     QPointer<servermain> m_server;
 };

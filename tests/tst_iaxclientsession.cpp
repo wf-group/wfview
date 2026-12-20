@@ -21,6 +21,9 @@ private slots:
     void directCallNegotiatesOpusAndCarriesVoice();
     void directCallFallsBackToAnswererFormat();
     void directCallRejectsWithoutCommonFormat();
+    void parsesVoiceFormatList();
+    void slinTravelsBigEndian();
+    void directCallNegotiatesSlinWithDefaultPreference();
 };
 
 namespace {
@@ -540,6 +543,56 @@ void IaxClientSessionTest::directCallRejectsWithoutCommonFormat()
     QTRY_VERIFY_WITH_TIMEOUT(!clientError.isEmpty(), 2000);
     QVERIFY(clientError.last().at(0).toString().contains(QStringLiteral("No common audio format")));
     QCOMPARE(call.server.voiceFormat(), quint64(0));
+    call.client.disconnectFromServer();
+    call.server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::parsesVoiceFormatList()
+{
+    QCOMPARE(iax::parseVoiceFormatList(QStringLiteral(" ULAW, slin ,bogus,ulaw,opus")),
+             (QList<quint64>{iax::FormatUlaw, iax::FormatSlin, iax::FormatOpus}));
+    QVERIFY(iax::parseVoiceFormatList(QString()).isEmpty());
+    QVERIFY(iax::parseVoiceFormatList(QStringLiteral("g729")).isEmpty());
+    QCOMPARE(iax::voiceFormatListToString(iax::defaultVoicePreference()),
+             QStringLiteral("opus,slin16,slin,ulaw"));
+    QCOMPARE(iax::parseVoiceFormatList(QStringLiteral("opus,slin16,slin,ulaw")), iax::defaultVoicePreference());
+}
+
+void IaxClientSessionTest::slinTravelsBigEndian()
+{
+    // wfview's LPCM is little-endian; 8 kHz slin is big-endian in IAX.
+    const QByteArray little("\x01\x02\x03\x04", 4);
+    const QByteArray big("\x02\x01\x04\x03", 4);
+    QCOMPARE(iax::voicePayloadWireOrder(iax::FormatSlin, little), big);
+    QCOMPARE(iax::voicePayloadWireOrder(iax::FormatSlin, big), little);
+    QCOMPARE(iax::voicePayloadWireOrder(iax::FormatSlin16, little), little);
+    QCOMPARE(iax::voicePayloadWireOrder(iax::FormatUlaw, little), little);
+
+    quint8 codec = 0;
+    quint32 rate = 0;
+    QVERIFY(iax::voiceFormatToAudioCodec(iax::FormatSlin, &codec, &rate));
+    QCOMPARE(codec, quint8(0x04));
+    QCOMPARE(rate, quint32(8000));
+    QCOMPARE(iax::voicePayloadDurationMs(iax::FormatSlin, 320), quint32(20));
+    QCOMPARE(iax::compressVoiceSubclass(iax::FormatSlin), quint8(0x40));
+}
+
+void IaxClientSessionTest::directCallNegotiatesSlinWithDefaultPreference()
+{
+    // An empty preference means all formats; the caller offers only slin.
+    DirectCall call;
+    QSignalSpy clientConnected(&call.client, &IaxClientSession::connectedChanged);
+    QSignalSpy serverVoice(&call.server, &IaxClientSession::voiceReceived);
+    QVERIFY(call.start({}, {iax::FormatSlin}));
+    QTRY_VERIFY_WITH_TIMEOUT(!clientConnected.isEmpty() && clientConnected.last().at(0).toBool(), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(call.client.voiceFormat(), iax::FormatSlin, 1000);
+    QCOMPARE(call.server.voiceFormat(), iax::FormatSlin);
+
+    // Samples arrive in wfview's order after the swap and swap back.
+    const QByteArray samples("\x10\x20\x30\x40", 4);
+    call.client.sendVoice(samples, 20);
+    QTRY_COMPARE_WITH_TIMEOUT(serverVoice.size(), 1, 1000);
+    QCOMPARE(serverVoice.at(0).at(0).toByteArray(), samples);
     call.client.disconnectFromServer();
     call.server.disconnectFromServer();
 }

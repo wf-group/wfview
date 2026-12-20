@@ -425,6 +425,8 @@ struct preferences {
     QString wfShareUsername;
     QString wfSharePassword;
     QString wfShareCalledNumber;
+    // IAX audio formats offered, best first ("opus,slin16,slin,ulaw"); empty means all.
+    QString wfShareAudioFormats = QStringLiteral("opus,slin16,slin,ulaw");
 
     // Cluster:
     QList<clusterSettings> clusters;

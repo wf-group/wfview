@@ -234,7 +234,7 @@ void icomCommander::networkCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
 }
 
 void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigCivAddr, QString host,
-                                     quint16 port, QString username, QString password, QString calledNumber,
+                                     quint16 port, QString username, QString password, QString calledNumber, QString audioFormats,
                                      audioSetup rxSetup, audioSetup txSetup)
 {
 #ifndef WFSHARE_SUPPORT
@@ -245,6 +245,7 @@ void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
     Q_UNUSED(username)
     Q_UNUSED(password)
     Q_UNUSED(calledNumber)
+    Q_UNUSED(audioFormats)
     Q_UNUSED(rxSetup)
     Q_UNUSED(txSetup)
     qWarning(logRig()) << "wfshare support was not compiled into this build (qmake CONFIG+=wfshare)";
@@ -280,6 +281,7 @@ void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
         wfShareStats = stats;
         applyIaxStatsToNetworkStatus(wfShareStats, &wfShareStatus);
         emit haveStatusUpdate(wfShareStatus);
+        emit wfShareCallStats(iax::statsToVariantMap(stats));
     });
     connect(wfShareTransport, &RadioTransport::streamReceived, this, [this](RadioTransportChannel channel, QByteArray data) {
         if (channel == RadioTransportChannel::Civ || channel == RadioTransportChannel::Scope) {
@@ -316,6 +318,7 @@ void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
     endpoint.username = username;
     endpoint.password = password;
     endpoint.options.insert(QStringLiteral("calledNumber"), calledNumber);
+    endpoint.options.insert(QStringLiteral("audioFormats"), audioFormats);
     wfShareTransport->connectTransport(endpoint);
 #endif
 }

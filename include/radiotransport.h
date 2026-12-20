@@ -16,15 +16,17 @@ enum class RadioTransportState {
 };
 Q_DECLARE_METATYPE(RadioTransportState)
 
+// The values are sent on the wire (radioTransportFrame): never renumber.
 enum class RadioTransportChannel {
-    Control,
-    Civ,
-    Cat,
-    AudioRx,
-    AudioTx,
-    Scope,
-    Discovery,
-    Unknown
+    Control = 0,
+    Civ = 1,
+    Cat = 2,
+    AudioRx = 3,
+    AudioTx = 4,
+    Scope = 5,
+    Discovery = 6,
+    Unknown = 7,
+    Session = 8     // wfshare session messages (wfShareProtocol)
 };
 Q_DECLARE_METATYPE(RadioTransportChannel)
 

@@ -162,7 +162,9 @@ QJsonObject McpHostWfview::connectionInfo()
                                {"port", int(p->wfSharePort)},
                                {"username", p->wfShareUsername},
                                {"password", Mcp::maskSecret(p->wfSharePassword)},
-                               {"calledNumber", p->wfShareCalledNumber}};
+                               {"calledNumber", p->wfShareCalledNumber},
+                               {"audioFormats", p->wfShareAudioFormats},
+                               {"call", wfShareCallJson()}};
 
     const rigCtlD *rigCtl = m_mc->rigCtl;
     d["rigctld"] = QJsonObject{{"enabled", p->enableRigCtlD},
@@ -196,6 +198,17 @@ QJsonObject McpHostWfview::connectionInfo()
                                   {"users", users}};
     }
     return d;
+}
+
+// Latest IAX call statistics from the rig thread, with their age.
+QJsonObject McpHostWfview::wfShareCallJson() const
+{
+    if (!m_mc || m_mc->m_wfShareStats.isEmpty())
+        return QJsonObject{{"active", false}};
+    QJsonObject call = QJsonObject::fromVariantMap(m_mc->m_wfShareStats);
+    call["active"] = m_mc->connStatus == MainController::connConnected && m_mc->prefs && m_mc->prefs->wfShareEnabled;
+    call["statsAgeMs"] = double(m_mc->m_wfShareStatsTime.msecsTo(QDateTime::currentDateTime()));
+    return call;
 }
 
 QJsonObject McpHostWfview::audioConfig()
@@ -236,6 +249,16 @@ QJsonObject McpHostWfview::audioConfig()
                                        {"txGainReduction", m_mc->m_txAudioGainReduction},
                                        {"rxProcessorInput", m_mc->m_rxAudioInputLevel},
                                        {"rxProcessorOutput", m_mc->m_rxAudioOutputLevel}};
+    if (p->wfShareEnabled) {
+        // The call's agreed format sets both the RX output and the microphone
+        // bridge; LAN codec settings do not apply.
+        d["wfshare"] = QJsonObject{{"formatsOffered", p->wfShareAudioFormats},
+                                   {"agreedFormat", m_mc->m_wfShareStats.value(QStringLiteral("audioFormat"),
+                                                                               QStringLiteral("none")).toString()},
+                                   {"micBridgeCodec", Mcp::codecName(m_mc->m_wfShareTxCodec)},
+                                   {"micBridgeSampleRate", double(m_mc->m_wfShareTxSampleRate)},
+                                   {"call", wfShareCallJson()}};
+    }
     d["txProcessing"] = QJsonObject{{"bypass", tx.bypass},
                                     {"compressor", tx.compEnabled},
                                     {"equalizer", tx.eqEnabled},

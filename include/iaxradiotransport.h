@@ -3,6 +3,8 @@
 
 #include "iaxclientsession.h"
 #include "radiotransport.h"
+#include "radiotransportframe.h"
+#include "wfshareprotocol.h"
 
 class IaxRadioTransport : public RadioTransport
 {
@@ -16,6 +18,9 @@ public:
     RadioTransportState state() const override;
 
     quint64 voiceFormat() const;
+    // The station's hello, once received on this call.
+    bool havePeerHello() const { return peerHelloReceived; }
+    wfShareProtocol::Hello peerHello() const { return stationHello; }
 
 signals:
     void iaxStatsChanged(IaxStats stats);
@@ -35,6 +40,10 @@ public slots:
 private:
     void startSession();
     void setState(RadioTransportState newState);
+    void sendMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable);
+    void handlePayload(const QByteArray &payload);
+    void handleSessionMessage(const QByteArray &payload);
+    void sendHello(int attempt);
 
     IaxClientSession session;
     RadioTransportEndpoint currentEndpoint;
@@ -44,6 +53,12 @@ private:
     int reconnectAttempts = 0;
     bool manualDisconnect = false;
     bool callAnswered = false;
+    radioTransportFrame::Encoder frameEncoder;
+    radioTransportFrame::Reassembler frameReassembler;
+    quint32 callGeneration = 0;   // ends hello retries from an earlier call
+    bool peerHelloReceived = false;
+    bool versionErrorReported = false;
+    wfShareProtocol::Hello stationHello;
 };
 
 #endif // IAXRADIOTRANSPORT_H

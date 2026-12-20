@@ -75,7 +75,8 @@ static const QStringList radioProfileKeys = {
     QStringLiteral("Experimental.WfSharePort"),
     QStringLiteral("Experimental.WfShareUsername"),
     QStringLiteral("Experimental.WfSharePassword"),
-    QStringLiteral("Experimental.WfShareCalledNumber")
+    QStringLiteral("Experimental.WfShareCalledNumber"),
+    QStringLiteral("Experimental.WfShareAudioFormats")
 };
 
 static QVariantMap shortcutToMap(const shortcutPreference& shortcut)
@@ -1543,6 +1544,7 @@ void SettingsController::load()
                                             settings->value("IaxPassword", defPrefs.wfSharePassword)).toString();
     prefs.wfShareCalledNumber = settings->value("WfShareCalledNumber",
                                                 settings->value("IaxCalledNumber", defPrefs.wfShareCalledNumber)).toString();
+    prefs.wfShareAudioFormats = settings->value("WfShareAudioFormats", defPrefs.wfShareAudioFormats).toString();
 #ifndef WFSHARE_SUPPORT
     // wfshare was not compiled in: never use it, but leave the stored setting alone.
     prefs.wfShareEnabled = false;
@@ -2151,6 +2153,7 @@ void SettingsController::save()
     settings->setValue("WfShareUsername", prefs.wfShareUsername);
     settings->setValue("WfSharePassword", prefs.wfSharePassword);
     settings->setValue("WfShareCalledNumber", prefs.wfShareCalledNumber);
+    settings->setValue("WfShareAudioFormats", prefs.wfShareAudioFormats);
     settings->endGroup();
 
     // Memory channels
@@ -2573,6 +2576,7 @@ void SettingsController::setDefPrefs()
     defPrefs.wfShareUsername.clear();
     defPrefs.wfSharePassword.clear();
     defPrefs.wfShareCalledNumber.clear();
+    defPrefs.wfShareAudioFormats = QStringLiteral("opus,slin16,slin,ulaw");
     defPrefs.enableUsbAudio = false;
     defPrefs.clusterUdpEnable = false;
     defPrefs.clusterTcpEnable = false;
@@ -3727,6 +3731,7 @@ void SettingsController::buildBindings()
     WF_STR("Experimental.WfShareUsername", prefs.wfShareUsername, [](){});
     WF_STR("Experimental.WfSharePassword", prefs.wfSharePassword, [](){});
     WF_STR("Experimental.WfShareCalledNumber", prefs.wfShareCalledNumber, [](){});
+    WF_STR("Experimental.WfShareAudioFormats", prefs.wfShareAudioFormats, [](){});
 
     // -------------------------
     // Radio Access group (RA)

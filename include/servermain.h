@@ -33,6 +33,7 @@
 #include "signal.h"
 #include "iaxclientsession.h"
 #include "radiotransportframe.h"
+#include "wfshareprotocol.h"
 
 #include <qserialportinfo.h>
 
@@ -209,6 +210,10 @@ private:
     void setServerToPrefs();
     void startWfShareStation();
     void flushWfShareTxBuffer();
+    void handleWfSharePayload(const QByteArray &payload);
+    void handleWfShareSessionMessage(const QByteArray &payload);
+    void sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable);
+    void sendWfShareHello();
     void ensureNativeServerRxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
     void stopNativeServerRxAudio(RIGCONFIG *radio);
     void ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
@@ -275,6 +280,7 @@ private:
         QString wfSharePassword;
         bool wfShareDirectEnabled;
         quint16 wfShareDirectPort;
+        QList<quint64> wfShareAudioFormats; // IAX formats offered, best first
     } prefs;
 
     preferences defPrefs;
@@ -307,10 +313,16 @@ private:
     IaxClientSession* wfShareStation = Q_NULLPTR;
     IaxClientSession* wfShareDirect = Q_NULLPTR;
     bool wfShareClientConnected = false;
-    bool wfShareClientHasSentCiv = false;
+    bool wfShareClientHasSentCiv = false;   // rig data flows once the client said hello or sent CI-V
+    bool wfShareHelloSent = false;
+    bool wfShareVersionErrorLogged = false;
+    radioTransportFrame::Encoder wfShareEncoder;
+    radioTransportFrame::Reassembler wfShareReassembler;
+    wfShareProtocol::Hello wfShareClientHello;
     quint32 wfShareRxFrames = 0;
     quint32 wfShareTxFrames = 0;
     quint64 wfShareVoiceFormat = 0;   // negotiated for the current call, 0 between calls
+    IaxStats wfShareStats;             // latest call statistics, for MCP
     quint32 wfShareVoiceRxSeq = 0;
     QTimer* wfShareTxFlushTimer = Q_NULLPTR;
     QByteArray wfShareTxBuffer;

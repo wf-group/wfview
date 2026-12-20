@@ -850,8 +850,10 @@ void servermain::sendWfShareAudio(const audioPacket &packet)
 
 void servermain::wfShareAudioCodec(quint8 *codec, quint32 *sampleRate) const
 {
-    // Before a call agrees a format, prepare for the preferred one (Opus).
-    if (!iax::voiceFormatToAudioCodec(wfShareVoiceFormat == 0 ? iax::FormatOpus : wfShareVoiceFormat,
+    // Before a call agrees a format, prepare for the preferred one.
+    const quint64 preferred = prefs.wfShareAudioFormats.isEmpty() ? iax::FormatOpus
+                                                                  : prefs.wfShareAudioFormats.first();
+    if (!iax::voiceFormatToAudioCodec(wfShareVoiceFormat == 0 ? preferred : wfShareVoiceFormat,
                                       codec, sampleRate)) {
         *codec = 0x40;
         *sampleRate = 16000;
@@ -991,6 +993,18 @@ void servermain::startWfShareStation()
     }
 
     wfShareStation = new IaxClientSession(this);
+    wfShareStation->setVoiceFormatPreference(prefs.wfShareAudioFormats);
+    wfShareStats = IaxStats();
+    connect(wfShareStation, &IaxClientSession::statsChanged, this, [this](const IaxStats &stats) {
+        wfShareStats = stats;
+    });
+    {
+        QStringList names;
+        for (const quint64 format : prefs.wfShareAudioFormats) {
+            names.append(iax::voiceFormatName(format));
+        }
+        qInfo(logSystem()).noquote() << QStringLiteral("wfshare station audio formats: %1").arg(names.join(QStringLiteral(", ")));
+    }
     wfShareTxFlushTimer = new QTimer(this);
     wfShareTxFlushTimer->setSingleShot(true);
     wfShareTxFlushTimer->setInterval(10);
@@ -1013,6 +1027,12 @@ void servermain::startWfShareStation()
     });
     connect(wfShareStation, &IaxClientSession::connectedChanged, this, [this](bool connected) {
         wfShareClientConnected = connected;
+        // Each call starts its frame numbering and hello exchange afresh.
+        wfShareEncoder.reset();
+        wfShareReassembler.reset();
+        wfShareHelloSent = false;
+        wfShareVersionErrorLogged = false;
+        wfShareClientHello = wfShareProtocol::Hello();
         if (!connected) {
             wfShareClientHasSentCiv = false;
             wfShareTxBuffer.clear();
@@ -1027,37 +1047,7 @@ void servermain::startWfShareStation()
                 Q_UNUSED(timestamp)
                 receiveWfShareVoice(payload, format);
             });
-    connect(wfShareStation, &IaxClientSession::payloadReceived, this, [this](const QByteArray &payload) {
-        radioTransportFrame::Frame frame;
-        if (radioTransportFrame::decode(payload, &frame) != radioTransportFrame::DecodeOk) {
-            qWarning(logSystem()) << "wfshare station received invalid transport frame";
-            return;
-        }
-
-        if (frame.channel != RadioTransportChannel::Civ) {
-            qDebug(logSystem()) << "wfshare station ignored unsupported channel" << int(frame.channel);
-            return;
-        }
-
-        wfShareRxFrames++;
-        wfShareClientHasSentCiv = true;
-        if (wfShareRxFrames <= 10 || wfShareRxFrames % 100 == 0) {
-            qDebug(logSystem()).noquote()
-                << QStringLiteral("wfshare station received CI-V frame %1 bytes %2")
-                       .arg(wfShareRxFrames)
-                       .arg(frame.payload.size());
-        }
-
-        if (serverConfig.rigs.isEmpty() || serverConfig.rigs.first()->rig == Q_NULLPTR) {
-            qWarning(logSystem()) << "wfshare station received CI-V data but no rig is available";
-            return;
-        }
-
-        RIGCONFIG *radio = serverConfig.rigs.first();
-        QMetaObject::invokeMethod(radio->rig, [radio, data = frame.payload]() {
-            radio->rig->dataFromServer(data);
-        }, Qt::QueuedConnection);
-    });
+    connect(wfShareStation, &IaxClientSession::payloadReceived, this, &servermain::handleWfSharePayload);
 
     for (RIGCONFIG *radio : serverConfig.rigs) {
         if (radio->rig == Q_NULLPTR) {
@@ -1088,8 +1078,7 @@ void servermain::startWfShareStation()
                                .arg(wfShareTxFrames)
                                .arg(frame.payload.size());
                 }
-                wfShareStation->sendPayload(radioTransportFrame::encode(frame),
-                                            frame.channel == RadioTransportChannel::Civ);
+                sendWfShareMessage(frame.channel, frame.payload, frame.channel == RadioTransportChannel::Civ);
             }
         });
 
@@ -1140,9 +1129,7 @@ void servermain::flushWfShareTxBuffer()
         return;
     }
 
-    radioTransportFrame::Frame frame;
-    frame.channel = RadioTransportChannel::Civ;
-    frame.payload = wfShareTxBuffer;
+    const QByteArray payload = wfShareTxBuffer;
     wfShareTxBuffer.clear();
 
     wfShareTxFrames++;
@@ -1150,9 +1137,119 @@ void servermain::flushWfShareTxBuffer()
         qDebug(logSystem()).noquote()
             << QStringLiteral("wfshare station sent CI-V frame %1 bytes %2")
                    .arg(wfShareTxFrames)
-                   .arg(frame.payload.size());
+                   .arg(payload.size());
     }
-    wfShareStation->sendPayload(radioTransportFrame::encode(frame), true);
+    sendWfShareMessage(RadioTransportChannel::Civ, payload, true);
+}
+
+void servermain::sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable)
+{
+    if (wfShareStation == Q_NULLPTR) {
+        return;
+    }
+    const QList<QByteArray> frames = wfShareEncoder.encodeMessage(channel, data);
+    for (const QByteArray &frame : frames) {
+        wfShareStation->sendPayload(frame, reliable);
+    }
+}
+
+void servermain::sendWfShareHello()
+{
+    if (wfShareHelloSent) {
+        return;
+    }
+    wfShareHelloSent = true;
+    wfShareProtocol::Hello hello;
+    hello.role = QStringLiteral("station");
+    hello.software = QStringLiteral("wfserver %1").arg(QStringLiteral(WFVIEW_VERSION));
+    if (!serverConfig.rigs.isEmpty() && serverConfig.rigs.first() != Q_NULLPTR) {
+        hello.radio = serverConfig.rigs.first()->modelName;
+    }
+    hello.features = wfShareProtocol::localFeatures();
+    hello.maxMessage = radioTransportFrame::defaultMaxMessage;
+    sendWfShareMessage(RadioTransportChannel::Session, wfShareProtocol::encodeHello(hello), true);
+}
+
+void servermain::handleWfSharePayload(const QByteArray &payload)
+{
+    radioTransportFrame::Reassembler::Message message;
+    switch (wfShareReassembler.push(payload, &message)) {
+    case radioTransportFrame::Reassembler::Pending:
+        return;
+    case radioTransportFrame::Reassembler::Dropped:
+        qDebug(logSystem()) << "wfshare station dropped a broken or unsupported message; dropped so far:"
+                            << wfShareReassembler.droppedMessages();
+        return;
+    case radioTransportFrame::Reassembler::Invalid:
+        if (wfShareReassembler.lastDecodeResult() == radioTransportFrame::DecodeUnsupportedVersion) {
+            if (!wfShareVersionErrorLogged) {
+                wfShareVersionErrorLogged = true;
+                qWarning(logSystem()).noquote()
+                    << QStringLiteral("wfshare station: the client uses transport frame version %1, this wfserver "
+                                      "uses version %2; update both to the same wfview release")
+                           .arg(wfShareReassembler.lastVersion())
+                           .arg(radioTransportFrame::version);
+            }
+        } else {
+            qWarning(logSystem()) << "wfshare station received an invalid transport frame";
+        }
+        return;
+    case radioTransportFrame::Reassembler::Complete:
+        break;
+    }
+
+    if (message.channel == RadioTransportChannel::Session) {
+        handleWfShareSessionMessage(message.payload);
+        return;
+    }
+    if (message.channel != RadioTransportChannel::Civ) {
+        qDebug(logSystem()) << "wfshare station ignored a message on channel" << message.channelByte;
+        return;
+    }
+
+    wfShareRxFrames++;
+    if (!wfShareClientHasSentCiv) {
+        // A client whose hello was lost: talk anyway.
+        wfShareClientHasSentCiv = true;
+        sendWfShareHello();
+    }
+    if (wfShareRxFrames <= 10 || wfShareRxFrames % 100 == 0) {
+        qDebug(logSystem()).noquote()
+            << QStringLiteral("wfshare station received CI-V frame %1 bytes %2")
+                   .arg(wfShareRxFrames)
+                   .arg(message.payload.size());
+    }
+
+    if (serverConfig.rigs.isEmpty() || serverConfig.rigs.first()->rig == Q_NULLPTR) {
+        qWarning(logSystem()) << "wfshare station received CI-V data but no rig is available";
+        return;
+    }
+
+    RIGCONFIG *radio = serverConfig.rigs.first();
+    QMetaObject::invokeMethod(radio->rig, [radio, data = message.payload]() {
+        radio->rig->dataFromServer(data);
+    }, Qt::QueuedConnection);
+}
+
+void servermain::handleWfShareSessionMessage(const QByteArray &payload)
+{
+    QString type;
+    QCborMap fields;
+    if (!wfShareProtocol::decodeMessage(payload, &type, &fields)) {
+        qWarning(logSystem()) << "wfshare station received an unreadable session message";
+        return;
+    }
+    if (type == wfShareProtocol::typeHello()) {
+        wfShareClientHello = wfShareProtocol::helloFromFields(fields);
+        qInfo(logSystem()).noquote() << QStringLiteral("wfshare client: %1")
+                                            .arg(wfShareProtocol::describeHello(wfShareClientHello));
+        wfShareClientHasSentCiv = true;
+        wfShareHelloSent = false;   // answer every hello: a repeat means ours may be lost
+        sendWfShareHello();
+        return;
+    }
+    // Message types from newer peers are ignored.
+    qDebug(logSystem()).noquote() << QStringLiteral("wfshare station ignored session message \"%1\"").arg(type);
 }
 
 
@@ -1426,6 +1523,12 @@ void servermain::loadSettings()
     prefs.wfSharePassword = settings->value("WfSharePassword", defPrefs.wfSharePassword).toString();
     prefs.wfShareDirectEnabled = settings->value("WfShareDirectEnabled", defPrefs.wfShareDirectEnabled).toBool();
     prefs.wfShareDirectPort = settings->value("WfShareDirectPort", defPrefs.wfShareDirectPort).toUInt();
+    // Which audio formats the station accepts, best first, e.g.
+    // "opus,slin16,slin,ulaw". Empty or unrecognised means all of them.
+    prefs.wfShareAudioFormats = iax::parseVoiceFormatList(settings->value("WfShareAudioFormats").toString());
+    if (prefs.wfShareAudioFormats.isEmpty()) {
+        prefs.wfShareAudioFormats = iax::defaultVoicePreference();
+    }
 
     serverConfig.users.clear();
 

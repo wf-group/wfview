@@ -4552,6 +4552,7 @@ void MainController::testWfShareConnection()
         finishSession();
     });
 
+    session->setVoiceFormatPreference(iax::parseVoiceFormatList(prefs->wfShareAudioFormats));
     session->connectToServer(host, port, username, password, calledNumber);
 #endif
 }
@@ -4991,6 +4992,7 @@ void MainController::openRigConnection()
                                   prefs->wfShareUsername.trimmed(),
                                   prefs->wfSharePassword,
                                   prefs->wfShareDirectMode ? QString() : prefs->wfShareCalledNumber.trimmed(),
+                                  prefs->wfShareAudioFormats,
                                   prefs->rxSetup,
                                   prefs->txSetup);
     }
@@ -5085,6 +5087,10 @@ void MainController::startRigConnection()
         connect(this, &MainController::sendLocalAudioVolume, rig, &rigCommander::setLocalAudioVolume);
         connect(this, &MainController::sendTxAudioToRig, rig, &rigCommander::receiveTxAudioData);
         connect(rig, &rigCommander::wfShareAudioFormat, this, &MainController::setWfShareTxAudioFormat);
+        connect(rig, &rigCommander::wfShareCallStats, this, [this](const QVariantMap &stats) {
+            m_wfShareStats = stats;
+            m_wfShareStatsTime = QDateTime::currentDateTime();
+        });
 
         // This is the signal from rigCommander that we are connected and ready to start model detection.
         connect(rig, &rigCommander::commReady, this, &MainController::receiveCommReady);

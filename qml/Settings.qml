@@ -305,6 +305,24 @@ ApplicationWindow {
     function wfShareSelected() {
         return MainController.wfShareAvailable && optBool("Experimental.WfShareEnabled", false)
     }
+    // wfshare audio formats, stored best first as "opus,slin16,slin,ulaw".
+    readonly property var wfShareFormatOrder: ["opus", "slin16", "slin", "ulaw"]
+    function wfShareFormats() {
+        const text = controller && controller.options["Experimental.WfShareAudioFormats"] !== undefined
+                ? String(controller.options["Experimental.WfShareAudioFormats"]) : ""
+        const list = text.split(",").map(s => s.trim().toLowerCase())
+                         .filter(s => wfShareFormatOrder.indexOf(s) >= 0)
+        return list.length > 0 ? list : wfShareFormatOrder
+    }
+    // Returns false (and changes nothing) when that would leave no format.
+    function setWfShareFormat(key, enabled) {
+        const current = wfShareFormats()
+        const list = wfShareFormatOrder.filter(k => k === key ? enabled : current.indexOf(k) >= 0)
+        if (list.length === 0 || !controller)
+            return false
+        controller.setOption("Experimental.WfShareAudioFormats", list.join(","))
+        return true
+    }
     function lanSelected() {
         return optBool("LAN.EnableLAN", false) && !wfShareSelected()
     }
@@ -1470,6 +1488,35 @@ ApplicationWindow {
                                     onEditingFinished: if (controller) controller.setOption("Experimental.WfShareCalledNumber", text.trim())
                                 }
                                 Label { text: wfShareDirectCheck.checked ? qsTr("Not used in direct mode") : qsTr("The station to call") }
+
+                                Label { text: qsTr("Audio formats") }
+                                Flow {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Repeater {
+                                        model: [
+                                            { key: "opus", label: qsTr("Opus") },
+                                            { key: "slin16", label: qsTr("PCM 16 kHz") },
+                                            { key: "slin", label: qsTr("PCM 8 kHz") },
+                                            { key: "ulaw", label: qsTr("µ-law") }
+                                        ]
+                                        CheckBox {
+                                            required property var modelData
+                                            text: modelData.label
+                                            Accessible.name: "wfshare audio format " + modelData.label
+                                            checked: wfShareFormats().indexOf(modelData.key) >= 0
+                                            onClicked: {
+                                                setWfShareFormat(modelData.key, checked)
+                                                checked = Qt.binding(() => wfShareFormats().indexOf(modelData.key) >= 0)
+                                            }
+                                        }
+                                    }
+                                }
+                                Label {
+                                    Layout.maximumWidth: 260
+                                    text: qsTr("Offered best first. Untick any the PBX cannot carry (Opus needs codec_opus in Asterisk).")
+                                    wrapMode: Text.WordWrap
+                                }
 
                                 RowLayout {
                                     Layout.columnSpan: 3

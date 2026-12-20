@@ -33,5 +33,7 @@ public:
     McpHostResult setServerUserAccess(const QString &username, const QString &access, bool save) override;
 
 private:
+    QJsonObject wfShareCallJson() const;
+
     QPointer<MainController> m_mc;
 };

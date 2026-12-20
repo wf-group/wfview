@@ -419,7 +419,7 @@ signals:
     void sendSerialCommSetup(rigTypedef rigList, quint16 rigCivAddr, QString rigSerialPort, quint32 rigBaudRate,QString vsp, bool vspUseQueue, quint16 tcp, quint8 wf);
     void sendNetworkCommSetup(rigTypedef rigList, quint16 rigCivAddr, udpPreferences prefs, audioSetup rxSetup, audioSetup txSetup, QString vsp, bool vspUseQueue, quint16 tcp);
     void sendWfShareCommSetup(rigTypedef rigList, quint16 rigCivAddr, QString host, quint16 port,
-                              QString username, QString password, QString calledNumber,
+                              QString username, QString password, QString calledNumber, QString audioFormats,
                               audioSetup rxSetup, audioSetup txSetup);
     void sendCloseComm();
     void sendLocalAudioVolume(quint8 level);
@@ -730,6 +730,9 @@ private:
     // wfshare microphone format, set from the call's negotiated IAX format.
     quint8 m_wfShareTxCodec = 0x40;
     quint32 m_wfShareTxSampleRate = 16000;
+    // Latest wfshare IAX call statistics from the rig thread, for MCP.
+    QVariantMap m_wfShareStats;
+    QDateTime m_wfShareStatsTime;
     QThread* usbTxInputThread = nullptr;
     audioHandlerBase* usbRadioTxAudio = nullptr;
     QThread* usbRadioTxThread = nullptr;

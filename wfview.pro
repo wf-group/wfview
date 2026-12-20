@@ -494,10 +494,12 @@ contains(CONFIG, wfshare) {
     DEFINES += WFSHARE_SUPPORT
     SOURCES += \
         src/iaxclientsession.cpp \
-        src/iaxradiotransport.cpp
+        src/iaxradiotransport.cpp \
+        src/wfshareprotocol.cpp
     HEADERS += \
         include/iaxclientsession.h \
-        include/iaxradiotransport.h
+        include/iaxradiotransport.h \
+        include/wfshareprotocol.h
 }
 
 

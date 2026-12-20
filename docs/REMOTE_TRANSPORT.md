@@ -87,8 +87,24 @@ The audio format is agreed per call. The caller offers, best first:
 | Format | IAX format bit | wfview codec |
 |---|---|---|
 | Opus | `1<<34` (`opus`) | Opus, 1 channel, 16 kHz |
-| 16-bit linear | `1<<15` (`slin16`) | LPCM 16-bit, 1 channel, 16 kHz |
+| 16-bit linear, 16 kHz | `1<<15` (`slin16`) | LPCM 16-bit, 1 channel, 16 kHz |
+| 16-bit linear, 8 kHz | `1<<6` (`slin`) | LPCM 16-bit, 1 channel, 8 kHz |
 | µ-law | `1<<2` (`ulaw`) | µ-law, 1 channel, 8 kHz |
+
+8 kHz `slin` is big-endian on the wire (Asterisk swaps it); wfview converts
+it to and from its little-endian LPCM. `slin16` is sent as is. In `allow=`
+lines the 8 kHz format is `slin`; `core show translation` labels it `slin8`.
+
+Which formats are offered is a setting on each end, kept in the order above:
+
+- wfview: *Audio formats* in the wfshare section of Radio Access (stored as
+  `Experimental/WfShareAudioFormats`).
+- wfserver: `WfShareAudioFormats` in the `[Server]` section, for example
+  `WfShareAudioFormats=slin,ulaw`. Empty or missing means all four. The
+  station logs the list at startup ("wfshare station audio formats").
+
+The PBX's `allow=` lists still decide what each leg may use; the setting is
+for leaving out a format that the PBX accepts but cannot carry (see below).
 
 The answering side (the wfshare station, or wfserver in direct mode) keeps
 the caller's preferred format if it supports it, so the PBX passes audio
@@ -105,8 +121,12 @@ the station's peer, in the same order on both:
 disallow=all
 allow=opus
 allow=slin16
+allow=slin
 allow=ulaw
 ```
+
+On a PBX with only the standard 8 kHz codec modules, `slin` (better than
+µ-law, 128 kbit/s each way) and `ulaw` are the formats to allow.
 
 If the two legs end up with different formats, Asterisk transcodes between
 them, which needs a codec module for each (`core show translation`); Opus
@@ -143,10 +163,70 @@ Kenwood/Yaesu CAT bytes should be carried on `Cat`. The relay layer should not
 parse, rewrite, or coalesce radio commands; it should only preserve ordering
 for stream-like channels and packet boundaries for datagram-like channels.
 
-The initial wfview payload frame is implemented in
-`radioTransportFrame::encode()`/`decode()`. It carries a magic/version marker,
-transport channel, sequence number, and opaque payload bytes. This is the frame
-that should be carried inside the eventual relay call.
+Each message travels in one or more wfview transport frames
+(`radioTransportFrame`, version 2), base64-encoded in IAX text frames with
+the prefix `WFVIEW-DATA:`. IAX acknowledges, resends and orders text frames,
+so frames arrive complete and in order, or the call ends.
+
+### Transport frame (version 2)
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | magic `WFRT` |
+| 4 | 1 | version, 2 |
+| 5 | 1 | header length: 12 plus the extensions |
+| 6 | 1 | flags: `0x01` more fragments follow, `0x02` continues an earlier fragment |
+| 7 | 1 | channel (`RadioTransportChannel`: 1 CI-V, 2 CAT, 5 scope, 8 session) |
+| 8 | 2 | sequence, big-endian, counts frames per channel |
+| 10 | 2 | payload length, big-endian |
+| 12 | … | header extensions: type (1 byte), length (1 byte), value |
+| header length | … | payload |
+
+Messages over 900 bytes are split into fragments, which keeps each UDP
+datagram under about 1270 bytes. The receiver joins them per channel, up to
+256 KiB, and discards a message with a missing fragment (`Encoder`,
+`Reassembler`).
+
+### Session messages
+
+The session channel carries messages for wfshare itself, separate from the
+radio's data (`wfShareProtocol`). Each message is a CBOR map with a `type`
+string. When a call is up, the client sends `hello`; the station answers with
+its own and only then sends radio data. The client sends hello again after 3
+and 6 seconds if no answer came, in case the PBX lost it while joining the
+call; a station that receives CI-V before any hello answers too.
+
+`hello` fields:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `protocol` | integer | session rules version, 2 |
+| `role` | string | `client` or `station` |
+| `software` | string | e.g. `wfview v3.0`, `wfserver v3.0` |
+| `radio` | string | station only: the radio's model |
+| `features` | array of strings | optional things this side understands; today `fragments` |
+| `maxMessage` | integer | largest message it accepts, in bytes |
+
+Both sides log the other's hello ("wfshare station: …", "wfshare client: …").
+
+### Extending the protocol
+
+The format is meant to grow without breaking older builds:
+
+- **New kinds of data** get a new channel number. Receivers ignore channels
+  they do not know.
+- **New session messages** get a new `type`; **new fields** go into an
+  existing message. Receivers ignore types and fields they do not know. Never
+  change the meaning or type of an existing field.
+- **Optional behaviour** is announced as a string in hello's `features`. Send
+  something optional only if the other side listed it.
+- **New per-frame information** goes in a header extension. Receivers skip
+  extension types they do not know, unless the type has bit `0x80` set
+  ("must understand"), in which case they drop the frame. Use that bit only
+  when misreading the frame would be worse than losing it.
+- **The version byte** changes only if the 12-byte fixed header must change.
+  A peer with another version is reported clearly ("update both to the same
+  wfview release") rather than misread.
 
 `IaxRadioTransport` provides the current low-level Asterisk/IAX implementation
 used by wfshare.

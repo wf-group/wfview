@@ -6,6 +6,7 @@
 #include <QtEndian>
 
 #include <cstring>
+#include <utility>
 
 namespace {
 constexpr int fullFrameHeaderSize = 12;
@@ -211,6 +212,7 @@ QString iax::voiceFormatName(quint64 format)
     switch (format) {
     case FormatOpus: return QStringLiteral("Opus 16 kHz");
     case FormatSlin16: return QStringLiteral("16-bit PCM 16 kHz");
+    case FormatSlin: return QStringLiteral("16-bit PCM 8 kHz");
     case FormatUlaw: return QStringLiteral("µ-law 8 kHz");
     case 0: return QStringLiteral("none");
     default: return QStringLiteral("format 0x%1").arg(format, 0, 16);
@@ -227,6 +229,7 @@ bool iax::voiceFormatToAudioCodec(quint64 format, quint8 *codec, quint32 *sample
     // host's order, which on every current Asterisk platform is little-endian,
     // the same as wfview's LPCM.
     case FormatSlin16: c = 0x04; rate = 16000; break;
+    case FormatSlin: c = 0x04; rate = 8000; break;      // byte-swapped by voicePayloadWireOrder()
     case FormatUlaw: c = 0x01; rate = 8000; break;
     default: return false;
     }
@@ -240,8 +243,91 @@ quint32 iax::voicePayloadDurationMs(quint64 format, int payloadBytes)
     switch (format) {
     case FormatUlaw: return quint32(qMax(1, payloadBytes / 8));      // 8 samples per ms, 1 byte each
     case FormatSlin16: return quint32(qMax(1, payloadBytes / 32));   // 16 samples per ms, 2 bytes each
+    case FormatSlin: return quint32(qMax(1, payloadBytes / 16));     // 8 samples per ms, 2 bytes each
     default: return 20;                                               // wfview sends 20 ms Opus frames
     }
+}
+
+QByteArray iax::voicePayloadWireOrder(quint64 format, const QByteArray &payload)
+{
+    if (format != FormatSlin) {
+        return payload;
+    }
+    QByteArray swapped(payload);
+    char *data = swapped.data();
+    for (int i = 0; i + 1 < swapped.size(); i += 2) {
+        std::swap(data[i], data[i + 1]);
+    }
+    return swapped;
+}
+
+QList<quint64> iax::defaultVoicePreference()
+{
+    return {FormatOpus, FormatSlin16, FormatSlin, FormatUlaw};
+}
+
+QString iax::voiceFormatKey(quint64 format)
+{
+    switch (format) {
+    case FormatOpus: return QStringLiteral("opus");
+    case FormatSlin16: return QStringLiteral("slin16");
+    case FormatSlin: return QStringLiteral("slin");
+    case FormatUlaw: return QStringLiteral("ulaw");
+    default: return QString();
+    }
+}
+
+QList<quint64> iax::parseVoiceFormatList(const QString &text)
+{
+    QList<quint64> formats;
+    const QStringList keys = text.split(QLatin1Char(','), Qt::SkipEmptyParts);
+    for (const QString &rawKey : keys) {
+        const QString key = rawKey.trimmed().toLower();
+        for (const quint64 format : defaultVoicePreference()) {
+            if (voiceFormatKey(format) == key && !formats.contains(format)) {
+                formats.append(format);
+            }
+        }
+    }
+    return formats;
+}
+
+QString iax::voiceFormatListToString(const QList<quint64> &formats)
+{
+    QStringList keys;
+    for (const quint64 format : formats) {
+        const QString key = voiceFormatKey(format);
+        if (!key.isEmpty()) {
+            keys.append(key);
+        }
+    }
+    return keys.join(QLatin1Char(','));
+}
+
+QVariantMap iax::statsToVariantMap(const IaxStats &stats)
+{
+    return {
+        {QStringLiteral("audioFormat"), voiceFormatName(stats.voiceFormat)},
+        {QStringLiteral("lagMs"), stats.lagMs},
+        {QStringLiteral("voiceFramesTx"), stats.voiceFramesTx},
+        {QStringLiteral("voiceFramesRx"), stats.voiceFramesRx},
+        {QStringLiteral("voiceGapsRx"), stats.voiceGapsRx},
+        {QStringLiteral("voiceLateRx"), stats.voiceLateRx},
+        {QStringLiteral("voiceTxResyncs"), stats.voiceTxResyncs},
+        {QStringLiteral("fullFramesTx"), stats.fullFramesTx},
+        {QStringLiteral("fullFramesRx"), stats.fullFramesRx},
+        {QStringLiteral("miniFramesTx"), stats.miniFramesTx},
+        {QStringLiteral("miniFramesRx"), stats.miniFramesRx},
+        {QStringLiteral("textFramesTx"), stats.textFramesTx},
+        {QStringLiteral("textFramesRx"), stats.textFramesRx},
+        {QStringLiteral("retries"), stats.retries},
+        {QStringLiteral("seqGaps"), stats.oSeqnoGaps},
+        {QStringLiteral("duplicatesRx"), stats.duplicateFramesRx},
+        {QStringLiteral("vnaksTx"), stats.vnaksTx},
+        {QStringLiteral("vnaksRx"), stats.vnaksRx},
+        {QStringLiteral("pendingFullFrames"), stats.pendingFullFrames},
+        {QStringLiteral("invalidFrames"), stats.invalidIaxFrames},
+    };
 }
 
 IaxClientSession::IaxClientSession(QObject *parent) :
@@ -514,12 +600,13 @@ void IaxClientSession::sendVoice(const QByteArray &payload, quint32 durationMs)
         frame.incomingSeq = incomingSeq;
         frame.type = iax::FrameType::Voice;
         frame.subclass = iax::compressVoiceSubclass(currentVoiceFormat);
-        frame.payload = payload;
+        frame.payload = iax::voicePayloadWireOrder(currentVoiceFormat, payload);
         sendFullFrame(frame, true);
         lastFullVoiceTxTs = ts;
         lastVoiceTxFormat = currentVoiceFormat;
     } else {
-        socket.writeDatagram(iax::encodeMiniFrame(callNumber, quint16(ts & 0xffff), payload),
+        socket.writeDatagram(iax::encodeMiniFrame(callNumber, quint16(ts & 0xffff),
+                                                  iax::voicePayloadWireOrder(currentVoiceFormat, payload)),
                              remoteAddress, remotePort);
         stats.miniFramesTx++;
     }
@@ -536,7 +623,7 @@ quint64 IaxClientSession::voiceFormat() const
 
 void IaxClientSession::setVoiceFormatPreference(const QList<quint64> &preference)
 {
-    voicePreference = preference;
+    voicePreference = preference.isEmpty() ? iax::defaultVoicePreference() : preference;
 }
 
 void IaxClientSession::setVoiceFormat(quint64 format)
@@ -588,7 +675,7 @@ void IaxClientSession::handleVoiceFrame(const QByteArray &payload, quint64 forma
     lastVoiceRxTs = fullTimestamp;
     lastVoiceRxDuration = iax::voicePayloadDurationMs(format, payload.size());
     stats.voiceFramesRx++;
-    emit voiceReceived(payload, format, fullTimestamp);
+    emit voiceReceived(iax::voicePayloadWireOrder(format, payload), format, fullTimestamp);
 }
 
 void IaxClientSession::readPendingDatagrams()

@@ -1009,6 +1009,10 @@ int run(const QString& settingsFile)
     s->setValue("WfShareDirectEnabled", wfShareDirectEnabled);
     s->setValue("WfShareDirectPort", wfShareDirectPort);
     s->remove("WfShareStationId");
+    if (!s->contains("WfShareAudioFormats")) {
+        // Audio formats the station accepts, best first; remove any the PBX cannot carry.
+        s->setValue("WfShareAudioFormats", QStringLiteral("opus,slin16,slin,ulaw"));
+    }
 
     if (replaceAll) {
         s->beginWriteArray("Users");
