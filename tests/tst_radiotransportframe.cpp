@@ -280,6 +280,7 @@ void RadioTransportFrameTest::helloRoundTrips()
     wfShareProtocol::Hello in;
     in.role = QStringLiteral("station");
     in.software = QStringLiteral("wfserver v3.0");
+    in.manufacturer = QStringLiteral("Icom");
     in.radio = QStringLiteral("IC-9700");
     in.features = {QStringLiteral("fragments"), QStringLiteral("future-thing")};
     in.maxMessage = 262144;
@@ -292,11 +293,12 @@ void RadioTransportFrameTest::helloRoundTrips()
     QCOMPARE(out.protocol, wfShareProtocol::protocolVersion);
     QCOMPARE(out.role, in.role);
     QCOMPARE(out.software, in.software);
+    QCOMPARE(out.manufacturer, in.manufacturer);
     QCOMPARE(out.radio, in.radio);
     QCOMPARE(out.features, in.features);
     QCOMPARE(out.maxMessage, in.maxMessage);
     QCOMPARE(wfShareProtocol::describeHello(out),
-             QStringLiteral("wfserver v3.0 (station, IC-9700), protocol 2, features: fragments, future-thing"));
+             QStringLiteral("wfserver v3.0 (station, Icom IC-9700), protocol 2, features: fragments, future-thing"));
 }
 
 void RadioTransportFrameTest::sessionMessagesIgnoreUnknownFields()

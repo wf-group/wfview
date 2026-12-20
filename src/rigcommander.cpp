@@ -5,6 +5,9 @@
 #include "logcategories.h"
 #include "printhex.h"
 #include "mcphooks.h"
+#ifdef WFSHARE_SUPPORT
+#include "wfshareclient.h"
+#endif
 
 #include <utility>
 
@@ -112,6 +115,55 @@ void rigCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigC
     Q_UNUSED(rxSetup)
     Q_UNUSED(txSetup)
     qWarning(logRig()) << "commSetup() (wfshare) not implemented by rig type";
+}
+
+WfShareClient *rigCommander::createWfShareClient(RadioTransportChannel rigChannel, const audioSetup &rxSetup)
+{
+#ifdef WFSHARE_SUPPORT
+    closeWfShareClient();
+    wfShare = new WfShareClient(rigChannel, rxSetup, this);
+    wfShare->setRxAudioGate([this]() { return haveRigCaps; });
+    connect(wfShare, &WfShareClient::errorOccurred, this, [this](const QString &message) {
+        handlePortError(errorType(true, QStringLiteral("wfshare"), message));
+    });
+    connect(wfShare, &WfShareClient::statusUpdate, this, &rigCommander::haveStatusUpdate);
+    connect(wfShare, &WfShareClient::callStats, this, &rigCommander::wfShareCallStats);
+    connect(wfShare, &WfShareClient::audioFormatChanged, this, &rigCommander::wfShareAudioFormat);
+    connect(wfShare, &WfShareClient::rxAudio, this, &rigCommander::receiveAudioData);
+    return wfShare;
+#else
+    Q_UNUSED(rigChannel)
+    Q_UNUSED(rxSetup)
+    return nullptr;
+#endif
+}
+
+void rigCommander::closeWfShareClient()
+{
+#ifdef WFSHARE_SUPPORT
+    if (wfShare != nullptr) {
+        disconnect(wfShare, nullptr, this, nullptr);
+        disconnect(this, nullptr, wfShare, nullptr);
+        delete wfShare; // ends the call and stops its audio
+        wfShare = nullptr;
+    }
+#endif
+}
+
+bool rigCommander::sendWfShareTxAudio(const audioPacket &packet)
+{
+#ifdef WFSHARE_SUPPORT
+    if (wfShare == nullptr) {
+        return false;
+    }
+    if (wfShare->isConnected() && haveRigCaps && rigCaps.hasTransmit) {
+        wfShare->sendTxAudio(packet);
+    }
+    return true;
+#else
+    Q_UNUSED(packet)
+    return false;
+#endif
 }
 
 void rigCommander::closeComm()
@@ -244,6 +296,16 @@ queuePriority rigCommander::externalCommandPriority(funcs func) const
     }
 
     return priorityImmediate;
+}
+
+void rigCommander::setLocalAudioVolume(quint8 level)
+{
+    emit haveSetVolume(level);
+#ifdef WFSHARE_SUPPORT
+    if (wfShare != nullptr) {
+        wfShare->setLocalVolume(level);
+    }
+#endif
 }
 
 void rigCommander::receiveTxAudioData(const audioPacket &packet)

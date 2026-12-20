@@ -199,7 +199,7 @@ radio's data (`wfShareProtocol`). Each message is a CBOR map with a `type`
 string. When a call is up, the client sends `hello`; the station answers with
 its own and only then sends radio data. The client sends hello again after 3
 and 6 seconds if no answer came, in case the PBX lost it while joining the
-call; a station that receives CI-V before any hello answers too.
+call; a station that receives radio data before any hello answers too.
 
 `hello` fields:
 
@@ -208,11 +208,16 @@ call; a station that receives CI-V before any hello answers too.
 | `protocol` | integer | session rules version, 2 |
 | `role` | string | `client` or `station` |
 | `software` | string | e.g. `wfview v3.0`, `wfserver v3.0` |
+| `manufacturer` | string | `Icom`, `Kenwood` or `Yaesu`: the station's radio, or the make the client is set up for |
 | `radio` | string | station only: the radio's model |
 | `features` | array of strings | optional things this side understands; today `fragments` |
 | `maxMessage` | integer | largest message it accepts, in bytes |
 
 Both sides log the other's hello ("wfshare station: …", "wfshare client: …").
+A client whose radio manufacturer setting differs from the station's
+`manufacturer` hangs up with an error, so calling the wrong station does not
+send one make's commands to another's radio. The station logs the mismatch.
+Either side leaves the check out when the other sent no `manufacturer`.
 
 ### Extending the protocol
 
@@ -249,8 +254,20 @@ WfShareUsername=50001
 WfSharePassword=secret
 ```
 
-wfserver relays CI-V and scope frames to and from the radio, and audio as
-described in "wfshare audio" above.
+wfserver relays the radio's data to and from the client, and audio as
+described in "wfshare audio" above:
+
+- Icom: complete CI-V frames on the `Civ` channel; scope frames (command 0x27
+  0x00) on `Scope`.
+- Kenwood and Yaesu: CAT on the `Cat` channel, sent as everything received up
+  to the last `;`. Kenwood scope data is CAT, so it travels on `Cat` too.
+- Yaesu scope: the 4 KiB blocks read from the radio's SPI port go on `Scope`,
+  at most five a second, since each is five fragments.
+
+`Civ` and `Cat` are sent reliably; `Scope` is not, as the next frame replaces a
+lost one. The station radio must be on a serial port. On the client, Kenwood
+and Yaesu use the call as if it were that serial port (`WfShareRigPort`), so
+their command code is the same as for a radio on USB.
 
 This keeps the existing commanders usable with both direct and relayed
 connections. The commander asks the transport to send CAT/CI-V/audio/scope

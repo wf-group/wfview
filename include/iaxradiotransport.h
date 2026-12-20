@@ -21,12 +21,15 @@ public:
     // The station's hello, once received on this call.
     bool havePeerHello() const { return peerHelloReceived; }
     wfShareProtocol::Hello peerHello() const { return stationHello; }
+    // The make of radio this client expects, sent in its hello.
+    void setManufacturer(const QString &name) { manufacturer = name; }
 
 signals:
     void iaxStatsChanged(IaxStats stats);
     // Audio travels in IAX voice frames, not through streamReceived().
     void voiceFormatChanged(quint64 format);
     void voiceReceived(QByteArray payload, quint64 format, quint32 timestamp);
+    void stationHelloReceived(const wfShareProtocol::Hello &hello);
 
 public slots:
     void connectTransport(const RadioTransportEndpoint &endpoint) override;
@@ -59,6 +62,7 @@ private:
     bool peerHelloReceived = false;
     bool versionErrorReported = false;
     wfShareProtocol::Hello stationHello;
+    QString manufacturer;
 };
 
 #endif // IAXRADIOTRANSPORT_H

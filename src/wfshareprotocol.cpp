@@ -38,6 +38,9 @@ QByteArray wfShareProtocol::encodeHello(const Hello &hello)
     fields.insert(QStringLiteral("protocol"), hello.protocol);
     fields.insert(QStringLiteral("role"), hello.role);
     fields.insert(QStringLiteral("software"), hello.software);
+    if (!hello.manufacturer.isEmpty()) {
+        fields.insert(QStringLiteral("manufacturer"), hello.manufacturer);
+    }
     if (!hello.radio.isEmpty()) {
         fields.insert(QStringLiteral("radio"), hello.radio);
     }
@@ -54,6 +57,7 @@ wfShareProtocol::Hello wfShareProtocol::helloFromFields(const QCborMap &fields)
     hello.protocol = int(fields.value(QStringLiteral("protocol")).toInteger(0));
     hello.role = fields.value(QStringLiteral("role")).toString();
     hello.software = fields.value(QStringLiteral("software")).toString();
+    hello.manufacturer = fields.value(QStringLiteral("manufacturer")).toString();
     hello.radio = fields.value(QStringLiteral("radio")).toString();
     hello.maxMessage = int(fields.value(QStringLiteral("maxMessage")).toInteger(0));
     hello.features.clear();
@@ -72,8 +76,9 @@ QString wfShareProtocol::describeHello(const Hello &hello)
     if (!hello.role.isEmpty()) {
         about.append(hello.role);
     }
-    if (!hello.radio.isEmpty()) {
-        about.append(hello.radio);
+    const QString radio = QStringList{hello.manufacturer, hello.radio}.join(QLatin1Char(' ')).trimmed();
+    if (!radio.isEmpty()) {
+        about.append(radio);
     }
     return QStringLiteral("%1%2, protocol %3, features: %4")
         .arg(hello.software.isEmpty() ? QStringLiteral("unknown software") : hello.software)

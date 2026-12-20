@@ -113,6 +113,7 @@ void IaxRadioTransport::sendHello(int attempt)
     }
     wfShareProtocol::Hello hello;
     hello.role = QStringLiteral("client");
+    hello.manufacturer = manufacturer;
     hello.software = QStringLiteral("wfview %1").arg(QStringLiteral(WFVIEW_VERSION));
     hello.features = wfShareProtocol::localFeatures();
     hello.maxMessage = radioTransportFrame::defaultMaxMessage;
@@ -142,6 +143,7 @@ void IaxRadioTransport::handleSessionMessage(const QByteArray &payload)
         peerHelloReceived = true;
         qInfo(logRig()).noquote() << QStringLiteral("wfshare station: %1")
                                          .arg(wfShareProtocol::describeHello(stationHello));
+        emit stationHelloReceived(stationHello);
         return;
     }
     // Message types from newer peers are ignored.

@@ -99,6 +99,9 @@
 #include "logcategories.h"
 #include "LoggingController.h"
 #include "McpController.h"
+#ifdef WFSHARE_SUPPORT
+#include "iaxclientsession.h"
+#endif
 #endif
 
 bool debugMode=false;

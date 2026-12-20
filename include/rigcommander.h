@@ -16,6 +16,7 @@
 #include "freqmemory.h"
 #include "tcpserver.h"
 #include "cachingqueue.h"
+#include "radiotransport.h"
 
 // This file figures out what to send to the comm and also
 // parses returns into useful things.
@@ -66,7 +67,7 @@ public slots:
     virtual void wfShareCommSetup(rigTypedef rigList, quint16 rigCivAddr, QString host, quint16 port,
                                   QString username, QString password, QString calledNumber, QString audioFormats,
                                   audioSetup rxSetup, audioSetup txSetup);
-    virtual void setLocalAudioVolume(quint8 level) { emit haveSetVolume(level); }
+    virtual void setLocalAudioVolume(quint8 level);
     virtual void closeComm();
 
     virtual void setPTTType(pttType_t ptt);
@@ -175,6 +176,19 @@ protected:
     commandErrorType lastCommand;
     double specTime=10; // Reasonable defaults until we have proper values
     double wfTime=10;
+
+    // wfshare: the client end of a remote call (builds with WFSHARE_SUPPORT;
+    // otherwise createWfShareClient() returns nullptr). It makes the client
+    // and connects what every commander shares: errors, status, call
+    // statistics, the audio format for the microphone, and receive audio
+    // (held back until the radio is known). The commander then connects
+    // rigDataReceived and callConnected, and calls connectToStation().
+    class WfShareClient *wfShare = nullptr;
+    WfShareClient *createWfShareClient(RadioTransportChannel rigChannel, const audioSetup &rxSetup);
+    void closeWfShareClient();
+    // Sends microphone audio over wfshare when a call is up and the radio
+    // can transmit; false when there is no wfshare call.
+    bool sendWfShareTxAudio(const audioPacket &packet);
 
 private:
     // rigCommander should have no private vars as it is only ever subclassed.

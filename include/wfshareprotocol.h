@@ -27,6 +27,7 @@ struct Hello {
     int protocol = protocolVersion;
     QString role;          // "client" or "station"
     QString software;      // e.g. "wfview v3.0"
+    QString manufacturer;  // the radio's make: "Icom", "Kenwood" or "Yaesu"
     QString radio;         // station: the radio's model, if known
     QStringList features;  // optional things this side understands
     int maxMessage = 0;    // largest reassembled message accepted, 0 = unknown
@@ -38,7 +39,7 @@ bool decodeMessage(const QByteArray &payload, QString *type, QCborMap *fields);
 
 QByteArray encodeHello(const Hello &hello);
 Hello helloFromFields(const QCborMap &fields);
-// One line for logs: "wfserver v3.0 (station, IC-9700), protocol 2, features: ...".
+// One line for logs: "wfserver v3.0 (station, Icom IC-9700), protocol 2, features: ...".
 QString describeHello(const Hello &hello);
 
 // Features this build supports, for its hello.

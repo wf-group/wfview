@@ -1,4 +1,7 @@
 #include "kenwoodcommander.h"
+#ifdef WFSHARE_SUPPORT
+#include "wfshareclient.h"
+#endif
 #include <QDebug>
 
 #include "rigidentities.h"
@@ -47,6 +50,7 @@ kenwoodCommander::~kenwoodCommander()
     qInfo(logRig()) << "closing instance of kenwoodCommander()";
 
     stopRtpAudio();
+    closeWfShareClient();
 
     emit requestRadioSelection(QList<radio_cap_packet>()); // Remove radio list.
 
@@ -130,6 +134,55 @@ void kenwoodCommander::networkCommSetup(QHash<quint16,rigInfo> rigList, quint16 
 
     // Run setup common to all rig types    
     commonSetup();
+}
+
+void kenwoodCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigCivAddr, QString host,
+                                        quint16 hostPort, QString username, QString password, QString calledNumber,
+                                        QString audioFormats, audioSetup rxSetup, audioSetup txSetup)
+{
+#ifndef WFSHARE_SUPPORT
+    rigCommander::wfShareCommSetup(rigList, rigCivAddr, host, hostPort, username, password,
+                                   calledNumber, audioFormats, rxSetup, txSetup);
+#else
+    // A wfshare station drives its radio over USB, so this end behaves as
+    // if the radio were on a serial port: the call stands in for the port.
+    Q_UNUSED(txSetup) // the microphone is opened by MainController
+    this->rigList = rigList;
+    this->rigCivAddr = rigCivAddr;
+    this->vsp = QStringLiteral("none");
+    this->vspQueueEnabled = false;
+    this->tcpPort = 0;
+    this->connType = connectionUSB;
+    network = false;
+    usingNativeLAN = false;
+
+    if (port != nullptr) {
+        if (port->isOpen())
+            port->close();
+        delete port;
+        port = nullptr;
+    }
+
+    WfShareClient *client = createWfShareClient(RadioTransportChannel::Cat, rxSetup);
+    WfShareRigPort *rigPort = new WfShareRigPort(client, this);
+    port = rigPort;
+    connect(client, &WfShareClient::rigDataReceived, rigPort, &WfShareRigPort::receive);
+    // commonSetup opens the port and starts the queue once the call is up.
+    connect(client, &WfShareClient::callConnected, this, [this]() {
+        if (port != nullptr && !port->isOpen())
+            commonSetup();
+    }, Qt::QueuedConnection);
+
+    WfShareClient::Settings settings;
+    settings.host = host;
+    settings.port = hostPort;
+    settings.username = username;
+    settings.password = password;
+    settings.calledNumber = calledNumber;
+    settings.audioFormats = audioFormats;
+    settings.manufacturer = QStringLiteral("Kenwood");
+    client->connectToStation(settings);
+#endif
 }
 
 void kenwoodCommander::startRtpAudio(bool localInputEnabled)
@@ -228,6 +281,7 @@ void kenwoodCommander::closeComm()
 {
     qInfo(logRig()) << "Closing rig comms";
     stopRtpAudio();
+    closeWfShareClient();
     if (port != nullptr && portConnected)
     {
         // This is a deliberate close, so don't report it as a lost connection.
@@ -2130,8 +2184,10 @@ void kenwoodCommander::getTxLevels(quint16 amplitudePeak, quint16 amplitudeRMS ,
 
 void kenwoodCommander::receiveTxAudioData(const audioPacket &packet)
 {
-    if (rtp == nullptr)
+    if (rtp == nullptr) {
+        sendWfShareTxAudio(packet);
         return;
+    }
 
     QMetaObject::invokeMethod(rtp, "receiveAudioData",
                               Qt::QueuedConnection,

@@ -1,9 +1,6 @@
 #ifndef ICOMCOMMANDER_H
 #define ICOMCOMMANDER_H
 
-#ifdef WFSHARE_SUPPORT
-#include "iaxclientsession.h"
-#endif
 #include "rigcommander.h"
 
 // This file figures out what to send to the comm and also
@@ -14,8 +11,6 @@
 #define compCivAddr 0xE1
 
 //#define DEBUG_PARSE // Enable to output Info messages every 10s with command parse timing.
-
-class RadioTransport;
 
 class icomCommander : public rigCommander
 {
@@ -138,11 +133,6 @@ private:
     void recordLastExternalCommand(const QByteArray &data);
     bool detectExternalTransmitStatus(const QByteArray &data, bool *transmit) const;
     void debugMe();
-    void closeWfShare();
-    void startWfShareRxAudio();
-    void stopWfShareRxAudio();
-    void handleWfShareVoiceFormat(quint64 format);
-    void handleWfShareVoice(const QByteArray &payload, quint64 format);
 
     centerSpanData createScopeCenter(uchar s, QString name);
 
@@ -150,20 +140,6 @@ private:
     vspHandler* vspPort = nullptr;
     tcpServer* tcp = nullptr;
     icomUdpHandler* udp=nullptr;
-    RadioTransport* wfShareTransport = nullptr;
-    audioHandlerBase* wfShareRxAudio = nullptr;
-    QThread* wfShareRxAudioThread = nullptr;
-    audioSetup wfShareRxSetup;
-    audioSetup wfShareTxSetup;
-    quint32 wfShareAudioRxFrames = 0;
-    quint32 wfShareAudioTxFrames = 0;
-    quint64 wfShareVoiceFormat = 0;
-    quint32 wfShareRxSeq = 0;
-#ifdef WFSHARE_SUPPORT
-    IaxStats wfShareStats;
-    class IaxRadioTransport* wfShareIax = nullptr;
-#endif
-    networkStatus wfShareStatus;
     QThread* udpHandlerThread = nullptr;
 
     QByteArray payloadIn;

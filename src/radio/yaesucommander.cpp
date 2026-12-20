@@ -1,4 +1,7 @@
 #include "yaesucommander.h"
+#ifdef WFSHARE_SUPPORT
+#include "wfshareclient.h"
+#endif
 #include <QDebug>
 
 #include "rigidentities.h"
@@ -56,6 +59,8 @@ yaesuCommander::yaesuCommander(quint8 guid[GUIDLEN], rigCommander* parent) : rig
 yaesuCommander::~yaesuCommander()
 {
     qInfo(logRig()) << "closing instance of yaesuCommander()";
+
+    closeWfShareClient();
 
     emit requestRadioSelection(QList<radio_cap_packet>()); // Remove radio list.
 
@@ -414,6 +419,67 @@ void yaesuCommander::haveScopeData(QByteArray in)
 
 }
 
+void yaesuCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigCivAddr, QString host,
+                                        quint16 hostPort, QString username, QString password, QString calledNumber,
+                                        QString audioFormats, audioSetup rxSetup, audioSetup txSetup)
+{
+#ifndef WFSHARE_SUPPORT
+    rigCommander::wfShareCommSetup(rigList, rigCivAddr, host, hostPort, username, password,
+                                   calledNumber, audioFormats, rxSetup, txSetup);
+#else
+    // A wfshare station drives its radio over USB, so this end behaves as
+    // if the radio were on a serial port: the call stands in for the port.
+    Q_UNUSED(txSetup) // the microphone is opened by MainController
+    this->rigList = rigList;
+    this->rigCivAddr = rigCivAddr;
+    this->vsp = QStringLiteral("none");
+    this->vspQueueEnabled = false;
+    this->tcpPort = 0;
+    this->connType = connectionUSB;
+    network = false;
+    usingNativeLAN = false;
+
+    if (port != nullptr) {
+        if (port->isOpen())
+            port->close();
+        delete port;
+        port = nullptr;
+    }
+
+    WfShareClient *client = createWfShareClient(RadioTransportChannel::Cat, rxSetup);
+    WfShareRigPort *rigPort = new WfShareRigPort(client, this);
+    port = rigPort;
+    connect(client, &WfShareClient::rigDataReceived, this, [this, rigPort](RadioTransportChannel channel, QByteArray data) {
+        if (channel == RadioTransportChannel::Scope) {
+            // haveScopeData reads the block as a yaesu_scope_data.
+            if (data.size() < int(sizeof(yaesu_scope_data)))
+                data.append(QByteArray(int(sizeof(yaesu_scope_data)) - data.size(), '\0'));
+            haveScopeData(data);
+        } else {
+            rigPort->receive(channel, data);
+        }
+    });
+    connect(port, &QIODevice::readyRead, this, &yaesuCommander::receiveDataFromRig);
+    connect(this, SIGNAL(sendDataToRig(QByteArray)), this, SLOT(dataForRig(QByteArray)), Qt::UniqueConnection);
+    connect(client, &WfShareClient::callConnected, this, [this]() {
+        if (port == nullptr || port->isOpen())
+            return;
+        portConnected = port->open(QIODevice::ReadWrite);
+        commonSetup();
+    }, Qt::QueuedConnection);
+
+    WfShareClient::Settings settings;
+    settings.host = host;
+    settings.port = hostPort;
+    settings.username = username;
+    settings.password = password;
+    settings.calledNumber = calledNumber;
+    settings.audioFormats = audioFormats;
+    settings.manufacturer = QStringLiteral("Yaesu");
+    client->connectToStation(settings);
+#endif
+}
+
 void yaesuCommander::networkCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigCivAddr, udpPreferences prefs, audioSetup rxSetup, audioSetup txSetup, QString vsp, bool vspUseQueue, quint16 tcpPort)
 {
     // constructor for network (LAN) connected rigs
@@ -547,6 +613,7 @@ void yaesuCommander::lanDisconnected()
 void yaesuCommander::closeComm()
 {
     qInfo(logRig()) << "Closing rig comms";
+    closeWfShareClient();
     if (port != nullptr && portConnected)
     {
         if (port->isOpen())
@@ -935,8 +1002,10 @@ void yaesuCommander::receiveBaudRate(quint32 baudrate)
 
 void yaesuCommander::receiveTxAudioData(const audioPacket &packet)
 {
-    if (audio == nullptr)
+    if (audio == nullptr) {
+        sendWfShareTxAudio(packet);
         return;
+    }
 
     QMetaObject::invokeMethod(audio, "receiveAudioData",
                               Qt::QueuedConnection,

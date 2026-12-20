@@ -1416,15 +1416,6 @@ ApplicationWindow {
                                 columnSpacing: 10
                                 rowSpacing: 8
 
-                                Label {
-                                    Layout.columnSpan: 3
-                                    Layout.fillWidth: true
-                                    visible: manufacturerCombo.currentValue !== 0
-                                    text: qsTr("wfshare currently supports Icom radios only.")
-                                    font.bold: true
-                                    wrapMode: Text.WordWrap
-                                }
-
                                 CheckBox {
                                     id: wfShareDirectCheck
                                     text: qsTr("Direct point-to-point mode (no relay)")

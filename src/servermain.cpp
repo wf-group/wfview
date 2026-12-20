@@ -50,6 +50,40 @@ bool isCivScopeFrame(const QByteArray &frame)
     return frame.size() > 6 && quint8(frame.at(4)) == 0x27 && quint8(frame.at(5)) == 0x00;
 }
 
+// Kenwood and Yaesu commands end in ';'. Everything up to the last ';' goes
+// out as one message; a command still arriving waits for its end.
+QByteArray takeCompleteCatCommands(QByteArray *pending, const QByteArray &data)
+{
+    pending->append(data);
+    const int end = pending->lastIndexOf(';');
+    if (end < 0) {
+        if (pending->size() > 65536) {
+            pending->clear();   // no terminator in sight: not CAT data
+        }
+        return QByteArray();
+    }
+    const QByteArray complete = pending->left(end + 1);
+    pending->remove(0, end + 1);
+    return complete;
+}
+
+QString manufacturerName(manufacturersType_t manufacturer)
+{
+    switch (manufacturer) {
+    case manufIcom:
+        return QStringLiteral("Icom");
+    case manufKenwood:
+        return QStringLiteral("Kenwood");
+    case manufYaesu:
+        return QStringLiteral("Yaesu");
+    default:
+        return QString();
+    }
+}
+
+// A Yaesu scope block is 4 KiB; on a call send at most this many a second.
+constexpr qint64 wfShareScopeIntervalMs = 200;
+
 QList<QByteArray> extractCompleteCivFrames(QByteArray *pending, const QByteArray &data)
 {
     pending->append(data);
@@ -180,7 +214,7 @@ servermain::~servermain()
         serverThread->wait();
     }
     wfShareTxBuffer.clear();
-    wfSharePendingCivToClient.clear();
+    wfSharePendingToClient.clear();
     wfShareClientConnected = false;
     wfShareClientHasSentCiv = false;
     wfShareRxFrames = 0;
@@ -988,7 +1022,7 @@ void servermain::startWfShareStation()
         wfShareTxFlushTimer = Q_NULLPTR;
     }
     wfShareTxBuffer.clear();
-    wfSharePendingCivToClient.clear();
+    wfSharePendingToClient.clear();
     wfShareClientHasSentCiv = false;
 
     if (!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) {
@@ -1043,7 +1077,8 @@ void servermain::startWfShareStation()
         if (!connected) {
             wfShareClientHasSentCiv = false;
             wfShareTxBuffer.clear();
-            wfSharePendingCivToClient.clear();
+            wfSharePendingToClient.clear();
+            wfShareScopeClock.invalidate();
         }
         qInfo(logSystem()) << (connected ? "wfshare station call connected" : "wfshare station call disconnected");
     });
@@ -1062,31 +1097,11 @@ void servermain::startWfShareStation()
         }
 
         connect(radio->rig, &rigCommander::haveDataForServer, wfShareStation, [this](QByteArray data) {
-            if (!wfShareClientConnected || !wfShareClientHasSentCiv || wfShareStation == Q_NULLPTR) {
-                return;
-            }
-
-            const QList<QByteArray> completeFrames = extractCompleteCivFrames(&wfSharePendingCivToClient, data);
-            if (completeFrames.isEmpty()) {
-                return;
-            }
-
-            for (const QByteArray &frameData : completeFrames) {
-                radioTransportFrame::Frame frame;
-                frame.channel = isCivScopeFrame(frameData)
-                                    ? RadioTransportChannel::Scope
-                                    : RadioTransportChannel::Civ;
-                frame.payload = frameData;
-                wfShareTxFrames++;
-                if (wfShareTxFrames <= 10 || wfShareTxFrames % 100 == 0) {
-                    qDebug(logSystem()).noquote()
-                        << QStringLiteral("wfshare station sent %1 frame %2 bytes %3")
-                               .arg(frame.channel == RadioTransportChannel::Scope ? QStringLiteral("scope") : QStringLiteral("CI-V"))
-                               .arg(wfShareTxFrames)
-                               .arg(frame.payload.size());
-                }
-                sendWfShareMessage(frame.channel, frame.payload, frame.channel == RadioTransportChannel::Civ);
-            }
+            sendWfShareRigData(data);
+        });
+        // Yaesu's scope comes from its SPI port, not from CAT replies.
+        connect(radio->rig, &rigCommander::haveScopeDataForServer, wfShareStation, [this](QByteArray block) {
+            sendWfShareScopeBlock(block);
         });
 
         ensureWfShareRxAudio(radio);
@@ -1132,7 +1147,7 @@ void servermain::flushWfShareTxBuffer()
 {
     if (!wfShareClientConnected || wfShareStation == Q_NULLPTR || wfShareTxBuffer.isEmpty()) {
         wfShareTxBuffer.clear();
-        wfSharePendingCivToClient.clear();
+        wfSharePendingToClient.clear();
         return;
     }
 
@@ -1147,6 +1162,58 @@ void servermain::flushWfShareTxBuffer()
                    .arg(payload.size());
     }
     sendWfShareMessage(RadioTransportChannel::Civ, payload, true);
+}
+
+RadioTransportChannel servermain::wfShareRigChannel() const
+{
+    return prefs.manufacturer == manufIcom ? RadioTransportChannel::Civ : RadioTransportChannel::Cat;
+}
+
+void servermain::sendWfShareRigData(const QByteArray &data)
+{
+    if (!wfShareClientConnected || !wfShareClientHasSentCiv || wfShareStation == Q_NULLPTR) {
+        return;
+    }
+
+    auto send = [this](RadioTransportChannel channel, const QByteArray &payload) {
+        wfShareTxFrames++;
+        if (wfShareTxFrames <= 10 || wfShareTxFrames % 100 == 0) {
+            const QString kind = channel == RadioTransportChannel::Scope ? QStringLiteral("scope")
+                                 : channel == RadioTransportChannel::Civ ? QStringLiteral("CI-V")
+                                                                         : QStringLiteral("CAT");
+            qDebug(logSystem()).noquote()
+                << QStringLiteral("wfshare station sent %1 frame %2 bytes %3")
+                       .arg(kind)
+                       .arg(wfShareTxFrames)
+                       .arg(payload.size());
+        }
+        // Rig replies must all arrive; a lost scope frame is replaced by the next.
+        sendWfShareMessage(channel, payload, channel != RadioTransportChannel::Scope);
+    };
+
+    if (wfShareRigChannel() == RadioTransportChannel::Cat) {
+        const QByteArray commands = takeCompleteCatCommands(&wfSharePendingToClient, data);
+        if (!commands.isEmpty()) {
+            send(RadioTransportChannel::Cat, commands);
+        }
+        return;
+    }
+
+    for (const QByteArray &frame : extractCompleteCivFrames(&wfSharePendingToClient, data)) {
+        send(isCivScopeFrame(frame) ? RadioTransportChannel::Scope : RadioTransportChannel::Civ, frame);
+    }
+}
+
+void servermain::sendWfShareScopeBlock(const QByteArray &block)
+{
+    if (!wfShareClientConnected || !wfShareClientHasSentCiv || wfShareStation == Q_NULLPTR) {
+        return;
+    }
+    if (wfShareScopeClock.isValid() && wfShareScopeClock.elapsed() < wfShareScopeIntervalMs) {
+        return;
+    }
+    wfShareScopeClock.start();
+    sendWfShareMessage(RadioTransportChannel::Scope, block, false);
 }
 
 void servermain::sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable)
@@ -1168,6 +1235,7 @@ void servermain::sendWfShareHello()
     wfShareHelloSent = true;
     wfShareProtocol::Hello hello;
     hello.role = QStringLiteral("station");
+    hello.manufacturer = manufacturerName(prefs.manufacturer);
     hello.software = QStringLiteral("wfserver %1").arg(QStringLiteral(WFVIEW_VERSION));
     if (!serverConfig.rigs.isEmpty() && serverConfig.rigs.first() != Q_NULLPTR) {
         hello.radio = serverConfig.rigs.first()->modelName;
@@ -1209,7 +1277,7 @@ void servermain::handleWfSharePayload(const QByteArray &payload)
         handleWfShareSessionMessage(message.payload);
         return;
     }
-    if (message.channel != RadioTransportChannel::Civ) {
+    if (message.channel != wfShareRigChannel()) {
         qDebug(logSystem()) << "wfshare station ignored a message on channel" << message.channelByte;
         return;
     }
@@ -1222,13 +1290,13 @@ void servermain::handleWfSharePayload(const QByteArray &payload)
     }
     if (wfShareRxFrames <= 10 || wfShareRxFrames % 100 == 0) {
         qDebug(logSystem()).noquote()
-            << QStringLiteral("wfshare station received CI-V frame %1 bytes %2")
+            << QStringLiteral("wfshare station received rig data %1 bytes %2")
                    .arg(wfShareRxFrames)
                    .arg(message.payload.size());
     }
 
     if (serverConfig.rigs.isEmpty() || serverConfig.rigs.first()->rig == Q_NULLPTR) {
-        qWarning(logSystem()) << "wfshare station received CI-V data but no rig is available";
+        qWarning(logSystem()) << "wfshare station received rig data but no rig is available";
         return;
     }
 
@@ -1250,6 +1318,14 @@ void servermain::handleWfShareSessionMessage(const QByteArray &payload)
         wfShareClientHello = wfShareProtocol::helloFromFields(fields);
         qInfo(logSystem()).noquote() << QStringLiteral("wfshare client: %1")
                                             .arg(wfShareProtocol::describeHello(wfShareClientHello));
+        const QString make = manufacturerName(prefs.manufacturer);
+        if (!wfShareClientHello.manufacturer.isEmpty() &&
+            wfShareClientHello.manufacturer.compare(make, Qt::CaseInsensitive) != 0) {
+            // The client sees this station's make in our hello and hangs up.
+            qWarning(logSystem()).noquote()
+                << QStringLiteral("wfshare client is set up for %1, this station has %2")
+                       .arg(wfShareClientHello.manufacturer, make);
+        }
         wfShareClientHasSentCiv = true;
         wfShareHelloSent = false;   // answer every hello: a repeat means ours may be lost
         sendWfShareHello();

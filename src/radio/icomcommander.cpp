@@ -4,9 +4,8 @@
 #include "audiohandler.h"
 #include "audiopacketcodec.h"
 #include "icomscopeframeassembler.h"
-#include "radiotransport.h"
 #ifdef WFSHARE_SUPPORT
-#include "iaxradiotransport.h"
+#include "wfshareclient.h"
 #endif
 #include "rigidentities.h"
 #include "logcategories.h"
@@ -36,25 +35,6 @@ QString civDebugHex(const QByteArray &data)
     return QString::fromLatin1(data.toHex(' ')).toUpper();
 }
 
-#ifdef WFSHARE_SUPPORT
-void applyIaxStatsToNetworkStatus(const IaxStats &stats, networkStatus *status)
-{
-    if (status == nullptr)
-        return;
-
-    status->networkLatency = stats.lagMs;
-    status->packetsSent = stats.fullFramesTx + stats.miniFramesTx + stats.fullFramesRx + stats.miniFramesRx;
-    status->packetsLost = stats.retries + stats.oSeqnoGaps + stats.invalidIaxFrames;
-    status->message = QStringLiteral("IAX %1 / rx: %2 ms / lag: %3 ms / retry: %4 / gap: %5 / dup: %6 / audio lost: %7")
-                          .arg(iax::voiceFormatName(stats.voiceFormat))
-                          .arg(status->rxCurrentLatency, 3)
-                          .arg(stats.lagMs, 3)
-                          .arg(stats.retries, 3)
-                          .arg(stats.oSeqnoGaps, 3)
-                          .arg(stats.duplicateFramesRx, 3)
-                          .arg(stats.voiceGapsRx + stats.voiceLateRx, 3);
-}
-#endif
 
 }
 
@@ -103,7 +83,7 @@ icomCommander::~icomCommander()
         vspPort = nullptr;
     }
 
-    closeWfShare();
+    closeWfShareClient();
 }
 
 
@@ -250,76 +230,33 @@ void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
     Q_UNUSED(txSetup)
     qWarning(logRig()) << "wfshare support was not compiled into this build (qmake CONFIG+=wfshare)";
 #else
+    Q_UNUSED(txSetup) // the microphone is opened by MainController
     this->rigList = rigList;
     civAddr = rigCivAddr;
     usingNativeLAN = false;
-    wfShareRxSetup = rxSetup;
-    wfShareRxSetup.codec = 0x40;
-    wfShareRxSetup.sampleRate = 16000;
-    wfShareRxSetup.isinput = false;
-    wfShareTxSetup = txSetup;
-    wfShareTxSetup.codec = 0x40;
-    wfShareTxSetup.sampleRate = 16000;
-    wfShareTxSetup.isinput = true;
-    wfShareTxSetup.latency = txSetup.latency == 0 ? quint16(150) : txSetup.latency;
-    memcpy(wfShareTxSetup.guid, guid, GUIDLEN);
-    wfShareStats = IaxStats();
-    wfShareStatus = networkStatus();
 
-    if (wfShareTransport != nullptr) {
-        wfShareTransport->disconnectTransport();
-        delete wfShareTransport;
-        wfShareTransport = nullptr;
-    }
+    // The shared client handles the call and its audio; Icom adds CI-V.
+    WfShareClient *client = createWfShareClient(RadioTransportChannel::Civ, rxSetup);
+    connect(client, &WfShareClient::rigDataReceived, this, [this](RadioTransportChannel channel, QByteArray data) {
+        Q_UNUSED(channel) // CI-V and scope are both CI-V frames
+        handleNewData(data);
+    });
+    connect(client, &WfShareClient::callConnected, this, [this]() {
+        QMetaObject::invokeMethod(this, [this]() {
+            commonSetup();
+        }, Qt::QueuedConnection);
+    });
+    connect(this, &icomCommander::dataForComm, client, &WfShareClient::sendRigData);
 
-    auto *iaxTransport = new IaxRadioTransport(this);
-    wfShareTransport = iaxTransport;
-    wfShareIax = iaxTransport;
-    wfShareVoiceFormat = 0;
-    wfShareRxSeq = 0;
-    connect(iaxTransport, &IaxRadioTransport::iaxStatsChanged, this, [this](IaxStats stats) {
-        wfShareStats = stats;
-        applyIaxStatsToNetworkStatus(wfShareStats, &wfShareStatus);
-        emit haveStatusUpdate(wfShareStatus);
-        emit wfShareCallStats(iax::statsToVariantMap(stats));
-    });
-    connect(wfShareTransport, &RadioTransport::streamReceived, this, [this](RadioTransportChannel channel, QByteArray data) {
-        if (channel == RadioTransportChannel::Civ || channel == RadioTransportChannel::Scope) {
-            handleNewData(data);
-        }
-        // Audio arrives in IAX voice frames (voiceReceived), not here.
-    });
-    connect(iaxTransport, &IaxRadioTransport::voiceFormatChanged, this, &icomCommander::handleWfShareVoiceFormat);
-    connect(iaxTransport, &IaxRadioTransport::voiceReceived, this,
-            [this](const QByteArray &payload, quint64 format, quint32 timestamp) {
-                Q_UNUSED(timestamp)
-                handleWfShareVoice(payload, format);
-            });
-    connect(wfShareTransport, &RadioTransport::connectedChanged, this, [this](bool connected) {
-        if (connected) {
-            qInfo(logRig()) << "wfshare CI-V transport connected";
-            QMetaObject::invokeMethod(this, [this]() {
-                commonSetup();
-            }, Qt::QueuedConnection);
-        }
-    });
-    connect(wfShareTransport, &RadioTransport::errorOccurred, this, [this](const QString &message) {
-        handlePortError(errorType(true, QStringLiteral("wfshare"), message));
-    });
-    connect(this, &icomCommander::dataForComm, wfShareTransport, [this](const QByteArray &data) {
-        if (wfShareTransport != nullptr) {
-            wfShareTransport->sendStream(RadioTransportChannel::Civ, data);
-        }
-    });
-
-    RadioTransportEndpoint endpoint;
-    endpoint.host = host;
-    endpoint.port = port;
-    endpoint.username = username;
-    endpoint.password = password;
-    endpoint.options.insert(QStringLiteral("calledNumber"), calledNumber);
-    endpoint.options.insert(QStringLiteral("audioFormats"), audioFormats);
-    wfShareTransport->connectTransport(endpoint);
+    WfShareClient::Settings settings;
+    settings.host = host;
+    settings.port = port;
+    settings.username = username;
+    settings.password = password;
+    settings.calledNumber = calledNumber;
+    settings.audioFormats = audioFormats;
+    settings.manufacturer = QStringLiteral("Icom");
+    client->connectToStation(settings);
 #endif
 }
 
@@ -329,13 +266,11 @@ void icomCommander::setLocalAudioVolume(quint8 level)
         emit haveSetVolume(level);
     }
 
-    if (wfShareTransport != nullptr) {
-        wfShareRxSetup.localAFgain = level;
-        if (wfShareRxAudio != nullptr) {
-            QMetaObject::invokeMethod(wfShareRxAudio, "setVolume",
-                                      Qt::QueuedConnection, Q_ARG(quint8, level));
-        }
+#ifdef WFSHARE_SUPPORT
+    if (wfShare != nullptr) {
+        wfShare->setLocalVolume(level);
     }
+#endif
 }
 
 void icomCommander::receiveTxAudioData(const audioPacket &packet)
@@ -347,158 +282,7 @@ void icomCommander::receiveTxAudioData(const audioPacket &packet)
         return;
     }
 
-    if (wfShareTransport == nullptr || !wfShareTransport->isConnected() ||
-        !haveRigCaps || !rigCaps.hasTransmit) {
-        return;
-    }
-
-#ifdef WFSHARE_SUPPORT
-    if (wfShareIax == nullptr || wfShareVoiceFormat == 0) {
-        return;
-    }
-    wfShareAudioTxFrames++;
-    if (wfShareAudioTxFrames <= 10 || wfShareAudioTxFrames % 250 == 0) {
-        qDebug(logRig()).noquote()
-            << QStringLiteral("wfshare sent TX audio frame %1 bytes %2")
-                   .arg(wfShareAudioTxFrames)
-                   .arg(packet.data.size());
-    }
-    wfShareIax->sendVoice(packet.data, iax::voicePayloadDurationMs(wfShareVoiceFormat, packet.data.size()));
-#else
-    Q_UNUSED(packet)
-#endif
-}
-
-void icomCommander::handleWfShareVoiceFormat(quint64 format)
-{
-#ifdef WFSHARE_SUPPORT
-    wfShareVoiceFormat = format;
-    quint8 codec = 0;
-    quint32 rate = 0;
-    if (!iax::voiceFormatToAudioCodec(format, &codec, &rate)) {
-        return; // call ended (0) or a format we did not offer
-    }
-    wfShareTxSetup.codec = codec;
-    wfShareTxSetup.sampleRate = rate;
-    // The microphone is opened by MainController; tell it what to encode.
-    emit wfShareAudioFormat(codec, rate);
-#else
-    Q_UNUSED(format)
-#endif
-}
-
-void icomCommander::handleWfShareVoice(const QByteArray &payload, quint64 format)
-{
-#ifdef WFSHARE_SUPPORT
-    if (!haveRigCaps) {
-        return;
-    }
-    quint8 codec = 0;
-    quint32 rate = 0;
-    if (!iax::voiceFormatToAudioCodec(format, &codec, &rate)) {
-        return;
-    }
-    if (wfShareRxAudio != nullptr &&
-        (wfShareRxSetup.codec != codec || wfShareRxSetup.sampleRate != rate)) {
-        stopWfShareRxAudio(); // the far end changed format
-    }
-    if (wfShareRxAudio == nullptr) {
-        wfShareRxSetup.codec = codec;
-        wfShareRxSetup.sampleRate = rate;
-        startWfShareRxAudio();
-        if (wfShareRxAudio == nullptr) {
-            return;
-        }
-    }
-
-    audioPacket packet;
-    packet.seq = ++wfShareRxSeq;
-    packet.time = QTime::currentTime();
-    packet.sent = 0;
-    packet.data = payload;
-    memcpy(packet.guid, wfShareRxSetup.guid, GUIDLEN);
-    packet.codec = codec;
-    packet.sampleRate = rate;
-    packet.channels = 1;
-
-    wfShareAudioRxFrames++;
-    if (wfShareAudioRxFrames <= 10 || wfShareAudioRxFrames % 250 == 0) {
-        qDebug(logRig()).noquote()
-            << QStringLiteral("wfshare received RX audio frame %1 bytes %2")
-                   .arg(wfShareAudioRxFrames)
-                   .arg(payload.size());
-    }
-    QMetaObject::invokeMethod(wfShareRxAudio, "incomingAudio", Qt::QueuedConnection, Q_ARG(audioPacket, packet));
-    receiveAudioData(packet);
-#else
-    Q_UNUSED(payload)
-    Q_UNUSED(format)
-#endif
-}
-
-void icomCommander::startWfShareRxAudio()
-{
-    if (wfShareRxSetup.type == qtAudio) {
-        wfShareRxAudio = new audioHandlerQtOutput();
-    } else if (wfShareRxSetup.type == portAudio) {
-        wfShareRxAudio = new audioHandlerPaOutput();
-    } else if (wfShareRxSetup.type == rtAudio) {
-        wfShareRxAudio = new audioHandlerRtOutput();
-    } else {
-        qCritical(logAudio()) << "Unsupported wfshare receive audio handler selected" << wfShareRxSetup.type;
-        return;
-    }
-
-    qInfo(logAudio()) << "Starting wfshare RX audio output codec" << wfShareRxSetup.codec
-                      << "sampleRate" << wfShareRxSetup.sampleRate;
-    wfShareRxAudioThread = new QThread(this);
-    wfShareRxAudioThread->setObjectName(QStringLiteral("wfshareRxAudio()"));
-    wfShareRxAudio->moveToThread(wfShareRxAudioThread);
-    wfShareRxAudioThread->start(QThread::TimeCriticalPriority);
-    connect(wfShareRxAudioThread, SIGNAL(finished()), wfShareRxAudio, SLOT(deleteLater()));
-    connect(wfShareRxAudio, &audioHandlerBase::haveLevels, this,
-            [this](quint16 amplitudePeak, quint16 amplitudeRMS, quint16 latency, quint16 current,
-                   bool under, bool over) {
-                Q_UNUSED(amplitudeRMS)
-                wfShareStatus.rxAudioLevel = quint8(qMin<quint16>(amplitudePeak, 255));
-                wfShareStatus.rxLatency = latency;
-                wfShareStatus.rxCurrentLatency = qint16(current);
-                wfShareStatus.rxUnderrun = under;
-                wfShareStatus.rxOverrun = over;
-#ifdef WFSHARE_SUPPORT
-                applyIaxStatsToNetworkStatus(wfShareStats, &wfShareStatus);
-#endif
-                emit haveStatusUpdate(wfShareStatus);
-            });
-
-    const audioSetup setup = wfShareRxSetup;
-    audioHandlerBase *handler = wfShareRxAudio;
-    QMetaObject::invokeMethod(handler, [handler, setup]() {
-        handler->init(setup);
-    }, Qt::QueuedConnection);
-}
-
-void icomCommander::stopWfShareRxAudio()
-{
-    if (wfShareRxAudio != nullptr) {
-        disconnect(wfShareRxAudio, nullptr, this, nullptr);
-        if (wfShareRxAudioThread == nullptr ||
-            wfShareRxAudio->thread() == QThread::currentThread() ||
-            !wfShareRxAudioThread->isRunning()) {
-            wfShareRxAudio->dispose();
-        } else {
-            QMetaObject::invokeMethod(wfShareRxAudio, &audioHandlerBase::dispose,
-                                      Qt::BlockingQueuedConnection);
-        }
-    }
-
-    if (wfShareRxAudioThread != nullptr) {
-        wfShareRxAudioThread->quit();
-        wfShareRxAudioThread->wait();
-        delete wfShareRxAudioThread;
-        wfShareRxAudioThread = nullptr;
-    }
-    wfShareRxAudio = nullptr;
+    sendWfShareTxAudio(packet);
 }
 
 void icomCommander::closeComm()
@@ -526,32 +310,7 @@ void icomCommander::closeComm()
     }
     vspPort = nullptr;
 
-    closeWfShare();
-}
-
-void icomCommander::closeWfShare()
-{
-    if (wfShareTransport != nullptr) {
-        disconnect(wfShareTransport, nullptr, this, nullptr);
-        disconnect(this, nullptr, wfShareTransport, nullptr);
-        wfShareTransport->disconnectTransport();
-        delete wfShareTransport;
-        wfShareTransport = nullptr;
-    }
-
-#ifdef WFSHARE_SUPPORT
-    wfShareIax = nullptr;
-#endif
-    stopWfShareRxAudio();
-    wfShareVoiceFormat = 0;
-    wfShareRxSeq = 0;
-
-    wfShareAudioRxFrames = 0;
-    wfShareAudioTxFrames = 0;
-#ifdef WFSHARE_SUPPORT
-    wfShareStats = IaxStats();
-#endif
-    wfShareStatus = networkStatus();
+    closeWfShareClient();
 }
 
 void icomCommander::commonSetup()

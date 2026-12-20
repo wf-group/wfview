@@ -5,6 +5,7 @@
 #include <QtCore/QDirIterator>
 #include <QtCore/QStandardPaths>
 
+#include <QElapsedTimer>
 #include <QThread>
 #include <QString>
 #include <QVector>
@@ -214,6 +215,9 @@ private:
     void handleWfShareSessionMessage(const QByteArray &payload);
     void sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable);
     void sendWfShareHello();
+    RadioTransportChannel wfShareRigChannel() const;
+    void sendWfShareRigData(const QByteArray &data);
+    void sendWfShareScopeBlock(const QByteArray &block);
     void ensureNativeServerRxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
     void stopNativeServerRxAudio(RIGCONFIG *radio);
     void ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
@@ -326,7 +330,8 @@ private:
     quint32 wfShareVoiceRxSeq = 0;
     QTimer* wfShareTxFlushTimer = Q_NULLPTR;
     QByteArray wfShareTxBuffer;
-    QByteArray wfSharePendingCivToClient;
+    QByteArray wfSharePendingToClient;   // rig data not yet a complete frame or command
+    QElapsedTimer wfShareScopeClock;      // paces Yaesu scope blocks on a call
     QThread* serverThread = Q_NULLPTR;
 
     rigstate* rigState = Q_NULLPTR;
