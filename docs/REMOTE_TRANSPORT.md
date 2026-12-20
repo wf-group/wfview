@@ -113,6 +113,15 @@ them, which needs a codec module for each (`core show translation`); Opus
 transcoding needs `codec_opus`. With `allow=ulaw` only, audio is µ-law at
 8 kHz. The status line in wfview shows the agreed format.
 
+`core show codecs audio` lists `opus` whenever Asterisk knows the format,
+even without `codec_opus`; such a system cannot convert Opus at all. In
+testing (Asterisk 22, AllStarLink 3), a call with Opus on both legs still
+failed just after the station answered, because Asterisk needed 8 kHz PCM
+on the call: wfview reports "IAX session hung up with cause code 16", and
+the Asterisk console shows `Unable to find a codec translation path:
+(slin) -> (opus)`. Install `codec_opus`, or leave `opus` out of both peers'
+`allow=` lists. `slin16` likewise needs `codec_resample`.
+
 Useful Asterisk console commands (open the console with `asterisk -rvvv`, or
 run a single command from the shell with `asterisk -rx "<command>"`):
 
@@ -121,7 +130,8 @@ run a single command from the shell with `asterisk -rx "<command>"`):
 | `iax2 reload` | Re-reads `iax.conf` and the files it `#include`s, after changing peers or `allow=` lists. Calls already up keep their format; reconnect to use the new one. |
 | `dialplan reload` | Re-reads `extensions.conf` and its includes, after changing the wfshare context. |
 | `core show codecs audio` | Lists the audio codecs Asterisk knows; check that `opus`, `slin16` and `ulaw` are there. |
-| `core show translation` | Shows which formats Asterisk can transcode between (needed only when the two legs differ). |
+| `core show translation` | Shows which formats Asterisk can convert between. Asterisk sometimes needs plain 8 kHz PCM (`slin8`) on a call even when both legs use the same format, so a format missing from this table may not work at all. For example, a PBX without `opus` or `slin16` here can only use 8 kHz formats such as `ulaw`. |
+| `module show like codec` | Lists the loaded codec modules. `codec_opus` is needed for Opus and `codec_resample` for `slin16`; a module that is installed but not loaded can be loaded with `module load <name>.so` (and listed in `modules.conf` to keep it after a restart). |
 | `iax2 show peer <name>` | Shows a peer's registration, address and codec list. |
 | `iax2 show channels` | Shows the active IAX calls and the format on each leg. |
 
