@@ -214,6 +214,9 @@ private:
     void ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
     void stopNativeServerTxAudio(RIGCONFIG *radio);
     void stopAudioThread(audioHandlerBase *&handler, QThread *&thread);
+    void wfShareAudioCodec(quint8 *codec, quint32 *sampleRate) const;
+    void handleWfShareVoiceFormat(quint64 format);
+    void receiveWfShareVoice(const QByteArray &payload, quint64 format);
     void ensureWfShareRxAudio(RIGCONFIG *radio);
     void ensureWfShareTxAudio(RIGCONFIG *radio);
     void sendWfShareAudio(const audioPacket &packet);
@@ -307,6 +310,8 @@ private:
     bool wfShareClientHasSentCiv = false;
     quint32 wfShareRxFrames = 0;
     quint32 wfShareTxFrames = 0;
+    quint64 wfShareVoiceFormat = 0;   // negotiated for the current call, 0 between calls
+    quint32 wfShareVoiceRxSeq = 0;
     QTimer* wfShareTxFlushTimer = Q_NULLPTR;
     QByteArray wfShareTxBuffer;
     QByteArray wfSharePendingCivToClient;

@@ -74,6 +74,57 @@ audio as wfserver receives it (16-bit PCM, 1 channel, 16 kHz), so it is only
 right when the client asks for that format; transmit audio from clients is not
 sent to the radio. Network radios have only been tried with Icom so far.
 
+## wfshare audio
+
+wfshare audio travels in standard IAX voice frames: a full voice frame first
+(and again on a format change or every 65.5 s, when the 16-bit timestamp
+wraps), then mini frames, one per 20 ms of audio. CI-V and scope data stay in
+IAX text frames. Voice frames are never retransmitted, so a lost packet costs
+20 ms of audio and does not hold up control or scope data.
+
+The audio format is agreed per call. The caller offers, best first:
+
+| Format | IAX format bit | wfview codec |
+|---|---|---|
+| Opus | `1<<34` (`opus`) | Opus, 1 channel, 16 kHz |
+| 16-bit linear | `1<<15` (`slin16`) | LPCM 16-bit, 1 channel, 16 kHz |
+| µ-law | `1<<2` (`ulaw`) | µ-law, 1 channel, 8 kHz |
+
+The answering side (the wfshare station, or wfserver in direct mode) keeps
+the caller's preferred format if it supports it, so the PBX passes audio
+through without transcoding; otherwise it picks its best common format, and
+it rejects the call ("No common audio format") if there is none. The
+microphone and the station's radio audio devices are opened in the agreed
+format.
+
+With a PBX in between, each call leg is negotiated separately, from the
+peers' `allow=` lists. For Opus end to end, allow it on both the client's and
+the station's peer, in the same order on both:
+
+```ini
+disallow=all
+allow=opus
+allow=slin16
+allow=ulaw
+```
+
+If the two legs end up with different formats, Asterisk transcodes between
+them, which needs a codec module for each (`core show translation`); Opus
+transcoding needs `codec_opus`. With `allow=ulaw` only, audio is µ-law at
+8 kHz. The status line in wfview shows the agreed format.
+
+Useful Asterisk console commands (open the console with `asterisk -rvvv`, or
+run a single command from the shell with `asterisk -rx "<command>"`):
+
+| Command | What it does |
+|---|---|
+| `iax2 reload` | Re-reads `iax.conf` and the files it `#include`s, after changing peers or `allow=` lists. Calls already up keep their format; reconnect to use the new one. |
+| `dialplan reload` | Re-reads `extensions.conf` and its includes, after changing the wfshare context. |
+| `core show codecs audio` | Lists the audio codecs Asterisk knows; check that `opus`, `slin16` and `ulaw` are there. |
+| `core show translation` | Shows which formats Asterisk can transcode between (needed only when the two legs differ). |
+| `iax2 show peer <name>` | Shows a peer's registration, address and codec list. |
+| `iax2 show channels` | Shows the active IAX calls and the format on each leg. |
+
 ## wfshare Encapsulation
 
 wfshare should encapsulate radio payloads as opaque channel frames. For
@@ -103,9 +154,8 @@ WfShareUsername=50001
 WfSharePassword=secret
 ```
 
-At this stage registration and incoming call acceptance are implemented as the
-transport handshake. Routing authenticated wfshare frames into the server's
-radio/audio paths is the next integration step.
+wfserver relays CI-V and scope frames to and from the radio, and audio as
+described in "wfshare audio" above.
 
 This keeps the existing commanders usable with both direct and relayed
 connections. The commander asks the transport to send CAT/CI-V/audio/scope

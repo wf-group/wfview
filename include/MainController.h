@@ -619,6 +619,7 @@ private:
     void stopUsbAudioBridge();
     void setupLocalTxBridge();
     void stopLocalTxBridge();
+    void setWfShareTxAudioFormat(quint8 codec, quint32 sampleRate);
     void setupTciUsbTxBridge();
     void setTxAudioSource(TxAudioInput source);
     bool requestTxAudioOwnership(PttOrigin origin, TxAudioInput source);
@@ -726,6 +727,9 @@ private:
     quint8 tciRxBridgeCodec = 0;
     quint32 tciRxBridgeRate = 0;
     audioHandlerBase* usbTxInputAudio = nullptr;
+    // wfshare microphone format, set from the call's negotiated IAX format.
+    quint8 m_wfShareTxCodec = 0x40;
+    quint32 m_wfShareTxSampleRate = 16000;
     QThread* usbTxInputThread = nullptr;
     audioHandlerBase* usbRadioTxAudio = nullptr;
     QThread* usbRadioTxThread = nullptr;

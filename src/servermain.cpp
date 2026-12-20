@@ -779,9 +779,18 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
         return;
     }
 
+    quint8 codec = 0;
+    quint32 sampleRate = 0;
+    wfShareAudioCodec(&codec, &sampleRate);
+    if (radio->rxaudio != Q_NULLPTR &&
+        (radio->rxAudioSetup.codec != codec || radio->rxAudioSetup.sampleRate != sampleRate)) {
+        qInfo(logAudio()) << "Restarting wfshare RX audio input for the call's audio format";
+        stopAudioThread(radio->rxaudio, radio->rxAudioThread);
+    }
+
     if (radio->rxaudio == Q_NULLPTR) {
-        radio->rxAudioSetup.codec = 0x40;
-        radio->rxAudioSetup.sampleRate = 16000;
+        radio->rxAudioSetup.codec = codec;
+        radio->rxAudioSetup.sampleRate = sampleRate;
         radio->rxAudioSetup.latency = 150;
         radio->rxAudioSetup.isinput = true;
         memcpy(radio->rxAudioSetup.guid, radio->guid, GUIDLEN);
@@ -826,17 +835,75 @@ void servermain::sendWfShareAudio(const audioPacket &packet)
         return;
     }
 
-    radioTransportFrame::Frame frame;
-    frame.channel = RadioTransportChannel::AudioRx;
-    frame.payload = audioPacketCodec::encode(packet);
+    if (wfShareVoiceFormat == 0) {
+        return;
+    }
     wfShareTxFrames++;
     if (wfShareTxFrames <= 10 || wfShareTxFrames % 250 == 0) {
         qDebug(logSystem()).noquote()
             << QStringLiteral("wfshare station sent RX audio frame %1 bytes %2")
                    .arg(wfShareTxFrames)
-                   .arg(frame.payload.size());
+                   .arg(packet.data.size());
     }
-    wfShareStation->sendPayload(radioTransportFrame::encode(frame), false);
+    wfShareStation->sendVoice(packet.data, iax::voicePayloadDurationMs(wfShareVoiceFormat, packet.data.size()));
+}
+
+void servermain::wfShareAudioCodec(quint8 *codec, quint32 *sampleRate) const
+{
+    // Before a call agrees a format, prepare for the preferred one (Opus).
+    if (!iax::voiceFormatToAudioCodec(wfShareVoiceFormat == 0 ? iax::FormatOpus : wfShareVoiceFormat,
+                                      codec, sampleRate)) {
+        *codec = 0x40;
+        *sampleRate = 16000;
+    }
+}
+
+void servermain::handleWfShareVoiceFormat(quint64 format)
+{
+    wfShareVoiceFormat = format;
+    wfShareVoiceRxSeq = 0;
+    if (format == 0 || serverConfig.rigs.isEmpty()) {
+        return;
+    }
+    qInfo(logSystem()).noquote() << QStringLiteral("wfshare station audio format: %1").arg(iax::voiceFormatName(format));
+    RIGCONFIG *radio = serverConfig.rigs.first();
+    if (radio->rxaudio != Q_NULLPTR) {
+        ensureWfShareRxAudio(radio); // reopens the radio's audio input if the format differs
+    }
+    quint8 codec = 0;
+    quint32 sampleRate = 0;
+    wfShareAudioCodec(&codec, &sampleRate);
+    if (radio->txaudio != Q_NULLPTR &&
+        (radio->txAudioSetup.codec != codec || radio->txAudioSetup.sampleRate != sampleRate)) {
+        stopAudioThread(radio->txaudio, radio->txAudioThread); // reopened on the first TX audio
+    }
+}
+
+void servermain::receiveWfShareVoice(const QByteArray &payload, quint64 format)
+{
+    if (serverConfig.rigs.isEmpty() || format != wfShareVoiceFormat) {
+        return;
+    }
+    RIGCONFIG *radio = serverConfig.rigs.first();
+    ensureWfShareTxAudio(radio);
+    if (radio->txaudio == Q_NULLPTR) {
+        return;
+    }
+
+    quint8 codec = 0;
+    quint32 sampleRate = 0;
+    wfShareAudioCodec(&codec, &sampleRate);
+    audioPacket packet;
+    packet.seq = ++wfShareVoiceRxSeq;
+    packet.time = QTime::currentTime();
+    packet.sent = 0;
+    packet.data = payload;
+    memcpy(packet.guid, radio->guid, GUIDLEN);
+    packet.codec = codec;
+    packet.sampleRate = sampleRate;
+    packet.channels = 1;
+    QMetaObject::invokeMethod(radio->txaudio, "incomingAudio",
+                              Qt::QueuedConnection, Q_ARG(audioPacket, packet));
 }
 
 void servermain::ensureWfShareTxAudio(RIGCONFIG *radio)
@@ -852,12 +919,18 @@ void servermain::ensureWfShareTxAudio(RIGCONFIG *radio)
         return;
     }
 
+    quint8 codec = 0;
+    quint32 sampleRate = 0;
+    wfShareAudioCodec(&codec, &sampleRate);
     if (radio->txaudio != Q_NULLPTR) {
-        return;
+        if (radio->txAudioSetup.codec == codec && radio->txAudioSetup.sampleRate == sampleRate) {
+            return;
+        }
+        stopAudioThread(radio->txaudio, radio->txAudioThread);
     }
 
-    radio->txAudioSetup.codec = 0x40;
-    radio->txAudioSetup.sampleRate = 16000;
+    radio->txAudioSetup.codec = codec;
+    radio->txAudioSetup.sampleRate = sampleRate;
     radio->txAudioSetup.latency = radio->txAudioSetup.latency == 0 ? quint16(150) : radio->txAudioSetup.latency;
     radio->txAudioSetup.isinput = false;
     memcpy(radio->txAudioSetup.guid, radio->guid, GUIDLEN);
@@ -947,38 +1020,17 @@ void servermain::startWfShareStation()
         }
         qInfo(logSystem()) << (connected ? "wfshare station call connected" : "wfshare station call disconnected");
     });
+    // Audio travels in IAX voice frames in the format agreed for each call.
+    connect(wfShareStation, &IaxClientSession::voiceFormatChanged, this, &servermain::handleWfShareVoiceFormat);
+    connect(wfShareStation, &IaxClientSession::voiceReceived, this,
+            [this](const QByteArray &payload, quint64 format, quint32 timestamp) {
+                Q_UNUSED(timestamp)
+                receiveWfShareVoice(payload, format);
+            });
     connect(wfShareStation, &IaxClientSession::payloadReceived, this, [this](const QByteArray &payload) {
         radioTransportFrame::Frame frame;
         if (radioTransportFrame::decode(payload, &frame) != radioTransportFrame::DecodeOk) {
             qWarning(logSystem()) << "wfshare station received invalid transport frame";
-            return;
-        }
-
-        if (frame.channel == RadioTransportChannel::AudioTx) {
-            audioPacket packet;
-            if (!audioPacketCodec::decode(frame.payload, &packet)) {
-                qWarning(logSystem()) << "wfshare station received invalid TX audio packet";
-                return;
-            }
-
-            if (serverConfig.rigs.isEmpty()) {
-                qWarning(logSystem()) << "wfshare station received TX audio but no rig is available";
-                return;
-            }
-
-            RIGCONFIG *radio = serverConfig.rigs.first();
-            for (RIGCONFIG *candidate : serverConfig.rigs) {
-                if (candidate != Q_NULLPTR && !memcmp(candidate->guid, packet.guid, GUIDLEN)) {
-                    radio = candidate;
-                    break;
-                }
-            }
-
-            ensureWfShareTxAudio(radio);
-            if (radio->txaudio != Q_NULLPTR) {
-                QMetaObject::invokeMethod(radio->txaudio, "incomingAudio",
-                                          Qt::QueuedConnection, Q_ARG(audioPacket, packet));
-            }
             return;
         }
 

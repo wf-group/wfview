@@ -139,6 +139,10 @@ private:
     bool detectExternalTransmitStatus(const QByteArray &data, bool *transmit) const;
     void debugMe();
     void closeWfShare();
+    void startWfShareRxAudio();
+    void stopWfShareRxAudio();
+    void handleWfShareVoiceFormat(quint64 format);
+    void handleWfShareVoice(const QByteArray &payload, quint64 format);
 
     centerSpanData createScopeCenter(uchar s, QString name);
 
@@ -153,8 +157,11 @@ private:
     audioSetup wfShareTxSetup;
     quint32 wfShareAudioRxFrames = 0;
     quint32 wfShareAudioTxFrames = 0;
+    quint64 wfShareVoiceFormat = 0;
+    quint32 wfShareRxSeq = 0;
 #ifdef WFSHARE_SUPPORT
     IaxStats wfShareStats;
+    class IaxRadioTransport* wfShareIax = nullptr;
 #endif
     networkStatus wfShareStatus;
     QThread* udpHandlerThread = nullptr;

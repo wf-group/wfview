@@ -62,6 +62,23 @@ IaxRadioTransport::IaxRadioTransport(QObject *parent) :
         emit errorOccurred(message);
     });
     connect(&session, &IaxClientSession::statsChanged, this, &IaxRadioTransport::iaxStatsChanged);
+    connect(&session, &IaxClientSession::voiceFormatChanged, this, [this](quint64 format) {
+        if (format != 0) {
+            qInfo(logRig()).noquote() << QStringLiteral("wfshare audio format: %1").arg(iax::voiceFormatName(format));
+        }
+        emit voiceFormatChanged(format);
+    });
+    connect(&session, &IaxClientSession::voiceReceived, this, &IaxRadioTransport::voiceReceived);
+}
+
+quint64 IaxRadioTransport::voiceFormat() const
+{
+    return session.voiceFormat();
+}
+
+void IaxRadioTransport::sendVoice(const QByteArray &payload, quint32 durationMs)
+{
+    session.sendVoice(payload, durationMs);
 }
 
 QString IaxRadioTransport::name() const

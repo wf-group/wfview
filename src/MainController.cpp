@@ -3441,10 +3441,10 @@ void MainController::setupLocalTxBridge()
     localTx.isinput = true;
     localTx.txProc = prefs->txSetup.txProc;
     if (haveWfShareTxOutput && !haveUsbTxOutput) {
-        // The wfshare station decodes TX audio as 16 kHz Opus (see
-        // icomCommander::wfShareTxSetup); the LAN audio settings do not apply.
-        localTx.codec = 0x40;
-        localTx.sampleRate = 16000;
+        // wfshare sends the microphone in the call's negotiated IAX format
+        // (wfShareAudioFormat from the rig); the LAN audio settings do not apply.
+        localTx.codec = m_wfShareTxCodec;
+        localTx.sampleRate = m_wfShareTxSampleRate;
     }
 
     usbTxInputAudio = createAudioHandler(localTx);
@@ -3504,6 +3504,19 @@ void MainController::setupLocalTxBridge()
         qDebug(logAudio()) << "native network TX audio bridge enabled:" << localTx.name << "-> radio";
     else
         qDebug(logAudio()) << "wfshare TX audio bridge enabled:" << localTx.name << "-> wfshare";
+}
+
+void MainController::setWfShareTxAudioFormat(quint8 codec, quint32 sampleRate)
+{
+    if (codec == m_wfShareTxCodec && sampleRate == m_wfShareTxSampleRate)
+        return;
+    m_wfShareTxCodec = codec;
+    m_wfShareTxSampleRate = sampleRate;
+    qInfo(logAudio()) << "wfshare TX audio format: codec" << codec << "sampleRate" << sampleRate;
+    // Once per call, when the format is agreed: reopen the microphone only if
+    // it is already open in another format for wfshare.
+    if (usbTxInputAudio && currentAudioRoute().rxSource == RadioRxAudioSource::WfShare)
+        setupLocalTxBridge();
 }
 
 void MainController::stopLocalTxBridge()
@@ -5071,6 +5084,7 @@ void MainController::startRigConnection()
         connect(this, &MainController::sendWfShareCommSetup, rig, &rigCommander::wfShareCommSetup);
         connect(this, &MainController::sendLocalAudioVolume, rig, &rigCommander::setLocalAudioVolume);
         connect(this, &MainController::sendTxAudioToRig, rig, &rigCommander::receiveTxAudioData);
+        connect(rig, &rigCommander::wfShareAudioFormat, this, &MainController::setWfShareTxAudioFormat);
 
         // This is the signal from rigCommander that we are connected and ready to start model detection.
         connect(rig, &rigCommander::commReady, this, &MainController::receiveCommReady);

@@ -14,7 +14,6 @@ constexpr int retransmitMs = 500;
 constexpr int maxRetries = 6;
 constexpr int vnakIntervalMs = 100;
 constexpr int maxDatagramsPerReadPass = 64;
-constexpr quint32 ulawFormat = 0x00000004;
 constexpr quint8 controlAnswer = 4;
 constexpr auto applicationPayloadPrefix = "WFVIEW-DATA:";
 }
@@ -142,6 +141,109 @@ quint16 iax::informationElementUShort(const QMap<InformationElement, QByteArray>
     return qFromBigEndian<quint16>(data.constData());
 }
 
+QByteArray iax::encodeInformationElementFormat64(InformationElement element, quint64 value)
+{
+    QByteArray data(9, '\0');
+    data[0] = 0; // version
+    qToBigEndian<quint64>(value, data.data() + 1);
+    return encodeInformationElement(element, data);
+}
+
+quint64 iax::informationElementFormat(const QMap<InformationElement, QByteArray> &elements,
+                                      InformationElement element64, InformationElement element32)
+{
+    const QByteArray wide = elements.value(element64);
+    if (wide.size() >= 9 && quint8(wide[0]) == 0) {
+        return qFromBigEndian<quint64>(wide.constData() + 1);
+    }
+    const QByteArray narrow = elements.value(element32);
+    if (narrow.size() >= 4) {
+        return qFromBigEndian<quint32>(narrow.constData());
+    }
+    return 0;
+}
+
+quint8 iax::compressVoiceSubclass(quint64 format)
+{
+    if (format < 0x80) {
+        return quint8(format);
+    }
+    for (quint8 bit = 0; bit < 64; ++bit) {
+        if (format == (1ULL << bit)) {
+            return quint8(0x80 | bit);
+        }
+    }
+    return 0xff;
+}
+
+quint64 iax::uncompressVoiceSubclass(quint8 subclass)
+{
+    if ((subclass & 0x80) == 0) {
+        return subclass;
+    }
+    if (subclass == 0xff) {
+        return 0;
+    }
+    return 1ULL << (subclass & 0x3f);
+}
+
+quint64 iax::chooseVoiceFormat(quint64 offeredFormat, quint64 offeredCapability,
+                               const QList<quint64> &preference)
+{
+    // A peer that states nothing gets IAX's default, µ-law.
+    if (offeredFormat == 0 && offeredCapability == 0) {
+        return preference.contains(FormatUlaw) ? FormatUlaw : 0;
+    }
+    if (offeredFormat != 0 && preference.contains(offeredFormat)) {
+        return offeredFormat;
+    }
+    const quint64 capability = offeredCapability != 0 ? offeredCapability : offeredFormat;
+    for (const quint64 format : preference) {
+        if (capability & format) {
+            return format;
+        }
+    }
+    return 0;
+}
+
+QString iax::voiceFormatName(quint64 format)
+{
+    switch (format) {
+    case FormatOpus: return QStringLiteral("Opus 16 kHz");
+    case FormatSlin16: return QStringLiteral("16-bit PCM 16 kHz");
+    case FormatUlaw: return QStringLiteral("µ-law 8 kHz");
+    case 0: return QStringLiteral("none");
+    default: return QStringLiteral("format 0x%1").arg(format, 0, 16);
+    }
+}
+
+bool iax::voiceFormatToAudioCodec(quint64 format, quint8 *codec, quint32 *sampleRate)
+{
+    quint8 c = 0;
+    quint32 rate = 0;
+    switch (format) {
+    case FormatOpus: c = 0x40; rate = 16000; break;
+    // Asterisk byte-swaps only 8 kHz slin on the wire; slin16 travels in the
+    // host's order, which on every current Asterisk platform is little-endian,
+    // the same as wfview's LPCM.
+    case FormatSlin16: c = 0x04; rate = 16000; break;
+    case FormatUlaw: c = 0x01; rate = 8000; break;
+    default: return false;
+    }
+    if (codec) *codec = c;
+    if (sampleRate) *sampleRate = rate;
+    return true;
+}
+
+quint32 iax::voicePayloadDurationMs(quint64 format, int payloadBytes)
+{
+    switch (format) {
+    case FormatUlaw: return quint32(qMax(1, payloadBytes / 8));      // 8 samples per ms, 1 byte each
+    case FormatSlin16: return quint32(qMax(1, payloadBytes / 32));   // 16 samples per ms, 2 bytes each
+    default: return 20;                                               // wfview sends 20 ms Opus frames
+    }
+}
+
 IaxClientSession::IaxClientSession(QObject *parent) :
     QObject(parent)
 {
@@ -218,6 +320,7 @@ void IaxClientSession::connectToServer(const QString &host, quint16 port, const 
     haveExpectedIncomingSeq = false;
     pendingFrames.clear();
     resetStats();
+    resetVoiceState();
     active = true;
     emit connectedChanged(false);
 
@@ -365,17 +468,115 @@ void IaxClientSession::sendPayload(const QByteArray &payload, bool reliable)
     stats.textFramesTx++;
 }
 
-void IaxClientSession::sendRealtimePayload(const QByteArray &payload)
+void IaxClientSession::sendVoice(const QByteArray &payload, quint32 durationMs)
 {
-    if (!active || destCall == 0) {
-        emit errorOccurred(QStringLiteral("IAX session is not established"));
+    if (!active || !activeCallConnected || destCall == 0 || currentVoiceFormat == 0 || payload.isEmpty()) {
         return;
     }
+    if (durationMs == 0) {
+        durationMs = 20;
+    }
 
-    const QByteArray packet = iax::encodeMiniFrame(sourceCall, quint16(timestamp()), encodeApplicationPayload(payload));
-    socket.writeDatagram(packet, remoteAddress, remotePort);
-    stats.miniFramesTx++;
-    stats.textFramesTx++;
+    // Voice timestamps step by the audio's duration, so the far end's jitter
+    // buffer sees an even stream. After a pause (between transmissions) they
+    // follow the clock again. They never go backwards.
+    const quint32 now = timestamp();
+    quint32 ts = now;
+    if (voiceTxStarted) {
+        const quint32 predicted = lastVoiceTxTs + lastVoiceTxDuration;
+        ts = qint32(now - predicted) > qint32(3 * durationMs) ? now : predicted;
+        if (qint32(ts - lastVoiceTxTs) <= 0) {
+            ts = lastVoiceTxTs + 1;
+        }
+    }
+
+    const quint16 callNumber = activeCallSourceCall != 0 ? activeCallSourceCall : sourceCall;
+    const bool needFullFrame = !voiceTxStarted ||
+                               lastVoiceTxFormat != currentVoiceFormat ||
+                               (ts & 0xffff0000u) != (lastFullVoiceTxTs & 0xffff0000u);
+    if (needFullFrame) {
+        iax::Frame frame;
+        frame.sourceCall = callNumber;
+        frame.destCall = destCall;
+        frame.timestamp = ts;
+        frame.outgoingSeq = outgoingSeq++;
+        frame.incomingSeq = incomingSeq;
+        frame.type = iax::FrameType::Voice;
+        frame.subclass = iax::compressVoiceSubclass(currentVoiceFormat);
+        frame.payload = payload;
+        sendFullFrame(frame, true);
+        lastFullVoiceTxTs = ts;
+        lastVoiceTxFormat = currentVoiceFormat;
+    } else {
+        socket.writeDatagram(iax::encodeMiniFrame(callNumber, quint16(ts & 0xffff), payload),
+                             remoteAddress, remotePort);
+        stats.miniFramesTx++;
+    }
+    voiceTxStarted = true;
+    lastVoiceTxTs = ts;
+    lastVoiceTxDuration = durationMs;
+    stats.voiceFramesTx++;
+}
+
+quint64 IaxClientSession::voiceFormat() const
+{
+    return currentVoiceFormat;
+}
+
+void IaxClientSession::setVoiceFormatPreference(const QList<quint64> &preference)
+{
+    voicePreference = preference;
+}
+
+void IaxClientSession::setVoiceFormat(quint64 format)
+{
+    if (currentVoiceFormat == format) {
+        return;
+    }
+    currentVoiceFormat = format;
+    voiceTxStarted = false;
+    emit debugMessage(QStringLiteral("IAX audio format: %1").arg(iax::voiceFormatName(format)));
+    emit voiceFormatChanged(format);
+}
+
+void IaxClientSession::resetVoiceState()
+{
+    voiceTxStarted = false;
+    lastVoiceTxTs = 0;
+    lastFullVoiceTxTs = 0;
+    lastVoiceTxFormat = 0;
+    lastVoiceTxDuration = 20;
+    haveVoiceRxTs = false;
+    lastVoiceRxTs = 0;
+    lastVoiceRxDuration = 20;
+    voiceRxFormat = 0;
+    directOfferedFormat = 0;
+    directOfferedCapability = 0;
+    setVoiceFormat(0);
+}
+
+void IaxClientSession::handleVoiceFrame(const QByteArray &payload, quint64 format, quint32 fullTimestamp)
+{
+    if (payload.isEmpty() || format == 0) {
+        return;
+    }
+    if (haveVoiceRxTs) {
+        const qint32 delta = qint32(fullTimestamp - lastVoiceRxTs);
+        if (delta <= 0) {
+            // Older than a frame already played: too late to use.
+            stats.voiceLateRx++;
+            return;
+        }
+        const quint32 step = qMax<quint32>(1, lastVoiceRxDuration);
+        if (quint32(delta) >= 2 * step && quint32(delta) < 1000) {
+            stats.voiceGapsRx += quint32(delta) / step - 1;
+        }
+    }
+    haveVoiceRxTs = true;
+    lastVoiceRxTs = fullTimestamp;
+    lastVoiceRxDuration = iax::voicePayloadDurationMs(format, payload.size());
+    stats.voiceFramesRx++;
+    emit voiceReceived(payload, format, fullTimestamp);
 }
 
 void IaxClientSession::readPendingDatagrams()
@@ -407,12 +608,17 @@ void IaxClientSession::readPendingDatagrams()
         }
 
         if (frame.kind == iax::FrameKind::Mini) {
+            // Mini frames are voice in the format of the last full voice
+            // frame, with the low 16 bits of its timestamp.
             stats.miniFramesRx++;
-            QByteArray decoded;
-            if (decodeApplicationPayload(frame.payload, &decoded)) {
-                stats.textFramesRx++;
-                emit payloadReceived(decoded);
+            if (!activeCallConnected || frame.sourceCall != destCall || voiceRxFormat == 0 || !haveVoiceRxTs) {
+                continue;
             }
+            quint32 ts = (lastVoiceRxTs & 0xffff0000u) | (frame.timestamp & 0xffffu);
+            if (qint32(ts - lastVoiceRxTs) < -0x8000) {
+                ts += 0x10000; // wrapped before the next full voice frame arrived
+            }
+            handleVoiceFrame(frame.payload, voiceRxFormat, ts);
             continue;
         }
 
@@ -479,6 +685,10 @@ void IaxClientSession::readPendingDatagrams()
                     continue;
                 }
 
+                directOfferedFormat = iax::informationElementFormat(elements, iax::InformationElement::Format2,
+                                                                    iax::InformationElement::Format);
+                directOfferedCapability = iax::informationElementFormat(elements, iax::InformationElement::Capability2,
+                                                                        iax::InformationElement::Capability);
                 sourceCall = nextSourceCall();
                 activeCallSourceCall = sourceCall;
                 destCall = frame.sourceCall;
@@ -744,6 +954,19 @@ void IaxClientSession::readPendingDatagrams()
         } else if (frame.type == iax::FrameType::Iax && frame.subclass == quint8(iax::IaxSubclass::Accept)) {
             pendingFrames.clear();
             emit debugMessage(QStringLiteral("IAX ACCEPT received"));
+            quint64 format = iax::informationElementFormat(iax::decodeInformationElements(frame.payload),
+                                                           iax::InformationElement::Format2,
+                                                           iax::InformationElement::Format);
+            if (format == 0) {
+                format = iax::FormatUlaw; // IAX default when ACCEPT names none
+            }
+            if (!voicePreference.contains(format)) {
+                emit errorOccurred(QStringLiteral("The server chose an audio format wfview does not support (%1)")
+                                       .arg(iax::voiceFormatName(format)));
+                disconnectFromServer();
+                return;
+            }
+            setVoiceFormat(format);
         } else if (frame.type == iax::FrameType::Control && frame.subclass == controlAnswer) {
             pendingFrames.clear();
             markConnectedCall();
@@ -773,6 +996,17 @@ void IaxClientSession::readPendingDatagrams()
             } else {
                 emit debugMessage(QStringLiteral("IAX text frame ignored because it is not wfshare data"));
             }
+        } else if (frame.type == iax::FrameType::Voice && activeCallConnected) {
+            const quint64 format = iax::uncompressVoiceSubclass(frame.subclass);
+            if (format != voiceRxFormat) {
+                emit debugMessage(QStringLiteral("IAX receiving audio as %1").arg(iax::voiceFormatName(format)));
+            }
+            voiceRxFormat = format;
+            // A full frame sets the timestamp base for the mini frames after it.
+            if (haveVoiceRxTs && qint32(frame.timestamp - lastVoiceRxTs) <= 0) {
+                lastVoiceRxTs = frame.timestamp - 1;
+            }
+            handleVoiceFrame(frame.payload, format, frame.timestamp);
         }
     }
 }
@@ -999,8 +1233,17 @@ void IaxClientSession::sendDirectAuthRequest(const iax::Frame &request)
 
 void IaxClientSession::acceptAuthenticatedDirectCall(const iax::Frame &request)
 {
-    Q_UNUSED(request)
+    const quint64 format = iax::chooseVoiceFormat(directOfferedFormat, directOfferedCapability, voicePreference);
+    if (format == 0) {
+        sendReject(request, QStringLiteral("No common audio format"), 58);
+        emit debugMessage(QStringLiteral("IAX direct call rejected: no common audio format (offered 0x%1)")
+                              .arg(directOfferedCapability, 0, 16));
+        clearActiveCallState();
+        return;
+    }
+    resetVoiceState();
     markConnectedCall();
+    setVoiceFormat(format);
 
     iax::Frame accept;
     accept.sourceCall = sourceCall;
@@ -1010,7 +1253,7 @@ void IaxClientSession::acceptAuthenticatedDirectCall(const iax::Frame &request)
     accept.incomingSeq = incomingSeq;
     accept.type = iax::FrameType::Iax;
     accept.subclass = quint8(iax::IaxSubclass::Accept);
-    accept.payload = iax::encodeInformationElementUInt(iax::InformationElement::Format, ulawFormat);
+    accept.payload = acceptInformationElements();
     sendFullFrame(accept, true);
 
     iax::Frame answer;
@@ -1027,10 +1270,12 @@ void IaxClientSession::acceptAuthenticatedDirectCall(const iax::Frame &request)
     emit debugMessage(QStringLiteral("IAX direct wfshare call accepted for %1").arg(username));
 }
 
-void IaxClientSession::sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode)
+void IaxClientSession::sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode,
+                                  quint16 sourceCallOverride)
 {
     iax::Frame reject;
-    reject.sourceCall = sourceCall == 0 ? nextSourceCall() : sourceCall;
+    reject.sourceCall = sourceCallOverride != 0 ? sourceCallOverride
+                                                : (sourceCall == 0 ? nextSourceCall() : sourceCall);
     reject.destCall = request.sourceCall;
     reject.timestamp = timestamp();
     reject.outgoingSeq = outgoingSeq++;
@@ -1044,9 +1289,26 @@ void IaxClientSession::sendReject(const iax::Frame &request, const QString &caus
 
 void IaxClientSession::acceptIncomingCall(const iax::Frame &request)
 {
+    const auto elements = iax::decodeInformationElements(request.payload);
+    const quint64 offeredFormat = iax::informationElementFormat(elements, iax::InformationElement::Format2,
+                                                                iax::InformationElement::Format);
+    const quint64 offeredCapability = iax::informationElementFormat(elements, iax::InformationElement::Capability2,
+                                                                    iax::InformationElement::Capability);
+    const quint64 format = iax::chooseVoiceFormat(offeredFormat, offeredCapability, voicePreference);
+    if (format == 0) {
+        // Check the station's allow= list in the PBX: it must include one of
+        // Opus, slin16 or µ-law.
+        sendReject(request, QStringLiteral("No common audio format"), 58, nextSourceCall());
+        emit debugMessage(QStringLiteral("IAX call rejected: no common audio format (offered 0x%1)")
+                              .arg(offeredCapability, 0, 16));
+        return;
+    }
+
+    resetVoiceState();
     sourceCall = nextSourceCall();
     activeCallSourceCall = sourceCall;
     markConnectedCall();
+    setVoiceFormat(format);
     destCall = request.sourceCall;
     outgoingSeq = 0;
     incomingSeq = quint8(request.outgoingSeq + 1);
@@ -1064,7 +1326,7 @@ void IaxClientSession::acceptIncomingCall(const iax::Frame &request)
     accept.incomingSeq = incomingSeq;
     accept.type = iax::FrameType::Iax;
     accept.subclass = quint8(iax::IaxSubclass::Accept);
-    accept.payload = iax::encodeInformationElementUInt(iax::InformationElement::Format, ulawFormat);
+    accept.payload = acceptInformationElements();
     sendFullFrame(accept, true);
 
     iax::Frame answer;
@@ -1090,8 +1352,32 @@ QByteArray IaxClientSession::callInformationElements() const
         payload += iax::encodeInformationElementString(iax::InformationElement::CalledNumber, calledNumber);
     }
     payload += iax::encodeInformationElement(iax::InformationElement::CallToken, callToken);
-    payload += iax::encodeInformationElementUInt(iax::InformationElement::Format, ulawFormat);
-    payload += iax::encodeInformationElementUInt(iax::InformationElement::Capability, ulawFormat);
+    // Offer every format we support, best first. The 32-bit IEs cannot hold
+    // Opus, so they carry the best format that fits; FORMAT2/CAPABILITY2
+    // carry the full set.
+    quint64 capability = 0;
+    quint32 narrowFormat = 0;
+    for (const quint64 format : voicePreference) {
+        capability |= format;
+        if (narrowFormat == 0 && format <= 0xffffffffULL) {
+            narrowFormat = quint32(format);
+        }
+    }
+    const quint64 preferred = voicePreference.isEmpty() ? iax::FormatUlaw : voicePreference.first();
+    payload += iax::encodeInformationElementUInt(iax::InformationElement::Format, narrowFormat);
+    payload += iax::encodeInformationElementUInt(iax::InformationElement::Capability, quint32(capability & 0xffffffffULL));
+    payload += iax::encodeInformationElementFormat64(iax::InformationElement::Format2, preferred);
+    payload += iax::encodeInformationElementFormat64(iax::InformationElement::Capability2, capability);
+    return payload;
+}
+
+QByteArray IaxClientSession::acceptInformationElements() const
+{
+    QByteArray payload;
+    if (currentVoiceFormat <= 0xffffffffULL) {
+        payload += iax::encodeInformationElementUInt(iax::InformationElement::Format, quint32(currentVoiceFormat));
+    }
+    payload += iax::encodeInformationElementFormat64(iax::InformationElement::Format2, currentVoiceFormat);
     return payload;
 }
 
@@ -1163,6 +1449,7 @@ void IaxClientSession::clearActiveCallState()
     expectedIncomingSeq = 0;
     haveExpectedIncomingSeq = false;
     pendingFrames.clear();
+    resetVoiceState();
 }
 
 bool IaxClientSession::isCallFrame(const iax::Frame &frame) const
@@ -1297,16 +1584,21 @@ void IaxClientSession::emitStats()
 {
     IaxStats snapshot = stats;
     snapshot.pendingFullFrames = quint32(pendingFrames.size());
+    snapshot.voiceFormat = currentVoiceFormat;
     emit statsChanged(snapshot);
 
     // Summary every 10 s during a call, so wfserver logs show link health too.
     static constexpr int summaryTicks = 10;
     if (activeCallConnected && ++statsTicks % summaryTicks == 0) {
         emit debugMessage(QStringLiteral("IAX stats: full tx %1 rx %2, retries %3, gaps %4, duplicates %5, "
-                                         "VNAK rx %6 tx %7, pending %8, lag %9 ms")
+                                         "VNAK rx %6 tx %7, pending %8, lag %9 ms; "
+                                         "audio %10, voice tx %11 rx %12, voice gaps %13, late %14")
                               .arg(stats.fullFramesTx).arg(stats.fullFramesRx).arg(stats.retries)
                               .arg(stats.oSeqnoGaps).arg(stats.duplicateFramesRx)
                               .arg(stats.vnaksRx).arg(stats.vnaksTx)
-                              .arg(snapshot.pendingFullFrames).arg(stats.lagMs));
+                              .arg(snapshot.pendingFullFrames).arg(stats.lagMs)
+                              .arg(iax::voiceFormatName(currentVoiceFormat))
+                              .arg(stats.voiceFramesTx).arg(stats.voiceFramesRx)
+                              .arg(stats.voiceGapsRx).arg(stats.voiceLateRx));
     }
 }

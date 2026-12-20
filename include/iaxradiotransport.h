@@ -15,8 +15,13 @@ public:
     bool isConnected() const override;
     RadioTransportState state() const override;
 
+    quint64 voiceFormat() const;
+
 signals:
     void iaxStatsChanged(IaxStats stats);
+    // Audio travels in IAX voice frames, not through streamReceived().
+    void voiceFormatChanged(quint64 format);
+    void voiceReceived(QByteArray payload, quint64 format, quint32 timestamp);
 
 public slots:
     void connectTransport(const RadioTransportEndpoint &endpoint) override;
@@ -25,6 +30,7 @@ public slots:
                       const QHostAddress &remoteAddress = QHostAddress(),
                       quint16 remotePort = 0) override;
     void sendStream(RadioTransportChannel channel, const QByteArray &data) override;
+    void sendVoice(const QByteArray &payload, quint32 durationMs);
 
 private:
     void startSession();

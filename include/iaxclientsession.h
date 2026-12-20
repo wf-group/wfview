@@ -4,6 +4,7 @@
 #include <QByteArray>
 #include <QDateTime>
 #include <QHostAddress>
+#include <QList>
 #include <QMap>
 #include <QObject>
 #include <QTimer>
@@ -24,6 +25,11 @@ struct IaxStats {
     quint32 duplicateFramesRx = 0; // frames already received (peer retransmits)
     quint32 vnaksTx = 0;
     quint32 vnaksRx = 0;
+    quint32 voiceFramesTx = 0;
+    quint32 voiceFramesRx = 0;
+    quint32 voiceGapsRx = 0;    // 20 ms frames missing between received voice frames
+    quint32 voiceLateRx = 0;    // voice frames dropped for arriving after a later one
+    quint64 voiceFormat = 0;    // negotiated IAX format bit, 0 before a call is accepted
     quint32 pendingFullFrames = 0;
     quint32 lagMs = 0;
 };
@@ -71,8 +77,16 @@ enum class InformationElement : quint8 {
     Refresh = 19,
     Cause = 22,
     CauseCode = 42,
-    CallToken = 54
+    CallToken = 54,
+    Capability2 = 55,   // 64-bit formats: version byte, then 8 bytes
+    Format2 = 56
 };
+
+// IAX2 media format bits, as Asterisk numbers them (format_compatibility.h).
+constexpr quint64 FormatUlaw = 1ULL << 2;
+constexpr quint64 FormatSlin16 = 1ULL << 15;
+constexpr quint64 FormatOpus = 1ULL << 34;
+
 
 enum AuthMethod : quint16 {
     AuthPlaintext = 0x0001,
@@ -103,6 +117,27 @@ QMap<InformationElement, QByteArray> decodeInformationElements(const QByteArray 
 QString informationElementString(const QMap<InformationElement, QByteArray> &elements, InformationElement element);
 quint16 informationElementUShort(const QMap<InformationElement, QByteArray> &elements, InformationElement element);
 
+// 64-bit format IEs (FORMAT2, CAPABILITY2) carry a version byte (0) first.
+QByteArray encodeInformationElementFormat64(InformationElement element, quint64 value);
+// Reads the 64-bit IE if present, else the 32-bit one, else 0.
+quint64 informationElementFormat(const QMap<InformationElement, QByteArray> &elements,
+                                 InformationElement element64, InformationElement element32);
+
+// Voice frame subclass: formats below 0x80 as-is, larger ones as 0x80 | bit.
+quint8 compressVoiceSubclass(quint64 format);
+quint64 uncompressVoiceSubclass(quint8 subclass);
+
+// The answering side's choice: keep the caller's preferred format when we
+// support it (no transcoding in the PBX), else our best common one.
+// Returns 0 when nothing is common.
+quint64 chooseVoiceFormat(quint64 offeredFormat, quint64 offeredCapability,
+                          const QList<quint64> &preference);
+QString voiceFormatName(quint64 format);
+// wfview audio codec byte and sample rate for an IAX format.
+bool voiceFormatToAudioCodec(quint64 format, quint8 *codec, quint32 *sampleRate);
+// Milliseconds of audio in one payload of the given format (Opus: 20).
+quint32 voicePayloadDurationMs(quint64 format, int payloadBytes);
+
 }
 
 class IaxClientSession : public QObject
@@ -122,15 +157,25 @@ public slots:
                             const QString &password, quint16 refreshSeconds = 60);
     void disconnectFromServer();
     // Every IAX full frame must be delivered in order, so payloads are always
-    // kept for retransmission; reliable is ignored until real-time data moves
-    // out of full frames.
+    // kept for retransmission; reliable is ignored. Audio goes in sendVoice().
     void sendPayload(const QByteArray &payload, bool reliable = false);
-    void sendRealtimePayload(const QByteArray &payload);
+    // One block of audio in the negotiated format: a full voice frame when
+    // needed (first frame, format change, 16-bit timestamp wrap), otherwise a
+    // mini frame. Dropped before a call has a format.
+    void sendVoice(const QByteArray &payload, quint32 durationMs = 20);
+
+public:
+    quint64 voiceFormat() const;
+    // Formats offered or accepted, best first. Default: Opus, slin16, µ-law.
+    void setVoiceFormatPreference(const QList<quint64> &preference);
 
 signals:
     void connectedChanged(bool connected);
     void registrationChanged(bool registered);
     void payloadReceived(QByteArray payload);
+    // The call's audio format, once agreed (0 when the call ends).
+    void voiceFormatChanged(quint64 format);
+    void voiceReceived(QByteArray payload, quint64 format, quint32 timestamp);
     void errorOccurred(QString message);
     void debugMessage(QString message);
     void statsChanged(IaxStats stats);
@@ -158,7 +203,12 @@ private:
     void acceptIncomingCall(const iax::Frame &request);
     void acceptAuthenticatedDirectCall(const iax::Frame &request);
     void sendDirectAuthRequest(const iax::Frame &request);
-    void sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode = 21);
+    void sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode = 21,
+                    quint16 sourceCallOverride = 0);
+    QByteArray acceptInformationElements() const;
+    void setVoiceFormat(quint64 format);
+    void resetVoiceState();
+    void handleVoiceFrame(const QByteArray &payload, quint64 format, quint32 fullTimestamp);
     QByteArray callInformationElements() const;
     QString rejectReason(const iax::Frame &frame) const;
     quint16 nextSourceCall();
@@ -221,6 +271,19 @@ private:
     // VNAK rate limits: the peer VNAKs every frame that arrives after a lost
     // one, and answering each in full floods the link with duplicates.
     quint32 statsTicks = 0;
+    QList<quint64> voicePreference{iax::FormatOpus, iax::FormatSlin16, iax::FormatUlaw};
+    quint64 currentVoiceFormat = 0;
+    quint64 directOfferedFormat = 0;      // from a direct caller's NEW
+    quint64 directOfferedCapability = 0;
+    bool voiceTxStarted = false;
+    quint32 lastVoiceTxTs = 0;
+    quint32 lastFullVoiceTxTs = 0;
+    quint32 lastVoiceTxDuration = 20;
+    quint64 lastVoiceTxFormat = 0;
+    bool haveVoiceRxTs = false;
+    quint32 lastVoiceRxTs = 0;
+    quint32 lastVoiceRxDuration = 20;
+    quint64 voiceRxFormat = 0;
     QDateTime lastVnakTx;
     quint8 lastVnakTxSeq = 0;
     QDateTime lastVnakRx;

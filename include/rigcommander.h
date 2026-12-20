@@ -97,6 +97,9 @@ signals:
     void havePortError(errorType err);
     void connectionLost();
     void haveStatusUpdate(const networkStatus status);
+    // wfshare: the audio codec and rate agreed for the call, so the
+    // microphone can be opened to match.
+    void wfShareAudioFormat(quint8 codec, quint32 sampleRate);
 
     void haveNetworkAudioLevels(const networkAudioLevels l);
     void dataForComm(const QByteArray &outData);

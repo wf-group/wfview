@@ -16,6 +16,11 @@ private slots:
     void directModeAcknowledgesReliablePayload();
     void dropsDuplicateAndOutOfOrderFullFrames();
     void stationRegistersThroughCallTokenAndAuth();
+    void compressesVoiceSubclasses();
+    void choosesVoiceFormat();
+    void directCallNegotiatesOpusAndCarriesVoice();
+    void directCallFallsBackToAnswererFormat();
+    void directCallRejectsWithoutCommonFormat();
 };
 
 namespace {
@@ -402,6 +407,141 @@ void IaxClientSessionTest::stationRegistersThroughCallTokenAndAuth()
 
     QTRY_VERIFY_WITH_TIMEOUT(!registeredSpy.isEmpty() && registeredSpy.last().at(0).toBool(), 1000);
     station.disconnectFromServer();
+}
+
+void IaxClientSessionTest::compressesVoiceSubclasses()
+{
+    QCOMPARE(iax::compressVoiceSubclass(iax::FormatUlaw), quint8(0x04));
+    QCOMPARE(iax::compressVoiceSubclass(iax::FormatSlin16), quint8(0x8f));
+    QCOMPARE(iax::compressVoiceSubclass(iax::FormatOpus), quint8(0xa2));
+    for (const quint64 format : {iax::FormatUlaw, iax::FormatSlin16, iax::FormatOpus})
+        QCOMPARE(iax::uncompressVoiceSubclass(iax::compressVoiceSubclass(format)), format);
+
+    QMap<iax::InformationElement, QByteArray> elements;
+    elements.insert(iax::InformationElement::Format2,
+                    iax::encodeInformationElementFormat64(iax::InformationElement::Format2, iax::FormatOpus).mid(2));
+    elements.insert(iax::InformationElement::Format,
+                    iax::encodeInformationElementUInt(iax::InformationElement::Format, quint32(iax::FormatUlaw)).mid(2));
+    QCOMPARE(iax::informationElementFormat(elements, iax::InformationElement::Format2, iax::InformationElement::Format),
+             iax::FormatOpus);
+    elements.remove(iax::InformationElement::Format2);
+    QCOMPARE(iax::informationElementFormat(elements, iax::InformationElement::Format2, iax::InformationElement::Format),
+             iax::FormatUlaw);
+}
+
+void IaxClientSessionTest::choosesVoiceFormat()
+{
+    const QList<quint64> all{iax::FormatOpus, iax::FormatSlin16, iax::FormatUlaw};
+    const quint64 allMask = iax::FormatOpus | iax::FormatSlin16 | iax::FormatUlaw;
+    // The caller's preferred format wins when supported (no PBX transcoding).
+    QCOMPARE(iax::chooseVoiceFormat(iax::FormatUlaw, allMask, all), iax::FormatUlaw);
+    QCOMPARE(iax::chooseVoiceFormat(iax::FormatOpus, allMask, all), iax::FormatOpus);
+    // Otherwise our best common format.
+    QCOMPARE(iax::chooseVoiceFormat(1ULL << 1 /* GSM */, (1ULL << 1) | iax::FormatSlin16 | iax::FormatUlaw, all),
+             iax::FormatSlin16);
+    // Nothing stated: IAX default µ-law.
+    QCOMPARE(iax::chooseVoiceFormat(0, 0, all), iax::FormatUlaw);
+    // Nothing in common.
+    QCOMPARE(iax::chooseVoiceFormat(1ULL << 1, 1ULL << 1, all), quint64(0));
+}
+
+namespace {
+
+struct DirectCall
+{
+    QUdpSocket probe;
+    quint16 port = 0;
+    IaxClientSession server;
+    IaxClientSession client;
+
+    bool start(const QList<quint64> &serverFormats, const QList<quint64> &clientFormats)
+    {
+        if (!probe.bind(QHostAddress::LocalHost, 0))
+            return false;
+        port = probe.localPort();
+        probe.close();
+        server.setVoiceFormatPreference(serverFormats);
+        client.setVoiceFormatPreference(clientFormats);
+        server.listenForDirectCalls(port, [](const QString &username) {
+            return username == QStringLiteral("wfuser") ? QStringList{QStringLiteral("wfpass")} : QStringList();
+        });
+        client.connectToServer(QStringLiteral("127.0.0.1"), port, QStringLiteral("wfuser"),
+                               QStringLiteral("wfpass"), QString());
+        return true;
+    }
+};
+
+} // namespace
+
+void IaxClientSessionTest::directCallNegotiatesOpusAndCarriesVoice()
+{
+    const QList<quint64> all{iax::FormatOpus, iax::FormatSlin16, iax::FormatUlaw};
+    DirectCall call;
+    QSignalSpy clientFormat(&call.client, &IaxClientSession::voiceFormatChanged);
+    QSignalSpy serverFormat(&call.server, &IaxClientSession::voiceFormatChanged);
+    QSignalSpy clientConnected(&call.client, &IaxClientSession::connectedChanged);
+    QSignalSpy serverVoice(&call.server, &IaxClientSession::voiceReceived);
+    QSignalSpy clientVoice(&call.client, &IaxClientSession::voiceReceived);
+    QSignalSpy serverStats(&call.server, &IaxClientSession::statsChanged);
+    QVERIFY(call.start(all, all));
+
+    QTRY_VERIFY_WITH_TIMEOUT(!clientConnected.isEmpty() && clientConnected.last().at(0).toBool(), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(call.client.voiceFormat(), iax::FormatOpus, 1000);
+    QCOMPARE(call.server.voiceFormat(), iax::FormatOpus);
+    QVERIFY(!clientFormat.isEmpty() && !serverFormat.isEmpty());
+
+    // Client to server: first a full voice frame, then mini frames.
+    for (int i = 0; i < 5; ++i)
+        call.client.sendVoice(QByteArray(40, char('a' + i)), 20);
+    QTRY_COMPARE_WITH_TIMEOUT(serverVoice.size(), 5, 1000);
+    for (int i = 0; i < 5; ++i) {
+        QCOMPARE(serverVoice.at(i).at(0).toByteArray(), QByteArray(40, char('a' + i)));
+        QCOMPARE(serverVoice.at(i).at(1).value<quint64>(), iax::FormatOpus);
+    }
+    // Timestamps step by 20 ms.
+    const quint32 t0 = serverVoice.at(0).at(2).value<quint32>();
+    QCOMPARE(serverVoice.at(4).at(2).value<quint32>(), t0 + 80);
+
+    // Server to client.
+    for (int i = 0; i < 3; ++i)
+        call.server.sendVoice(QByteArray(40, char('x')), 20);
+    QTRY_COMPARE_WITH_TIMEOUT(clientVoice.size(), 3, 1000);
+
+    // Stats are published once a second: wait for one taken after the voice.
+    QTRY_VERIFY_WITH_TIMEOUT(!serverStats.isEmpty() &&
+                             qvariant_cast<IaxStats>(serverStats.last().at(0)).voiceFramesRx == 5, 2500);
+    const IaxStats stats = qvariant_cast<IaxStats>(serverStats.last().at(0));
+    QCOMPARE(stats.miniFramesRx, quint32(4)); // 1 full + 4 mini from the client
+    QCOMPARE(stats.voiceGapsRx, quint32(0));
+    QCOMPARE(stats.voiceFormat, iax::FormatOpus);
+
+    call.client.disconnectFromServer();
+    call.server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::directCallFallsBackToAnswererFormat()
+{
+    // The answerer supports only µ-law: the caller's ACCEPT carries µ-law.
+    DirectCall call;
+    QSignalSpy clientConnected(&call.client, &IaxClientSession::connectedChanged);
+    QVERIFY(call.start({iax::FormatUlaw}, {iax::FormatOpus, iax::FormatSlin16, iax::FormatUlaw}));
+    QTRY_VERIFY_WITH_TIMEOUT(!clientConnected.isEmpty() && clientConnected.last().at(0).toBool(), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(call.client.voiceFormat(), iax::FormatUlaw, 1000);
+    QCOMPARE(call.server.voiceFormat(), iax::FormatUlaw);
+    call.client.disconnectFromServer();
+    call.server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::directCallRejectsWithoutCommonFormat()
+{
+    DirectCall call;
+    QSignalSpy clientError(&call.client, &IaxClientSession::errorOccurred);
+    QVERIFY(call.start({iax::FormatSlin16}, {iax::FormatUlaw}));
+    QTRY_VERIFY_WITH_TIMEOUT(!clientError.isEmpty(), 2000);
+    QVERIFY(clientError.last().at(0).toString().contains(QStringLiteral("No common audio format")));
+    QCOMPARE(call.server.voiceFormat(), quint64(0));
+    call.client.disconnectFromServer();
+    call.server.disconnectFromServer();
 }
 
 int runIaxClientSessionTests(int argc, char **argv)
