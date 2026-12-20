@@ -2273,9 +2273,25 @@ ApplicationWindow {
                     readonly property real maximumContentY: Math.max(0, contentHeight - height)
                     onMaximumContentYChanged: contentY = Math.min(contentY, maximumContentY)
 
+                    // The style's own bar is hard to notice in the dark theme
                     ScrollBar.vertical: ScrollBar {
+                        id: controlsScrollBar
                         policy: controlsFlickable.maximumContentY > 1 ? ScrollBar.AlwaysOn
                                                                       : ScrollBar.AlwaysOff
+                        padding: 2
+                        contentItem: Rectangle {
+                            implicitWidth: 8
+                            implicitHeight: 24
+                            radius: 4
+                            color: win.palette.windowText
+                            opacity: controlsScrollBar.pressed || controlsScrollBar.hovered ? 0.9 : 0.6
+                        }
+                        background: Rectangle {
+                            implicitWidth: 12
+                            radius: 6
+                            color: win.palette.windowText
+                            opacity: 0.15
+                        }
                     }
                     WheelHandler {
                         enabled: controlsFlickable.maximumContentY > 1
