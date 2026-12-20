@@ -299,6 +299,24 @@ ApplicationWindow {
         return boolValue(controller.options[key], fallback)
     }
 
+    // The radio connection is one of serial, network (LAN) or wfshare. wfshare
+    // is stored separately from LAN.EnableLAN and wins when both are set, as it
+    // does when connecting. Without wfshare in the build it is never selected.
+    function wfShareSelected() {
+        return MainController.wfShareAvailable && optBool("Experimental.WfShareEnabled", false)
+    }
+    function lanSelected() {
+        return optBool("LAN.EnableLAN", false) && !wfShareSelected()
+    }
+    function setConnectionType(lan, wfShare) {
+        if (!controller)
+            return
+        if (MainController.wfShareAvailable && optBool("Experimental.WfShareEnabled", false) !== wfShare)
+            controller.setOption("Experimental.WfShareEnabled", wfShare)
+        if (optBool("LAN.EnableLAN", false) !== lan)
+            controller.setOption("LAN.EnableLAN", lan)
+    }
+
     function showRadioAccess(ownerWindow) {
         settingsStack.currentIndex = 0
         showOnScreen(ownerWindow)
@@ -988,22 +1006,27 @@ ApplicationWindow {
                                         id: serialEnableBtn
                                         text: qsTr("Serial (USB)")
                                         ButtonGroup.group: connGroup
-                                        checked: controller ? !optBool("LAN.EnableLAN", false) : true
-                                        onToggled: {
-                                            if (checked && controller && optBool("LAN.EnableLAN", false))
-                                                controller.setOption("LAN.EnableLAN", false)
-                                        }
+                                        checked: controller ? (!optBool("LAN.EnableLAN", false) && !wfShareSelected()) : true
+                                        onToggled: if (checked) setConnectionType(false, false)
                                     }
 
                                     RadioButton {
                                         id: lanEnableBtn
                                         text: qsTr("Network")
                                         ButtonGroup.group: connGroup
-                                        checked: optBool("LAN.EnableLAN", false)
-                                        onToggled: {
-                                            if (checked && controller && !optBool("LAN.EnableLAN", false))
-                                                controller.setOption("LAN.EnableLAN", true)
-                                        }
+                                        checked: lanSelected()
+                                        onToggled: if (checked) setConnectionType(true, false)
+                                    }
+
+                                    RadioButton {
+                                        id: wfShareEnableBtn
+                                        text: qsTr("wfshare")
+                                        visible: MainController.wfShareAvailable
+                                        ButtonGroup.group: connGroup
+                                        checked: wfShareSelected()
+                                        onToggled: if (checked) setConnectionType(false, true)
+                                        ToolTip.visible: hovered
+                                        ToolTip.text: qsTr("Reach a remote wfserver station through a wfshare relay, or directly. Experimental.")
                                     }
 
                                 }
@@ -1105,10 +1128,10 @@ ApplicationWindow {
                             id: groupLocalAudio
                             title: qsTr("Local Audio")
                             Layout.fillWidth: true
-                            // Network radios always use local audio; serial (USB) radios
-                            // only when the "USB Audio" checkbox is enabled.
+                            // Network and wfshare radios always use local audio; serial (USB)
+                            // radios only when the "USB Audio" checkbox is enabled.
                             enabled: controller && connStatus === 0
-                                     && (optBool("LAN.EnableLAN", false)
+                                     && (lanSelected() || wfShareSelected()
                                          || optBool("Radio.EnableUSBAudio", false))
 
                             ColumnLayout {
@@ -1192,6 +1215,7 @@ ApplicationWindow {
                             enabled: controller
                                      && connStatus === 0
                                      && !optBool("LAN.EnableLAN", false)
+                                     && !wfShareSelected()
                             ColumnLayout {
                                 anchors.fill: parent
                                 spacing: 8
@@ -1360,12 +1384,128 @@ ApplicationWindow {
                             }
                         }
 
+                        // wfshare remote station (only in builds with CONFIG+=wfshare)
+                        GroupBox {
+                            id: groupWfShare
+                            title: qsTr("wfshare Remote Station")
+                            Layout.fillWidth: true
+                            visible: MainController.wfShareAvailable
+                            enabled: controller && connStatus === 0 && wfShareSelected()
+
+                            GridLayout {
+                                anchors.fill: parent
+                                columns: 3
+                                columnSpacing: 10
+                                rowSpacing: 8
+
+                                Label {
+                                    Layout.columnSpan: 3
+                                    Layout.fillWidth: true
+                                    visible: manufacturerCombo.currentValue !== 0
+                                    text: qsTr("wfshare currently supports Icom radios only.")
+                                    font.bold: true
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                CheckBox {
+                                    id: wfShareDirectCheck
+                                    text: qsTr("Direct point-to-point mode (no relay)")
+                                    checked: optBool("Experimental.WfShareDirectMode", false)
+                                    onClicked: if (controller) controller.setOption("Experimental.WfShareDirectMode", checked)
+                                    Layout.columnSpan: 3
+                                }
+
+                                Label { text: qsTr("Remote host") }
+                                TextField {
+                                    id: wfShareHostField
+                                    Layout.fillWidth: true
+                                    Accessible.name: "wfshare host"
+                                    text: controller ? String(controller.options["Experimental.WfShareHost"]) : "pbx.wfshare.org"
+                                    placeholderText: wfShareDirectCheck.checked ? qsTr("server hostname or IP") : qsTr("pbx.wfshare.org")
+                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfShareHost", text.trim())
+                                }
+                                Label { text: wfShareDirectCheck.checked ? qsTr("Remote wfserver address") : qsTr("wfshare relay hostname") }
+
+                                Label { text: qsTr("Port") }
+                                SpinBox {
+                                    id: wfSharePortSpin
+                                    from: 1
+                                    to: 65535
+                                    value: controller ? Number(controller.options["Experimental.WfSharePort"]) : 4569
+                                    editable: true
+                                    Accessible.name: "wfshare port"
+                                    onValueModified: if (controller) controller.setOption("Experimental.WfSharePort", value)
+                                }
+                                Label { text: qsTr("Default wfshare port is 4569") }
+
+                                Label { text: qsTr("Username") }
+                                TextField {
+                                    id: wfShareUserField
+                                    Layout.fillWidth: true
+                                    Accessible.name: "wfshare username"
+                                    text: controller ? String(controller.options["Experimental.WfShareUsername"]) : ""
+                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfShareUsername", text.trim())
+                                }
+                                Label { text: wfShareDirectCheck.checked ? qsTr("wfserver user name") : qsTr("Your wfshare account") }
+
+                                Label { text: qsTr("Password") }
+                                TextField {
+                                    id: wfSharePasswordField
+                                    Layout.fillWidth: true
+                                    Accessible.name: "wfshare password"
+                                    text: controller ? String(controller.options["Experimental.WfSharePassword"]) : ""
+                                    echoMode: TextInput.Password
+                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfSharePassword", text)
+                                }
+                                Label { text: wfShareDirectCheck.checked ? qsTr("wfserver password") : qsTr("Your wfshare account password") }
+
+                                Label { text: qsTr("Station ID") }
+                                TextField {
+                                    id: wfShareStationField
+                                    Layout.fillWidth: true
+                                    Accessible.name: "wfshare station ID"
+                                    text: controller ? String(controller.options["Experimental.WfShareCalledNumber"]) : ""
+                                    placeholderText: qsTr("remote station")
+                                    enabled: !wfShareDirectCheck.checked
+                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfShareCalledNumber", text.trim())
+                                }
+                                Label { text: wfShareDirectCheck.checked ? qsTr("Not used in direct mode") : qsTr("The station to call") }
+
+                                RowLayout {
+                                    Layout.columnSpan: 3
+                                    Layout.fillWidth: true
+                                    Button {
+                                        text: qsTr("Test Connection")
+                                        Accessible.name: "Test wfshare connection"
+                                        onClicked: {
+                                            if (controller) {
+                                                controller.setOption("Experimental.WfShareHost", wfShareHostField.text.trim())
+                                                controller.setOption("Experimental.WfShareDirectMode", wfShareDirectCheck.checked)
+                                                controller.setOption("Experimental.WfSharePort", wfSharePortSpin.value)
+                                                controller.setOption("Experimental.WfShareUsername", wfShareUserField.text.trim())
+                                                controller.setOption("Experimental.WfSharePassword", wfSharePasswordField.text)
+                                                controller.setOption("Experimental.WfShareCalledNumber", wfShareStationField.text.trim())
+                                            }
+                                            MainController.testWfShareConnection()
+                                        }
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: MainController.wfShareTestStatus.length > 0
+                                              ? MainController.wfShareTestStatus
+                                              : qsTr("Places a short call to check the account and the route to the station. Details are in the log.")
+                                        wrapMode: Text.WordWrap
+                                    }
+                                }
+                            }
+                        }
+
                         // Network Connected Radios
                         GroupBox {
                             id: groupLan
                             enabled: controller
                                      && connStatus === 0
-                                     && optBool("LAN.EnableLAN", false)
+                                     && lanSelected()
 
                             title: qsTr("Network Connected Radios")
                             Layout.fillWidth: true
@@ -1616,7 +1756,7 @@ ApplicationWindow {
                         GroupBox {
                             id: groupLatency
                             enabled: controller
-                                     && optBool("LAN.EnableLAN", false)
+                                     && lanSelected()
 
                             title: qsTr("Network latency settings")
                             Layout.fillWidth: true
@@ -4150,116 +4290,6 @@ ApplicationWindow {
                             ToolTip.text: qsTr("Rig creator allows changing of all rig features and adding new rig profiles")
                             checked: optBool("Interface.RigCreatorEnable", false)
                             onClicked: if (controller) controller.setOption("Interface.RigCreatorEnable", checked)
-                        }
-
-                        GroupBox {
-                            title: qsTr("wfshare Remote Access")
-                            Layout.fillWidth: true
-                            visible: MainController.wfShareAvailable
-
-                            GridLayout {
-                                anchors.fill: parent
-                                columns: 3
-                                columnSpacing: 10
-                                rowSpacing: 8
-
-                                CheckBox {
-                                    id: wfShareEnabledCheck
-                                    text: qsTr("Enable wfshare")
-                                    checked: optBool("Experimental.WfShareEnabled", false)
-                                    onClicked: if (controller) controller.setOption("Experimental.WfShareEnabled", checked)
-                                    Layout.columnSpan: 3
-                                }
-
-                                CheckBox {
-                                    id: wfShareDirectCheck
-                                    text: qsTr("Direct point-to-point mode")
-                                    checked: optBool("Experimental.WfShareDirectMode", false)
-                                    enabled: wfShareEnabledCheck.checked
-                                    onClicked: if (controller) controller.setOption("Experimental.WfShareDirectMode", checked)
-                                    Layout.columnSpan: 3
-                                }
-
-                                Label { text: qsTr("Remote host") }
-                                TextField {
-                                    id: wfShareHostField
-                                    Layout.fillWidth: true
-                                    text: controller ? String(controller.options["Experimental.WfShareHost"]) : "pbx.wfshare.org"
-                                    placeholderText: wfShareDirectCheck.checked ? qsTr("server hostname or IP") : qsTr("pbx.wfshare.org")
-                                    enabled: wfShareEnabledCheck.checked
-                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfShareHost", text.trim())
-                                }
-                                Label { text: wfShareDirectCheck.checked ? qsTr("Remote wfserver address") : qsTr("wfshare relay hostname") }
-
-                                Label { text: qsTr("Port") }
-                                SpinBox {
-                                    id: wfSharePortSpin
-                                    from: 1
-                                    to: 65535
-                                    value: controller ? Number(controller.options["Experimental.WfSharePort"]) : 4569
-                                    editable: true
-                                    enabled: wfShareEnabledCheck.checked
-                                    onValueModified: if (controller) controller.setOption("Experimental.WfSharePort", value)
-                                }
-                                Label { text: qsTr("Default wfshare port is 4569") }
-
-                                Label { text: qsTr("Username") }
-                                TextField {
-                                    id: wfShareUserField
-                                    Layout.fillWidth: true
-                                    text: controller ? String(controller.options["Experimental.WfShareUsername"]) : ""
-                                    enabled: wfShareEnabledCheck.checked
-                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfShareUsername", text.trim())
-                                }
-                                Label { text: qsTr("wfshare account username") }
-
-                                Label { text: qsTr("Password") }
-                                TextField {
-                                    id: wfSharePasswordField
-                                    Layout.fillWidth: true
-                                    text: controller ? String(controller.options["Experimental.WfSharePassword"]) : ""
-                                    echoMode: TextInput.Password
-                                    enabled: wfShareEnabledCheck.checked
-                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfSharePassword", text)
-                                }
-                                Label { text: qsTr("wfshare account password") }
-
-                                Label { text: qsTr("Station ID") }
-                                TextField {
-                                    id: wfShareStationField
-                                    Layout.fillWidth: true
-                                    text: controller ? String(controller.options["Experimental.WfShareCalledNumber"]) : ""
-                                    placeholderText: qsTr("remote station")
-                                    enabled: wfShareEnabledCheck.checked && !wfShareDirectCheck.checked
-                                    onEditingFinished: if (controller) controller.setOption("Experimental.WfShareCalledNumber", text.trim())
-                                }
-                                Label { text: wfShareDirectCheck.checked ? qsTr("Not used in direct mode") : qsTr("Remote station or PBX route to call") }
-
-                                RowLayout {
-                                    Layout.columnSpan: 3
-                                    Layout.fillWidth: true
-                                    Button {
-                                        text: qsTr("Test wfshare Connection")
-                                        enabled: wfShareEnabledCheck.checked
-                                        onClicked: {
-                                            if (controller) {
-                                                controller.setOption("Experimental.WfShareHost", wfShareHostField.text.trim())
-                                                controller.setOption("Experimental.WfShareDirectMode", wfShareDirectCheck.checked)
-                                                controller.setOption("Experimental.WfSharePort", wfSharePortSpin.value)
-                                                controller.setOption("Experimental.WfShareUsername", wfShareUserField.text.trim())
-                                                controller.setOption("Experimental.WfSharePassword", wfSharePasswordField.text)
-                                                controller.setOption("Experimental.WfShareCalledNumber", wfShareStationField.text.trim())
-                                            }
-                                            MainController.testWfShareConnection()
-                                        }
-                                    }
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: qsTr("Handshake progress is written to the application log.")
-                                        wrapMode: Text.WordWrap
-                                    }
-                                }
-                            }
                         }
 
                         // MCP options are not saved; they start from the command line

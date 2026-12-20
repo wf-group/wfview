@@ -64,6 +64,10 @@ struct RIGCONFIG {
     QThread* rtpThread = nullptr;
     quint8 waterfallFormat;
      quint64 queueInterval=1000;
+    // wfserver only: reach this radio over its network (LAN) interface
+    // instead of a serial port, using lanPrefs.
+    bool lan = false;
+    udpPreferences lanPrefs;
 };
 
 
@@ -73,7 +77,9 @@ struct SERVERCONFIG {
     // Only honoured while the server is enabled: unattended servers keep
     // retrying the serial port without a modal warning.
     bool suppressSerialWarnings = false;
-	bool lan;
+	// The server's radio is itself reached over the network, so its audio
+	// comes from the radio connection rather than from local audio devices.
+	bool lan = false;
 	quint16 controlPort;
 	quint16 civPort;
 	quint16 audioPort;

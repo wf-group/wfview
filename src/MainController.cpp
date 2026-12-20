@@ -4450,13 +4450,23 @@ void MainController::clearClusterOutput()
     emit clusterOutputTextChanged();
 }
 
+void MainController::setWfShareTestStatus(const QString &status)
+{
+    if (m_wfShareTestStatus == status)
+        return;
+    m_wfShareTestStatus = status;
+    emit wfShareTestStatusChanged();
+}
+
 void MainController::testWfShareConnection()
 {
 #ifndef WFSHARE_SUPPORT
     qWarning(logSystem()) << "wfshare test unavailable: wfshare support was not compiled into this build";
+    setWfShareTestStatus(tr("wfshare support is not included in this build."));
 #else
     if (!prefs) {
         qWarning(logSystem()) << "wfshare test failed: settings are not loaded";
+        setWfShareTestStatus(tr("Test failed: settings are not loaded."));
         return;
     }
 
@@ -4478,6 +4488,8 @@ void MainController::testWfShareConnection()
                          ? QString()
                          : QStringLiteral(" for station %1").arg(calledNumber));
 
+    setWfShareTestStatus(tr("Testing: calling %1:%2…").arg(host).arg(port));
+
     auto *session = new IaxClientSession(this);
     QPointer<IaxClientSession> guard(session);
     auto finished = std::make_shared<bool>(false);
@@ -4498,26 +4510,30 @@ void MainController::testWfShareConnection()
     connect(session, &IaxClientSession::debugMessage, this, [](const QString &message) {
         qDebug(logSystem()).noquote() << QStringLiteral("wfshare test: %1").arg(message);
     });
-    connect(session, &IaxClientSession::errorOccurred, this, [finishSession](const QString &message) {
+    connect(session, &IaxClientSession::errorOccurred, this, [this, finished, finishSession](const QString &message) {
         qWarning(logSystem()).noquote() << QStringLiteral("wfshare test failed: %1").arg(message);
+        if (!*finished)
+            setWfShareTestStatus(tr("Test failed: %1").arg(message));
         finishSession();
     });
-    connect(session, &IaxClientSession::connectedChanged, this, [finishSession](bool connected) {
+    connect(session, &IaxClientSession::connectedChanged, this, [this, finishSession](bool connected) {
         if (!connected)
             return;
 
         qInfo(logSystem()) << "wfshare test: authentication accepted; holding call briefly for routing test";
+        setWfShareTestStatus(tr("Test passed: the call was answered."));
         QTimer::singleShot(5000, qApp, [finishSession]() {
             qInfo(logSystem()) << "wfshare test: ending routing test call";
             finishSession();
         });
     });
 
-    QTimer::singleShot(15000, this, [guard, finished, finishSession]() {
+    QTimer::singleShot(15000, this, [this, guard, finished, finishSession]() {
         if (*finished || !guard)
             return;
 
         qWarning(logSystem()) << "wfshare test failed: timed out waiting for accept/reject";
+        setWfShareTestStatus(tr("Test failed: no answer within 15 seconds."));
         finishSession();
     });
 

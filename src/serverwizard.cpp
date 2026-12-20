@@ -452,6 +452,15 @@ int run(const QString& settingsFile)
     const QString existingRxName = existing->value("AudioInput", "default").toString();
     const QString existingTxName = existing->value("AudioOutput", "default").toString();
     const QString existingGuid = existing->value("GUID", QUuid::createUuid().toString()).toString();
+    const bool existingLan = existing->value("Connection", "serial").toString().trimmed()
+                                 .compare("lan", Qt::CaseInsensitive) == 0;
+    const QString existingLanAddress = existing->value("LanAddress", QString()).toString();
+    const QVariant existingLanControlPort = existing->value("LanControlPort");
+    const QVariant existingLanSerialPort = existing->value("LanSerialPort");
+    const QVariant existingLanAudioPort = existing->value("LanAudioPort");
+    const QVariant existingLanScopePort = existing->value("LanScopePort");
+    const QString existingLanUsername = existing->value("LanUsername", QString()).toString();
+    const QString existingLanPassword = existing->value("LanPassword", QString()).toString();
     existing->endArray();
     Q_UNUSED(existingNumRadios)
     existing->beginGroup("Server");
@@ -478,6 +487,77 @@ int run(const QString& settingsFile)
     const manufacturersType_t manufacturer = promptManufacturer(existingManufacturer, replaceAll);
     const QString manufacturerLabel = manufacturerName(manufacturer);
 
+    // --- Radio connection ---
+    // A network radio (for example an IC-705 on Wi-Fi) is reached over its own
+    // LAN interface and re-served from here. Audio is not yet passed on for
+    // network radios, so the serial-only questions below are skipped.
+    std::cout << "\nHow is the radio connected to this computer?\n";
+    std::cout << "  [0] Serial / USB\n";
+    std::cout << "  [1] Network (the radio's own LAN or Wi-Fi interface)\n";
+    bool lanRadio = !replaceAll && existingLan;
+    while (true) {
+        QString s = prompt(QString("Enter selection [%1]: ").arg(lanRadio ? 1 : 0));
+        if (s.isEmpty()) break;
+        if (s == QLatin1String("0")) { lanRadio = false; break; }
+        if (s == QLatin1String("1")) { lanRadio = true; break; }
+        std::cout << "Enter 0 or 1.\n";
+    }
+
+    QString lanAddress = replaceAll ? QString() : existingLanAddress;
+    auto lanPortDefault = [&](const QVariant &existingValue, int fallback) {
+        return (!replaceAll && existingValue.isValid()) ? existingValue.toInt() : fallback;
+    };
+    int lanControlPort = lanPortDefault(existingLanControlPort, defaultControlPort(manufacturer));
+    int lanSerialPort = lanPortDefault(existingLanSerialPort, defaultCivPort(manufacturer));
+    int lanAudioPort = lanPortDefault(existingLanAudioPort, defaultAudioPort(manufacturer));
+    int lanScopePort = lanPortDefault(existingLanScopePort, defaultScopePort(manufacturer));
+    QString lanUsername = replaceAll ? QString() : existingLanUsername;
+    QString lanPassword = replaceAll ? QString() : existingLanPassword;
+    if (lanRadio) {
+        std::cout << "\nNetwork radio connection (the radio's own network settings):\n";
+        while (true) {
+            QString s = prompt(lanAddress.isEmpty()
+                                   ? QStringLiteral("Radio hostname or IP address: ")
+                                   : QString("Radio hostname or IP address [%1]: ").arg(lanAddress));
+            if (!s.isEmpty()) lanAddress = s.trimmed();
+            if (!lanAddress.isEmpty()) break;
+            std::cout << "Value required.\n";
+        }
+        lanControlPort = promptPort("Radio control port", lanControlPort);
+        if (manufacturer == manufIcom) {
+            lanSerialPort = promptPort("Radio CI-V port", lanSerialPort);
+            lanAudioPort = promptPort("Radio audio port", lanAudioPort);
+        } else if (manufacturer == manufYaesu) {
+            lanSerialPort = promptPort("Radio CAT port", lanSerialPort);
+            lanAudioPort = promptPort("Radio audio port", lanAudioPort);
+            lanScopePort = promptPort("Radio scope port", lanScopePort);
+        }
+        lanUsername = promptConstrainedDefault("Radio network username", lanUsername, 32, false);
+        QString newPassword = prompt(lanPassword.isEmpty()
+                                         ? QStringLiteral("Radio network password: ")
+                                         : QStringLiteral("Radio network password [keep current]: "));
+        if (!newPassword.isEmpty()) {
+            lanPassword = newPassword;
+        } else if (lanPassword.isEmpty()) {
+            std::cout << "Value required.\n";
+            lanPassword = promptConstrained("Radio network password: ", 64, false);
+        }
+        std::cout << "Note: audio support for network radios is incomplete (control and scope work).\n";
+    }
+
+    QString serialPort = replaceAll ? QStringLiteral("auto") : existingSerialPort;
+    quint32 baud = replaceAll ? quint32(115200) : existingBaud;
+    bool forceRTSasPTT = false;
+    pttType_t pttType = pttCIV;
+    if (!replaceAll) {
+        forceRTSasPTT = existingForceRts;
+        pttType = static_cast<pttType_t>(existingPttType);
+    }
+    audioType audioSystem = replaceAll ? qtAudio : normalizeAudioType(existingAudioSystem);
+    QString rxName = replaceAll ? QStringLiteral("default") : existingRxName;
+    QString txName = replaceAll ? QStringLiteral("default") : existingTxName;
+
+    if (!lanRadio) {
     // --- Serial port ---
     QStringList portLabels;
     QStringList portPaths;
@@ -520,7 +600,6 @@ int run(const QString& settingsFile)
         if (ok && v >= 0 && v < portLabels.size()) { portIdx = v; break; }
         std::cout << "Invalid selection.\n";
     }
-    QString serialPort;
     if (portIdx == -4) {
         serialPort = existingSerialPort;
     } else if (portIdx == autoIdx) {
@@ -536,8 +615,8 @@ int run(const QString& settingsFile)
 
     // --- Baud rate ---
     std::cout << "\nCommon baud rates: 4800, 9600, 19200, 38400, 57600, 115200\n";
-    quint32 baud = 0;
-    const quint32 defaultBaud = replaceAll ? quint32(115200) : existingBaud;
+    const quint32 defaultBaud = baud;
+    baud = 0;
     while (baud == 0) {
         QString s = prompt(QString("Enter baud rate [%1]: ").arg(defaultBaud));
         if (s.isEmpty()) { baud = defaultBaud; break; }
@@ -548,12 +627,6 @@ int run(const QString& settingsFile)
     }
 
     // --- PTT type ---
-    bool forceRTSasPTT = false;
-    pttType_t pttType = pttCIV;
-    if (!replaceAll) {
-        forceRTSasPTT = existingForceRts;
-        pttType = static_cast<pttType_t>(existingPttType);
-    }
     std::cout << "\nPTT method -- use RTS for older radios (ex. IC-718),\n";
     std::cout << "and use CI-V for more modern radios (ex. IC-7300).\n";
     while (true) {
@@ -578,9 +651,6 @@ int run(const QString& settingsFile)
 
     // --- Audio backend + devices (loopable) ---
     // Menu values match the audioType enum (qtAudio=0, portAudio=1, rtAudio=2).
-    audioType audioSystem = replaceAll ? qtAudio : normalizeAudioType(existingAudioSystem);
-    QString rxName, txName;
-
     while (true) {
         int menu;
         while (true) {
@@ -623,6 +693,12 @@ int run(const QString& settingsFile)
             txName = devs.getOutputName(ro);
         }
         break;
+    }
+    } // !lanRadio
+    if (lanRadio) {
+        // PTT for a network radio always goes through the radio's command channel.
+        forceRTSasPTT = false;
+        pttType = pttCIV;
     }
 
     // --- Rig name ---
@@ -807,6 +883,19 @@ int run(const QString& settingsFile)
     std::cout << "  Manufacturer     = " << static_cast<int>(manufacturer)
               << "  (" << manufacturerLabel.toStdString() << ")\n";
     std::cout << "\n[Radios]\n";
+    std::cout << "  Connection       = " << (lanRadio ? "lan" : "serial") << "\n";
+    if (lanRadio) {
+        std::cout << "  LanAddress       = " << lanAddress.toStdString() << "\n";
+        std::cout << "  LanControlPort   = " << lanControlPort << "\n";
+        if (manufacturer != manufKenwood) {
+            std::cout << "  LanSerialPort    = " << lanSerialPort << "\n";
+            std::cout << "  LanAudioPort     = " << lanAudioPort << "\n";
+        }
+        if (manufacturer == manufYaesu) {
+            std::cout << "  LanScopePort     = " << lanScopePort << "\n";
+        }
+        std::cout << "  LanUsername      = " << lanUsername.toStdString() << "\n";
+    }
     std::cout << "  SerialPortRadio  = " << serialPort.toStdString() << "\n";
     std::cout << "  SerialPortBaud   = " << baud << "\n";
     std::cout << "  PTTType          = " << static_cast<int>(pttType)
@@ -884,6 +973,16 @@ int run(const QString& settingsFile)
         s->setValue(prefix + "AudioOutput", txName);
         s->setValue(prefix + "WaterfallFormat", waterfallFormat);
         s->setValue(prefix + "GUID", replaceAll ? QUuid::createUuid().toString() : existingGuid);
+        s->setValue(prefix + "Connection", lanRadio ? QStringLiteral("lan") : QStringLiteral("serial"));
+        if (lanRadio) {
+            s->setValue(prefix + "LanAddress", lanAddress);
+            s->setValue(prefix + "LanControlPort", lanControlPort);
+            s->setValue(prefix + "LanSerialPort", lanSerialPort);
+            s->setValue(prefix + "LanAudioPort", lanAudioPort);
+            s->setValue(prefix + "LanScopePort", lanScopePort);
+            s->setValue(prefix + "LanUsername", lanUsername);
+            s->setValue(prefix + "LanPassword", lanPassword);
+        }
     };
 
     if (replaceAll) {

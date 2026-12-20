@@ -42,6 +42,14 @@ QString decodedServerPassword(const QString &stored)
     return QString::fromLocal8Bit(out);
 }
 
+// A complete CI-V frame is FE FE <to> <from> <cmd> <subcmd> ... FD. Scope
+// waveform data is command 0x27, subcommand 0x00. Look only at those two
+// bytes: the pair can also turn up by chance in the data of other replies.
+bool isCivScopeFrame(const QByteArray &frame)
+{
+    return frame.size() > 6 && quint8(frame.at(4)) == 0x27 && quint8(frame.at(5)) == 0x00;
+}
+
 QList<QByteArray> extractCompleteCivFrames(QByteArray *pending, const QByteArray &data)
 {
     pending->append(data);
@@ -200,10 +208,37 @@ void servermain::openRig()
         if (radio->rigThread != Q_NULLPTR)
         {
             //qInfo(logSystem()) << "Got rig";
-            QMetaObject::invokeMethod(radio->rig, [=]() {
-                const quint8 waterfallFormat = prefs.manufacturer == manufIcom ? quint8(1) : radio->waterfallFormat;
-                radio->rig->serialCommSetup(rigList, radio->civAddr, radio->serialPort, radio->baudRate, QString("none"), false, 0, waterfallFormat);
-            }, Qt::QueuedConnection);
+            const quint8 waterfallFormat = prefs.manufacturer == manufIcom ? quint8(1) : radio->waterfallFormat;
+            if (radio->lan) {
+                udpPreferences lan = radio->lanPrefs;
+                lan.waterfallFormat = waterfallFormat;
+
+                // The radio's audio stream is opened (the radio expects it) but
+                // not played here. Passing it on to clients comes later.
+                audioSetup rx = radio->rxAudioSetup;
+                rx.playLocally = false;
+                rx.isinput = false;
+                rx.codec = 0x04; // LPCM 16-bit, 1 channel
+                rx.sampleRate = 16000;
+                rx.latency = 150;
+                memcpy(rx.guid, radio->guid, GUIDLEN);
+                audioSetup tx = radio->txAudioSetup;
+                tx.isinput = true;
+                tx.codec = 0x04;
+                tx.sampleRate = 16000;
+                tx.latency = 150;
+                memcpy(tx.guid, radio->guid, GUIDLEN);
+
+                qInfo(logSystem()).noquote()
+                    << QStringLiteral("Connecting to network radio at %1").arg(lan.ipAddress);
+                QMetaObject::invokeMethod(radio->rig, [=]() {
+                    radio->rig->networkCommSetup(rigList, radio->civAddr, lan, rx, tx, QString("none"), false, 0);
+                }, Qt::QueuedConnection);
+            } else {
+                QMetaObject::invokeMethod(radio->rig, [=]() {
+                    radio->rig->serialCommSetup(rigList, radio->civAddr, radio->serialPort, radio->baudRate, QString("none"), false, 0, waterfallFormat);
+                }, Qt::QueuedConnection);
+            }
         }
     }
 }
@@ -560,7 +595,7 @@ void servermain::setServerToPrefs()
 
 void servermain::ensureNativeServerRxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate)
 {
-    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR) {
+    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR || radio->lan) {
         return;
     }
 
@@ -639,7 +674,7 @@ void servermain::stopNativeServerRxAudio(RIGCONFIG *radio)
 
 void servermain::ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate)
 {
-    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR) {
+    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR || radio->lan) {
         return;
     }
 
@@ -717,6 +752,10 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
     if ((!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) || radio == Q_NULLPTR) {
         return;
     }
+    // A network radio's audio comes from the radio connection, not a local device.
+    if (radio->lan) {
+        return;
+    }
 
     if (radio->rxaudio == Q_NULLPTR) {
         radio->rxAudioSetup.codec = 0x40;
@@ -783,6 +822,9 @@ void servermain::ensureWfShareTxAudio(RIGCONFIG *radio)
     if ((!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) || radio == Q_NULLPTR) {
         return;
     }
+    if (radio->lan) {
+        return;
+    }
 
     if (radio->rigCaps == Q_NULLPTR || !radio->rigCaps->hasTransmit) {
         return;
@@ -847,6 +889,10 @@ void servermain::startWfShareStation()
 
     if (!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) {
         return;
+    }
+
+    if (serverConfig.lan) {
+        qInfo(logSystem()) << "wfshare: the radio is network-connected; control and scope are relayed, audio is not yet";
     }
 
     wfShareStation = new IaxClientSession(this);
@@ -955,7 +1001,7 @@ void servermain::startWfShareStation()
 
             for (const QByteArray &frameData : completeFrames) {
                 radioTransportFrame::Frame frame;
-                frame.channel = frameData.contains(QByteArrayLiteral("\x27\x00"))
+                frame.channel = isCivScopeFrame(frameData)
                                     ? RadioTransportChannel::Scope
                                     : RadioTransportChannel::Civ;
                 frame.payload = frameData;
@@ -1060,6 +1106,11 @@ void servermain::setDefPrefs()
     udpDefPrefs.controlLANPort = 50001;
     udpDefPrefs.serialLANPort = 50002;
     udpDefPrefs.audioLANPort = 50003;
+    udpDefPrefs.scopeLANPort = 50004;
+    udpDefPrefs.connectionType = connectionLAN;
+    udpDefPrefs.waterfallFormat = 0;
+    udpDefPrefs.halfDuplex = false;
+    udpDefPrefs.adminLogin = false;
     udpDefPrefs.username = QString("");
     udpDefPrefs.password = QString("");
     udpDefPrefs.clientName = QHostInfo::localHostName();
@@ -1143,7 +1194,34 @@ void servermain::loadSettings()
         tempPrefs->rxAudioSetup.type = prefs.audioSystem;
         tempPrefs->txAudioSetup.type = prefs.audioSystem;
 
-        if (tempPrefs->serialPort == "auto") {
+        // Connection=lan: the radio is reached over its own network interface
+        // (for example an IC-705 over Wi-Fi) and re-served from here.
+        const QString connection = settings->value("Connection", "serial").toString().trimmed().toLower();
+        tempPrefs->lan = connection == QLatin1String("lan");
+        if (tempPrefs->lan) {
+            udpPreferences &lan = tempPrefs->lanPrefs;
+            lan = udpDefPrefs;
+            lan.ipAddress = settings->value("LanAddress", QString()).toString().trimmed();
+            lan.controlLANPort = quint16(settings->value("LanControlPort", udpDefPrefs.controlLANPort).toUInt());
+            lan.serialLANPort = quint16(settings->value("LanSerialPort", udpDefPrefs.serialLANPort).toUInt());
+            lan.audioLANPort = quint16(settings->value("LanAudioPort", udpDefPrefs.audioLANPort).toUInt());
+            lan.scopeLANPort = quint16(settings->value("LanScopePort", udpDefPrefs.scopeLANPort).toUInt());
+            lan.username = settings->value("LanUsername", QString()).toString();
+            lan.password = settings->value("LanPassword", QString()).toString();
+            lan.connectionType = normalizeConnectionType(
+                settings->value("LanConnectionType", int(udpDefPrefs.connectionType)).toInt());
+            if (lan.ipAddress.isEmpty()) {
+                qCritical(logSystem()) << "Radio" << i << "is set to Connection=lan but LanAddress is empty";
+            } else {
+                qInfo(logSystem()).noquote()
+                    << QStringLiteral("Radio %1 will be reached over the network at %2, control port %3")
+                           .arg(i).arg(lan.ipAddress).arg(lan.controlLANPort);
+            }
+        } else if (connection != QLatin1String("serial")) {
+            qWarning(logSystem()) << "Radio" << i << "has unknown Connection" << connection << "- using serial";
+        }
+
+        if (!tempPrefs->lan && tempPrefs->serialPort == "auto") {
             // Find the ICOM radio connected, or, if none, fall back to OS default.
             // qInfo(logSystem()) << "Searching for serial port...";
             QString serialPortRig="";
@@ -1246,6 +1324,18 @@ void servermain::loadSettings()
         settings->endArray();
     }
 
+
+    // The servers treat a network-connected radio as server-wide: its audio
+    // comes from the radio connection, not local audio devices.
+    int lanRadios = 0;
+    for (const RIGCONFIG *radio : serverConfig.rigs) {
+        if (radio->lan)
+            lanRadios++;
+    }
+    serverConfig.lan = lanRadios > 0;
+    if (lanRadios > 0 && lanRadios < serverConfig.rigs.size()) {
+        qWarning(logSystem()) << "Mixing network and serial radios is not supported; treating all as network radios";
+    }
 
     settings->beginGroup("Server");
     serverConfig.enabled = settings->value("ServerEnabled", false).toBool();

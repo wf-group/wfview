@@ -93,6 +93,9 @@ struct audioSetup {
     quint8 resampleQuality;
     quint8 localAFgain;
     quint16 blockSize = 20; // Each 'block' of audio is 20ms long by default.
+    // False when a network radio's receive audio is only passed on (for example
+    // by wfserver re-serving a LAN radio) and must not be played on this machine.
+    bool playLocally = true;
     quint8 guid[GUIDLEN];
     void* tci = Q_NULLPTR;
     // Optional TX processing engine; non-null only for TX input handlers.

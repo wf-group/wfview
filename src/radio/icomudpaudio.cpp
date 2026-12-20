@@ -79,6 +79,7 @@ void icomUdpAudio::watchdog()
 
             qInfo(logUdp()) << " Audio Watchdog: no audio data received for 30s, restart required? last:" << lastReceived  ;
             watchdogAlerted = true;
+            audioStarted = false;
             if (rxAudioThread != nullptr) {
                 qDebug(logUdp()) << "Stopping rxaudio thread";
                 rxAudioThread->quit();
@@ -221,7 +222,7 @@ void icomUdpAudio::dataReceived()
                     seqPrefix++;
                 }
 
-                if (rxAudioThread == nullptr)
+                if (!audioStarted)
                     startAudio();
 
                 // Every audio packet counts towards the radio's clock, even
@@ -280,38 +281,43 @@ void icomUdpAudio::dataReceived()
 
 void icomUdpAudio::startAudio() {
 
-    if (rxSetup.type == qtAudio) {
-        rxaudio = new audioHandlerQtOutput();
+    // Without local playback the received audio is only passed on through
+    // haveAudioData(); no output device is opened.
+    if (rxSetup.playLocally) {
+        if (rxSetup.type == qtAudio) {
+            rxaudio = new audioHandlerQtOutput();
+        }
+        else if (rxSetup.type == portAudio) {
+            rxaudio = new audioHandlerPaOutput();
+        }
+        else if (rxSetup.type == rtAudio) {
+            rxaudio = new audioHandlerRtOutput();
+        }
+        else
+        {
+            qCritical(logAudio()) << "Unsupported Receive Audio Handler selected!" << rxSetup.type;
+            return;
+        }
+
+        rxAudioThread = new QThread(this);
+        rxAudioThread->setObjectName("rxAudio()");
+
+        rxaudio->moveToThread(rxAudioThread);
+
+        rxAudioThread->start(QThread::TimeCriticalPriority);
+
+        connect(this, SIGNAL(setupRxAudio(audioSetup)), rxaudio, SLOT(init(audioSetup)));
+
+        // signal/slot not currently used.
+        connect(this, SIGNAL(haveAudioData(audioPacket)), rxaudio, SLOT(incomingAudio(audioPacket)));
+        connect(this, SIGNAL(haveChangeLatency(quint16)), rxaudio, SLOT(changeLatency(quint16)));
+        connect(this, SIGNAL(haveSetVolume(quint8)), rxaudio, SLOT(setVolume(quint8)));
+        connect(rxaudio, SIGNAL(haveLevels(quint16, quint16, quint16, quint16, bool, bool)), this, SLOT(getRxLevels(quint16, quint16, quint16, quint16, bool, bool)));
+        connect(rxAudioThread, SIGNAL(finished()), rxaudio, SLOT(deleteLater()));
+
+        connect(rxAudioThread, SIGNAL(finished()), rxaudio, SLOT(deleteLater()));
     }
-    else if (rxSetup.type == portAudio) {
-        rxaudio = new audioHandlerPaOutput();
-    }
-    else if (rxSetup.type == rtAudio) {
-        rxaudio = new audioHandlerRtOutput();
-    }
-    else
-    {
-        qCritical(logAudio()) << "Unsupported Receive Audio Handler selected!" << rxSetup.type;
-        return;
-    }
-
-    rxAudioThread = new QThread(this);
-    rxAudioThread->setObjectName("rxAudio()");
-
-    rxaudio->moveToThread(rxAudioThread);
-
-    rxAudioThread->start(QThread::TimeCriticalPriority);
-
-    connect(this, SIGNAL(setupRxAudio(audioSetup)), rxaudio, SLOT(init(audioSetup)));
-
-    // signal/slot not currently used.
-    connect(this, SIGNAL(haveAudioData(audioPacket)), rxaudio, SLOT(incomingAudio(audioPacket)));
-    connect(this, SIGNAL(haveChangeLatency(quint16)), rxaudio, SLOT(changeLatency(quint16)));
-    connect(this, SIGNAL(haveSetVolume(quint8)), rxaudio, SLOT(setVolume(quint8)));
-    connect(rxaudio, SIGNAL(haveLevels(quint16, quint16, quint16, quint16, bool, bool)), this, SLOT(getRxLevels(quint16, quint16, quint16, quint16, bool, bool)));
-    connect(rxAudioThread, SIGNAL(finished()), rxaudio, SLOT(deleteLater()));
-
-    connect(rxAudioThread, SIGNAL(finished()), rxaudio, SLOT(deleteLater()));
+    audioStarted = true;
 
     sendControl(false, 0x03, 0x00); // First connect packet
 
@@ -353,6 +359,7 @@ void icomUdpAudio::startAudio() {
         emit setupTxAudio(txSetup);
     }
 
-    emit setupRxAudio(rxSetup);
+    if (rxSetup.playLocally)
+        emit setupRxAudio(rxSetup);
 
 }

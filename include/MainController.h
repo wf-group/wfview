@@ -54,6 +54,8 @@ class MainController : public QObject {
     // Qt 6.9+ Controls give TextField/TextArea their own right-click edit menu.
     Q_PROPERTY(bool nativeTextContextMenu READ nativeTextContextMenu CONSTANT)
     Q_PROPERTY(bool wfShareAvailable READ wfShareAvailable CONSTANT)
+    // Result of the last "Test wfshare connection", shown on the Radio Access page.
+    Q_PROPERTY(QString wfShareTestStatus READ wfShareTestStatus NOTIFY wfShareTestStatusChanged)
 
 
 public:
@@ -286,6 +288,7 @@ public:
 #else
     bool wfShareAvailable() const { return false; }
 #endif
+    QString wfShareTestStatus() const { return m_wfShareTestStatus; }
     bool nativeTextContextMenu() const { return QVersionNumber::fromString(QString::fromLatin1(qVersion())) >= QVersionNumber(6, 9); }
 
     void setSlowLoad(bool value) {
@@ -475,6 +478,7 @@ signals:
     void optionalMetersChanged();
     void meterLevelsChanged();
     void clusterOutputTextChanged();
+    void wfShareTestStatusChanged();
     void clusterStatusChanged();
     void repeaterStateChanged();
     void repeaterModelsChanged();
@@ -666,6 +670,8 @@ private:
     QString m_radioStatusText;
     QString m_rigModelName;
     QString m_clusterOutputText;
+    QString m_wfShareTestStatus;
+    void setWfShareTestStatus(const QString &status);
     qsizetype m_clusterOutputLines = 0;
     // Batches cluster output so a busy cluster does not re-lay out the text view for every read.
     QTimer m_clusterOutputTimer;

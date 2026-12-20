@@ -75,6 +75,9 @@ private:
     audioSetup rxSetup;
     audioSetup txSetup;
     bool localTxInputEnabled = true;
+    // startAudio() has run. Needed when receive audio is not played locally,
+    // as rxAudioThread then stays null.
+    bool audioStarted = false;
 
 	uint16_t sendAudioSeq = 0;
 

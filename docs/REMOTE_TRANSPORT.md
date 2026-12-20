@@ -31,14 +31,48 @@ make -j
 ```
 
 This adds the IAX sources (`iaxclientsession.cpp`, `iaxradiotransport.cpp`) and
-defines `WFSHARE_SUPPORT`. Without it, the "wfshare Remote Access" group in
-Settings › Experimental is hidden and wfshare stays off even if a saved
+defines `WFSHARE_SUPPORT`. With it, Settings › Radio Access offers wfshare as a
+third connection type next to Serial (USB) and Network, with its settings in the
+"wfshare Remote Station" group on the same page. Without it, that option and
+group are hidden and wfshare stays off even if a saved
 `Experimental/WfShareEnabled=true` setting is present. That saved value is kept
-as it is, so switching back to a wfshare build turns the feature on again. Re-run qmake
-after changing `CONFIG`.
+as it is, so switching back to a wfshare build turns the feature on again. The
+settings keep their `Experimental/WfShare*` names while the feature is in
+testing. Re-run qmake after changing `CONFIG`.
 
 wfserver always builds with wfshare support (`wfserver.pro` defines
 `WFSHARE_SUPPORT` unconditionally), so no extra flag is needed there.
+
+## wfserver with a network radio
+
+wfserver can use a radio that it reaches over the radio's own network interface
+(for example an IC-705 on Wi-Fi) instead of a serial port, and serve it to
+wfview clients and wfshare like a serial radio. `wfserver --setup` asks for it,
+or set these per radio under `[Radios]`:
+
+```ini
+[Radios]
+1\Connection=lan
+1\LanAddress=192.168.1.50
+1\LanControlPort=50001
+1\LanSerialPort=50002
+1\LanAudioPort=50003
+1\LanScopePort=50004
+1\LanUsername=radiouser
+1\LanPassword=radiopassword
+```
+
+`Connection` defaults to `serial`. `LanSerialPort` is the radio's CI-V (Icom)
+or CAT (Yaesu) port; `LanScopePort` is used by Yaesu only. Mixing network and
+serial radios in one wfserver is not supported.
+
+Current limits: control and scope data are passed on. Audio support is
+incomplete. wfserver's local audio devices are not used for a network radio,
+and the radio's audio is not played on the server. wfshare does not pass the
+audio on yet. Native wfview clients of an Icom server get the radio's receive
+audio as wfserver receives it (16-bit PCM, 1 channel, 16 kHz), so it is only
+right when the client asks for that format; transmit audio from clients is not
+sent to the radio. Network radios have only been tried with Icom so far.
 
 ## wfshare Encapsulation
 
