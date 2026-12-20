@@ -106,7 +106,11 @@ Which formats are offered is a setting on each end, kept in the order above:
 wfshare audio is mono end to end. A station radio with 2-channel USB audio
 (for example an IC-7610 in dual watch, main left and sub right) is mixed to
 mono at the station, both receivers at half level; other wfview audio paths
-still keep the left channel when they need mono.
+still keep the left channel when they need mono. The client can ask for one
+side instead: the Channel setting of wfview's RX audio processing (Left, Right,
+Auto or Sum to Mono) is sent to the station during a call (`audioMix`, below),
+and the station changes its mix without restarting the audio. Each call starts
+with both. The setting does nothing on a mono radio.
 
 The PBX's `allow=` lists still decide what each leg may use; the setting is
 for leaving out a format that the PBX accepts but cannot carry (see below).
@@ -218,6 +222,10 @@ A client whose radio manufacturer setting differs from the station's
 `manufacturer` hangs up with an error, so calling the wrong station does not
 send one make's commands to another's radio. The station logs the mismatch.
 Either side leaves the check out when the other sent no `manufacturer`.
+
+`audioMix` (client to station): `channel` is `left`, `right` or `sum`. The
+client sends it after the station's hello and whenever the setting changes. A
+station that does not know the message, or the channel, ignores it.
 
 ### Extending the protocol
 

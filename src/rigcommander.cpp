@@ -123,6 +123,7 @@ WfShareClient *rigCommander::createWfShareClient(RadioTransportChannel rigChanne
     closeWfShareClient();
     wfShare = new WfShareClient(rigChannel, rxSetup, this);
     wfShare->setRxAudioGate([this]() { return haveRigCaps; });
+    wfShare->setRxMix(wfShareRxMix);
     connect(wfShare, &WfShareClient::errorOccurred, this, [this](const QString &message) {
         handlePortError(errorType(true, QStringLiteral("wfshare"), message));
     });
@@ -296,6 +297,16 @@ queuePriority rigCommander::externalCommandPriority(funcs func) const
     }
 
     return priorityImmediate;
+}
+
+void rigCommander::setWfShareRxMix(stereoToMonoMode mode)
+{
+    wfShareRxMix = mode;
+#ifdef WFSHARE_SUPPORT
+    if (wfShare != nullptr) {
+        wfShare->setRxMix(mode);
+    }
+#endif
 }
 
 void rigCommander::setLocalAudioVolume(quint8 level)

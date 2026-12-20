@@ -30,6 +30,7 @@ private slots:
     void helloRoundTrips();
     void sessionMessagesIgnoreUnknownFields();
     void sessionMessagesNeedAType();
+    void audioMixRoundTrips();
 };
 
 void RadioTransportFrameTest::encodesTheDocumentedLayout()
@@ -339,6 +340,23 @@ int runRadioTransportFrameTests(int argc, char **argv)
 {
     RadioTransportFrameTest test;
     return QTest::qExec(&test, argc, argv);
+}
+
+void RadioTransportFrameTest::audioMixRoundTrips()
+{
+    for (const QString &channel : {QStringLiteral("left"), QStringLiteral("right"), QStringLiteral("sum")}) {
+        QString type;
+        QCborMap fields;
+        QVERIFY(wfShareProtocol::decodeMessage(wfShareProtocol::encodeAudioMix(channel), &type, &fields));
+        QCOMPARE(type, wfShareProtocol::typeAudioMix());
+        QCOMPARE(wfShareProtocol::audioMixFromFields(fields), channel);
+    }
+
+    // A channel this build does not know is left for the caller to ignore.
+    QString type;
+    QCborMap fields;
+    QVERIFY(wfShareProtocol::decodeMessage(wfShareProtocol::encodeAudioMix(QStringLiteral("sub2")), &type, &fields));
+    QVERIFY(wfShareProtocol::audioMixFromFields(fields).isEmpty());
 }
 
 #include "tst_radiotransportframe.moc"

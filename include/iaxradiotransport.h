@@ -20,6 +20,8 @@ public:
     quint64 voiceFormat() const;
     // The station's hello, once received on this call.
     bool havePeerHello() const { return peerHelloReceived; }
+    // A message on the session channel (wfShareProtocol), sent reliably.
+    void sendSessionMessage(const QByteArray &message) { sendMessage(RadioTransportChannel::Session, message, true); }
     wfShareProtocol::Hello peerHello() const { return stationHello; }
     // The make of radio this client expects, sent in its hello.
     void setManufacturer(const QString &name) { manufacturer = name; }

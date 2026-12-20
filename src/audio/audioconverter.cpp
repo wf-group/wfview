@@ -277,17 +277,22 @@ bool audioConverter::convert(audioPacket audio)
 
 
             if (inFormat.channelCount() == 2 && outFormat.channelCount() == 1) {
-                // Two channels to one: keep the left, or average both (see
-                // stereoToMonoMode). A runtime L / L+R / R choice for wfshare
-                // may come later.
+                // Two channels to one: keep the left or the right, or average
+                // both (see stereoToMonoMode). wfshare can change it mid-call.
                 const Eigen::Index frames = samplesF.size() / 2;
                 const Eigen::Map<Eigen::VectorXf, 0, Eigen::InnerStride<2> > left(samplesF.data(), frames);
+                const Eigen::Map<Eigen::VectorXf, 0, Eigen::InnerStride<2> > right(samplesF.data() + 1, frames);
                 Eigen::VectorXf samplesTemp(frames);
-                if (stereoToMono == stereoToMonoMode::Sum) {
-                    const Eigen::Map<Eigen::VectorXf, 0, Eigen::InnerStride<2> > right(samplesF.data() + 1, frames);
+                switch (stereoToMono.load(std::memory_order_relaxed)) {
+                case stereoToMonoMode::Sum:
                     samplesTemp = (left + right) * 0.5f;
-                } else {
+                    break;
+                case stereoToMonoMode::Right:
+                    samplesTemp = right;
+                    break;
+                case stereoToMonoMode::Left:
                     samplesTemp = left;
+                    break;
                 }
                 samplesF = samplesTemp;
             }

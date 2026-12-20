@@ -586,6 +586,7 @@ private:
     void setInitialTiming();
     void applyTxAudioProcPrefs(const txAudioProcessingPrefs& p);
     void applyRxAudioProcPrefs(const rxAudioProcessingPrefs& p);
+    void sendWfShareRxMix();
     void prepareRadioClockSync();
     void sendRadioClockSync();
     void scheduleRadioClockRepeat();

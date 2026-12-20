@@ -94,6 +94,8 @@ signals:
 
 public slots:
     bool init(const audioSetup& setup);
+    // How a 2-channel device becomes mono; takes effect while running.
+    void setStereoToMono(stereoToMonoMode mode);
     void setVolume(quint8 volumeIdx);
     void changeLatency(quint16 newLatencyMs);
     void stateChanged(QAudio::State state);

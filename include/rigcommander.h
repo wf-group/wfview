@@ -68,6 +68,8 @@ public slots:
                                   QString username, QString password, QString calledNumber, QString audioFormats,
                                   audioSetup rxSetup, audioSetup txSetup);
     virtual void setLocalAudioVolume(quint8 level);
+    // wfshare: which channel of a 2-channel station radio to hear.
+    void setWfShareRxMix(stereoToMonoMode mode);
     virtual void closeComm();
 
     virtual void setPTTType(pttType_t ptt);
@@ -184,6 +186,7 @@ protected:
     // (held back until the radio is known). The commander then connects
     // rigDataReceived and callConnected, and calls connectToStation().
     class WfShareClient *wfShare = nullptr;
+    stereoToMonoMode wfShareRxMix = stereoToMonoMode::Sum;
     WfShareClient *createWfShareClient(RadioTransportChannel rigChannel, const audioSetup &rxSetup);
     void closeWfShareClient();
     // Sends microphone audio over wfshare when a call is up and the radio

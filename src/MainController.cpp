@@ -592,6 +592,27 @@ void MainController::applyAudioProcessingSettings()
 {
     applyTxAudioProcPrefs(prefs->txAudioProc);
     applyRxAudioProcPrefs(prefs->rxAudioProc);
+    sendWfShareRxMix();
+}
+
+// wfshare audio is mono, so the RX processor's Channel choice has nothing to
+// pick from here; it chooses what the station sends instead.
+void MainController::sendWfShareRxMix()
+{
+    if (!rig || !prefs->wfShareEnabled)
+        return;
+
+    stereoToMonoMode mode = stereoToMonoMode::Sum;   // Auto and Sum to Mono
+    if (prefs->rxAudioProc.channelSelect == 1)
+        mode = stereoToMonoMode::Left;
+    else if (prefs->rxAudioProc.channelSelect == 2)
+        mode = stereoToMonoMode::Right;
+
+    QPointer<rigCommander> target = rig;
+    QMetaObject::invokeMethod(rig, [target, mode]() {
+        if (target)
+            target->setWfShareRxMix(mode);
+    }, Qt::QueuedConnection);
 }
 
 void MainController::applyTxAudioProcPrefs(const txAudioProcessingPrefs& p)
@@ -4988,6 +5009,7 @@ void MainController::openRigConnection()
             ? (prefs->wfShareDirectMode ? QStringLiteral("127.0.0.1") : QStringLiteral("pbx.wfshare.org"))
             : prefs->wfShareHost.trimmed();
         const quint16 port = prefs->wfSharePort == 0 ? quint16(4569) : prefs->wfSharePort;
+        sendWfShareRxMix();   // queued ahead of the setup, so the call starts with it
         emit sendWfShareCommSetup(rigList, prefs->radioCIVAddr, host, port,
                                   prefs->wfShareUsername.trimmed(),
                                   prefs->wfSharePassword,

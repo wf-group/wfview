@@ -2,6 +2,7 @@
 #define AUDIOCONVERTER_H
 
 #include <QObject>
+#include <atomic>
 #include <QByteArray>
 #include <QTime>
 #include <QElapsedTimer>
@@ -78,13 +79,27 @@ enum class audioDeviceRole : quint8 {
 //   Sum:  average both channels ((L + R) / 2, so two full-scale channels
 //         cannot clip). Used for wfshare station audio, which is mono end to
 //         end (Asterisk media is mono), so an Icom dual-watch radio's main
-//         (left) and sub (right) receivers are both heard.
-// TODO: a runtime switch for wfshare, chosen by the client over the session
-// channel: L (main), L+R (both) or R (sub). Add Right here when that comes.
+//         (left) and sub (right) receivers are both heard, unless the
+//         client picks one (the wfshare "audioMix" session message).
+//   Right: keep the right channel (an Icom dual-watch radio's sub receiver).
 enum class stereoToMonoMode : quint8 {
     Left,
-    Sum
+    Sum,
+    Right
 };
+
+inline QString stereoToMonoName(stereoToMonoMode mode)
+{
+    switch (mode) {
+    case stereoToMonoMode::Sum:
+        return QStringLiteral("sum");
+    case stereoToMonoMode::Right:
+        return QStringLiteral("right");
+    case stereoToMonoMode::Left:
+        break;
+    }
+    return QStringLiteral("left");
+}
 
 struct audioSetup {
     audioType type;
@@ -153,8 +168,8 @@ public slots:
     // Called BEFORE channel conversion and resampling, at the codec's native rate.
     // Used for RX processing (codec→device path, pre-resample at codec rate).
     void setPreResampleHook(std::function<Eigen::VectorXf(Eigen::VectorXf)> hook);
-    // Set before the converter starts: how 2 channels become mono.
-    void setStereoToMono(stereoToMonoMode mode) { stereoToMono = mode; }
+    // How 2 channels become mono. Safe to call from any thread while running.
+    void setStereoToMono(stereoToMonoMode mode) { stereoToMono.store(mode, std::memory_order_relaxed); }
 
 signals:
     void converted(audioPacket audio);
@@ -168,7 +183,7 @@ protected:
     SpeexResamplerState* resampler = Q_NULLPTR;
     quint8 opusComplexity;
     quint8 resampleQuality = 4;
-    stereoToMonoMode stereoToMono = stereoToMonoMode::Left;
+    std::atomic<stereoToMonoMode> stereoToMono{stereoToMonoMode::Left};
     double resampleRatio=1.0; // Default resample ratio is 1:1
     quint32 lastAudioSequence;
     codecType       inCodec;

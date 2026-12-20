@@ -88,6 +88,9 @@ void WfShareClient::connectToStation(const Settings &settings)
                                       "Check the number called and the radio manufacturer setting.")
                                        .arg(radio, expected));
             });
+    connect(transport, &IaxRadioTransport::stationHelloReceived, this, [this]() {
+        sendRxMix();
+    });
     transport->setManufacturer(settings.manufacturer);
 
     RadioTransportEndpoint endpoint;
@@ -120,6 +123,27 @@ void WfShareClient::close()
 bool WfShareClient::isConnected() const
 {
     return transport != nullptr && transport->isConnected();
+}
+
+void WfShareClient::setRxMix(stereoToMonoMode mode)
+{
+    if (mode == rxMix) {
+        return;
+    }
+    rxMix = mode;
+    sendRxMix();
+}
+
+void WfShareClient::sendRxMix()
+{
+    // Before the station's hello it may not be listening yet; the hello
+    // handler sends it then.
+    if (transport == nullptr || !transport->havePeerHello()) {
+        return;
+    }
+    qInfo(logRig()).noquote() << QStringLiteral("wfshare asking the station for %1 receive audio")
+                                     .arg(stereoToMonoName(rxMix));
+    transport->sendSessionMessage(wfShareProtocol::encodeAudioMix(stereoToMonoName(rxMix)));
 }
 
 void WfShareClient::sendRigData(const QByteArray &data)

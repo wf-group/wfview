@@ -20,6 +20,9 @@ constexpr int protocolVersion = 2;
 
 // Message types.
 inline QString typeHello() { return QStringLiteral("hello"); }
+// Client to station: which channel of a 2-channel radio to send, as the
+// "channel" field: "left", "right" or "sum" (both, averaged; the default).
+inline QString typeAudioMix() { return QStringLiteral("audioMix"); }
 
 // Each side sends hello once the call is up; the station answers the
 // client's hello with its own. Until then the station sends no rig data.
@@ -38,6 +41,9 @@ QByteArray encodeMessage(const QString &type, QCborMap fields = QCborMap());
 bool decodeMessage(const QByteArray &payload, QString *type, QCborMap *fields);
 
 QByteArray encodeHello(const Hello &hello);
+QByteArray encodeAudioMix(const QString &channel);
+// The "channel" of an audioMix message; empty if it is not one we know.
+QString audioMixFromFields(const QCborMap &fields);
 Hello helloFromFields(const QCborMap &fields);
 // One line for logs: "wfserver v3.0 (station, Icom IC-9700), protocol 2, features: ...".
 QString describeHello(const Hello &hello);

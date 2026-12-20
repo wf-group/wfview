@@ -32,6 +32,23 @@ bool wfShareProtocol::decodeMessage(const QByteArray &payload, QString *type, QC
     return true;
 }
 
+QByteArray wfShareProtocol::encodeAudioMix(const QString &channel)
+{
+    QCborMap fields;
+    fields.insert(QStringLiteral("channel"), channel);
+    return encodeMessage(typeAudioMix(), fields);
+}
+
+QString wfShareProtocol::audioMixFromFields(const QCborMap &fields)
+{
+    const QString channel = fields.value(QStringLiteral("channel")).toString();
+    if (channel == QLatin1String("left") || channel == QLatin1String("right") ||
+        channel == QLatin1String("sum")) {
+        return channel;
+    }
+    return QString();
+}
+
 QByteArray wfShareProtocol::encodeHello(const Hello &hello)
 {
     QCborMap fields;

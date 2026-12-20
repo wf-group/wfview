@@ -57,6 +57,9 @@ public:
     // Microphone audio, already encoded in the call's format.
     void sendTxAudio(const audioPacket &packet);
     void setLocalVolume(quint8 level);
+    // Which channel of a 2-channel station radio to hear. Sent to the
+    // station once its hello arrives and again whenever it changes.
+    void setRxMix(stereoToMonoMode mode);
 
 signals:
     void callConnected();
@@ -83,6 +86,8 @@ private:
     audioSetup rxSetup;
     std::function<bool()> rxAudioGate;
     quint64 voiceFormat = 0;
+    stereoToMonoMode rxMix = stereoToMonoMode::Sum;
+    void sendRxMix();
     quint32 rxSeq = 0;
     quint32 audioRxFrames = 0;
     quint32 audioTxFrames = 0;

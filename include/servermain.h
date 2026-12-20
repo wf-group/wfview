@@ -218,6 +218,7 @@ private:
     RadioTransportChannel wfShareRigChannel() const;
     void sendWfShareRigData(const QByteArray &data);
     void sendWfShareScopeBlock(const QByteArray &block);
+    void applyWfShareRxMix();
     void ensureNativeServerRxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
     void stopNativeServerRxAudio(RIGCONFIG *radio);
     void ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate);
@@ -332,6 +333,7 @@ private:
     QByteArray wfShareTxBuffer;
     QByteArray wfSharePendingToClient;   // rig data not yet a complete frame or command
     QElapsedTimer wfShareScopeClock;      // paces Yaesu scope blocks on a call
+    stereoToMonoMode wfShareRxMix = stereoToMonoMode::Sum;   // the client's choice, per call
     QThread* serverThread = Q_NULLPTR;
 
     rigstate* rigState = Q_NULLPTR;

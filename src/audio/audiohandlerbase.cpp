@@ -146,6 +146,14 @@ bool audioHandlerBase::negotiateFormat(int minSampleRate)
     return true;
 }
 
+void audioHandlerBase::setStereoToMono(stereoToMonoMode mode)
+{
+    setupData.stereoToMono = mode;
+    if (converter != nullptr) {
+        converter->setStereoToMono(mode);
+    }
+}
+
 bool audioHandlerBase::init(const audioSetup& setup)
 {
     QMutexLocker lock(&devMutex);

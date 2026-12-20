@@ -821,7 +821,7 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
     wfShareAudioCodec(&codec, &sampleRate);
     if (radio->rxaudio != Q_NULLPTR &&
         (radio->rxAudioSetup.codec != codec || radio->rxAudioSetup.sampleRate != sampleRate ||
-         radio->rxAudioSetup.stereoToMono != stereoToMonoMode::Sum)) {
+         radio->rxAudioSetup.stereoToMono != wfShareRxMix)) {
         qInfo(logAudio()) << "Restarting wfshare RX audio input for the call's audio format";
         stopAudioThread(radio->rxaudio, radio->rxAudioThread);
     }
@@ -831,9 +831,9 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
         radio->rxAudioSetup.sampleRate = sampleRate;
         radio->rxAudioSetup.latency = 150;
         radio->rxAudioSetup.isinput = true;
-        // wfshare audio is mono end to end: hear both receivers of a dual-
-        // watch radio. TODO: let the client choose L, L+R or R at run time.
-        radio->rxAudioSetup.stereoToMono = stereoToMonoMode::Sum;
+        // wfshare audio is mono end to end: both receivers of a dual-watch
+        // radio unless the client asked for one (audioMix).
+        radio->rxAudioSetup.stereoToMono = wfShareRxMix;
         memcpy(radio->rxAudioSetup.guid, radio->guid, GUIDLEN);
 
         qInfo(logAudio()) << "Starting wfshare RX audio input"
@@ -1080,6 +1080,11 @@ void servermain::startWfShareStation()
             wfSharePendingToClient.clear();
             wfShareScopeClock.invalidate();
         }
+        // Each call hears both channels until its client chooses.
+        if (wfShareRxMix != stereoToMonoMode::Sum) {
+            wfShareRxMix = stereoToMonoMode::Sum;
+            applyWfShareRxMix();
+        }
         qInfo(logSystem()) << (connected ? "wfshare station call connected" : "wfshare station call disconnected");
     });
     // Audio travels in IAX voice frames in the format agreed for each call.
@@ -1216,6 +1221,23 @@ void servermain::sendWfShareScopeBlock(const QByteArray &block)
     sendWfShareMessage(RadioTransportChannel::Scope, block, false);
 }
 
+void servermain::applyWfShareRxMix()
+{
+    // Changed on the running input, so the call's audio does not stop. A
+    // mono radio is unaffected.
+    for (RIGCONFIG *radio : serverConfig.rigs) {
+        if (radio == Q_NULLPTR || radio->lan || radio->rxaudio == Q_NULLPTR) {
+            continue;
+        }
+        radio->rxAudioSetup.stereoToMono = wfShareRxMix;
+        audioHandlerBase *handler = radio->rxaudio;
+        const stereoToMonoMode mode = wfShareRxMix;
+        QMetaObject::invokeMethod(handler, [handler, mode]() {
+            handler->setStereoToMono(mode);
+        }, Qt::QueuedConnection);
+    }
+}
+
 void servermain::sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable)
 {
     if (wfShareStation == Q_NULLPTR) {
@@ -1329,6 +1351,19 @@ void servermain::handleWfShareSessionMessage(const QByteArray &payload)
         wfShareClientHasSentCiv = true;
         wfShareHelloSent = false;   // answer every hello: a repeat means ours may be lost
         sendWfShareHello();
+        return;
+    }
+    if (type == wfShareProtocol::typeAudioMix()) {
+        const QString channel = wfShareProtocol::audioMixFromFields(fields);
+        if (channel.isEmpty()) {
+            qDebug(logSystem()) << "wfshare station ignored an audioMix it does not understand";
+            return;
+        }
+        wfShareRxMix = channel == QLatin1String("left")    ? stereoToMonoMode::Left
+                       : channel == QLatin1String("right") ? stereoToMonoMode::Right
+                                                           : stereoToMonoMode::Sum;
+        qInfo(logSystem()).noquote() << QStringLiteral("wfshare client asked for %1 receive audio").arg(channel);
+        applyWfShareRxMix();
         return;
     }
     // Message types from newer peers are ignored.
