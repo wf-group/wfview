@@ -20,7 +20,10 @@ struct IaxStats {
     quint32 retries = 0;
     quint32 acksRx = 0;
     quint32 invalidIaxFrames = 0;
-    quint32 oSeqnoGaps = 0;
+    quint32 oSeqnoGaps = 0;       // frames that arrived ahead of a missing one
+    quint32 duplicateFramesRx = 0; // frames already received (peer retransmits)
+    quint32 vnaksTx = 0;
+    quint32 vnaksRx = 0;
     quint32 pendingFullFrames = 0;
     quint32 lagMs = 0;
 };
@@ -42,6 +45,7 @@ enum class IaxSubclass : quint8 {
     Accept = 7,
     AuthReq = 8,
     AuthRep = 9,
+    Inval = 10,
     LagRq = 11,
     LagRp = 12,
     RegReq = 13,
@@ -165,6 +169,7 @@ private:
     bool isCallFrame(const iax::Frame &frame) const;
     int acknowledgePendingFrames(quint16 sourceCall, quint8 incomingSeq);
     void retransmitFrom(quint16 sourceCall, quint8 fromSeq);
+    void sendVnak(const iax::Frame &frame, quint16 sourceCallValue);
     quint32 pendingFrameKey(quint16 sourceCall, quint8 outgoingSeq) const;
 
     struct PendingFrame {
@@ -213,6 +218,13 @@ private:
     IaxStats stats;
     quint8 expectedIncomingSeq = 0;
     bool haveExpectedIncomingSeq = false;
+    // VNAK rate limits: the peer VNAKs every frame that arrives after a lost
+    // one, and answering each in full floods the link with duplicates.
+    quint32 statsTicks = 0;
+    QDateTime lastVnakTx;
+    quint8 lastVnakTxSeq = 0;
+    QDateTime lastVnakRx;
+    quint8 lastVnakRxSeq = 0;
     bool active = false;
     bool registered = false;
     bool activeCallConnected = false;

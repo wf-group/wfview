@@ -45,12 +45,14 @@ void applyIaxStatsToNetworkStatus(const IaxStats &stats, networkStatus *status)
     status->networkLatency = stats.lagMs;
     status->packetsSent = stats.fullFramesTx + stats.miniFramesTx + stats.fullFramesRx + stats.miniFramesRx;
     status->packetsLost = stats.retries + stats.oSeqnoGaps + stats.invalidIaxFrames;
-    status->message = QStringLiteral("IAX rx: %1 ms / lag: %2 ms / retry: %3 / OSeq gap: %4 / invalid: %5")
+    status->message = QStringLiteral("IAX rx: %1 ms / lag: %2 ms / retry: %3 / gap: %4 / dup: %5 / vnak rx: %6 tx: %7")
                           .arg(status->rxCurrentLatency, 3)
                           .arg(stats.lagMs, 3)
                           .arg(stats.retries, 3)
                           .arg(stats.oSeqnoGaps, 3)
-                          .arg(stats.invalidIaxFrames, 3);
+                          .arg(stats.duplicateFramesRx, 3)
+                          .arg(stats.vnaksRx, 3)
+                          .arg(stats.vnaksTx, 3);
 }
 #endif
 

@@ -903,7 +903,8 @@ void servermain::startWfShareStation()
 
     connect(wfShareStation, &IaxClientSession::debugMessage, this, [](const QString &message) {
         if (message.contains(QStringLiteral("incoming wfshare call accepted")) ||
-            message.contains(QStringLiteral("direct listener bound"))) {
+            message.contains(QStringLiteral("direct listener bound")) ||
+            message.startsWith(QStringLiteral("IAX stats:"))) {
             qInfo(logSystem()).noquote() << QStringLiteral("wfshare station: %1").arg(message);
         } else {
             qDebug(logSystem()).noquote() << QStringLiteral("wfshare station: %1").arg(message);

@@ -12,6 +12,7 @@ constexpr int fullFrameHeaderSize = 12;
 constexpr int miniFrameHeaderSize = 4;
 constexpr int retransmitMs = 500;
 constexpr int maxRetries = 6;
+constexpr int vnakIntervalMs = 100;
 constexpr int maxDatagramsPerReadPass = 64;
 constexpr quint32 ulawFormat = 0x00000004;
 constexpr quint8 controlAnswer = 4;
@@ -214,6 +215,7 @@ void IaxClientSession::connectToServer(const QString &host, quint16 port, const 
     destCall = 0;
     outgoingSeq = 0;
     incomingSeq = 0;
+    haveExpectedIncomingSeq = false;
     pendingFrames.clear();
     resetStats();
     active = true;
@@ -272,6 +274,7 @@ void IaxClientSession::registerWithServer(const QString &host, quint16 port, con
     destCall = 0;
     outgoingSeq = 0;
     incomingSeq = 0;
+    haveExpectedIncomingSeq = false;
     pendingFrames.clear();
     resetStats();
     active = true;
@@ -416,9 +419,27 @@ void IaxClientSession::readPendingDatagrams()
         stats.fullFramesRx++;
         const bool isAckFrame = frame.type == iax::FrameType::Iax &&
                                 frame.subclass == quint8(iax::IaxSubclass::Ack);
-        if (isCallFrame(frame) && !isAckFrame) {
+        // ACK, VNAK and INVAL carry a sequence number but do not consume one.
+        const bool isUnsequenced = frame.type == iax::FrameType::Iax &&
+                                   (frame.subclass == quint8(iax::IaxSubclass::Ack) ||
+                                    frame.subclass == quint8(iax::IaxSubclass::Vnak) ||
+                                    frame.subclass == quint8(iax::IaxSubclass::Inval));
+        if (isCallFrame(frame) && !isUnsequenced) {
             if (haveExpectedIncomingSeq && frame.outgoingSeq != expectedIncomingSeq) {
-                stats.oSeqnoGaps += quint8(frame.outgoingSeq - expectedIncomingSeq);
+                // Full frames must be handled strictly in order, as Asterisk
+                // does. A frame we already have is a retransmit: ACK it again
+                // and drop it. A frame ahead of a gap is dropped and VNAKed;
+                // the peer then resends from the missing one.
+                const quint16 replySource = activeCallSourceCall != 0 ? activeCallSourceCall : sourceCall;
+                acknowledgePendingFrames(frame.destCall, frame.incomingSeq);
+                if (quint8(expectedIncomingSeq - frame.outgoingSeq) < 128) {
+                    stats.duplicateFramesRx++;
+                    sendAck(frame, replySource);
+                } else {
+                    stats.oSeqnoGaps++;
+                    sendVnak(frame, replySource);
+                }
+                continue;
             }
             expectedIncomingSeq = quint8(frame.outgoingSeq + 1);
             haveExpectedIncomingSeq = true;
@@ -698,6 +719,7 @@ void IaxClientSession::readPendingDatagrams()
             destCall = 0;
             outgoingSeq = 0;
             incomingSeq = 0;
+            haveExpectedIncomingSeq = false;
             if (purpose == SessionPurpose::Registration) {
                 sendRegisterRequest();
             } else {
@@ -846,7 +868,7 @@ void IaxClientSession::sendMaintenanceReply(const iax::Frame &request, iax::IaxS
     reply.incomingSeq = incomingSeq;
     reply.type = iax::FrameType::Iax;
     reply.subclass = quint8(subclass);
-    sendFullFrame(reply, false);
+    sendFullFrame(reply, true);
 }
 
 void IaxClientSession::sendRegistrationMaintenanceReply(const iax::Frame &request, iax::IaxSubclass subclass)
@@ -989,7 +1011,7 @@ void IaxClientSession::acceptAuthenticatedDirectCall(const iax::Frame &request)
     accept.type = iax::FrameType::Iax;
     accept.subclass = quint8(iax::IaxSubclass::Accept);
     accept.payload = iax::encodeInformationElementUInt(iax::InformationElement::Format, ulawFormat);
-    sendFullFrame(accept, false);
+    sendFullFrame(accept, true);
 
     iax::Frame answer;
     answer.sourceCall = sourceCall;
@@ -999,7 +1021,7 @@ void IaxClientSession::acceptAuthenticatedDirectCall(const iax::Frame &request)
     answer.incomingSeq = incomingSeq;
     answer.type = iax::FrameType::Control;
     answer.subclass = controlAnswer;
-    sendFullFrame(answer, false);
+    sendFullFrame(answer, true);
 
     emit connectedChanged(true);
     emit debugMessage(QStringLiteral("IAX direct wfshare call accepted for %1").arg(username));
@@ -1043,7 +1065,7 @@ void IaxClientSession::acceptIncomingCall(const iax::Frame &request)
     accept.type = iax::FrameType::Iax;
     accept.subclass = quint8(iax::IaxSubclass::Accept);
     accept.payload = iax::encodeInformationElementUInt(iax::InformationElement::Format, ulawFormat);
-    sendFullFrame(accept, false);
+    sendFullFrame(accept, true);
 
     iax::Frame answer;
     answer.sourceCall = sourceCall;
@@ -1053,7 +1075,7 @@ void IaxClientSession::acceptIncomingCall(const iax::Frame &request)
     answer.incomingSeq = incomingSeq;
     answer.type = iax::FrameType::Control;
     answer.subclass = controlAnswer;
-    sendFullFrame(answer, false);
+    sendFullFrame(answer, true);
 
     emit connectedChanged(true);
     emit debugMessage(QStringLiteral("IAX incoming wfshare call accepted"));
@@ -1174,6 +1196,16 @@ int IaxClientSession::acknowledgePendingFrames(quint16 sourceCallValue, quint8 i
 
 void IaxClientSession::retransmitFrom(quint16 sourceCallValue, quint8 fromSeq)
 {
+    // The peer sends a VNAK for every frame that arrives after a lost one.
+    // Answer the first; repeats for the same frame within a short time were
+    // caused by frames already in flight, and resending again only adds load.
+    stats.vnaksRx++;
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    if (lastVnakRx.isValid() && lastVnakRxSeq == fromSeq && lastVnakRx.msecsTo(now) < vnakIntervalMs)
+        return;
+    lastVnakRx = now;
+    lastVnakRxSeq = fromSeq;
+
     // Resend, in sequence order, every unacknowledged frame from fromSeq on.
     QMap<quint8, quint32> bySeqDistance;
     for (auto it = pendingFrames.cbegin(); it != pendingFrames.cend(); ++it) {
@@ -1184,7 +1216,6 @@ void IaxClientSession::retransmitFrom(quint16 sourceCallValue, quint8 fromSeq)
             bySeqDistance.insert(distance, it.key());
     }
 
-    const QDateTime now = QDateTime::currentDateTimeUtc();
     for (const quint32 key : std::as_const(bySeqDistance)) {
         PendingFrame &pending = pendingFrames[key];
         socket.writeDatagram(pending.packet, remoteAddress, remotePort);
@@ -1193,6 +1224,26 @@ void IaxClientSession::retransmitFrom(quint16 sourceCallValue, quint8 fromSeq)
     }
     emit debugMessage(QStringLiteral("IAX VNAK: resent %1 frame(s) from sequence %2")
                           .arg(bySeqDistance.size()).arg(fromSeq));
+}
+
+void IaxClientSession::sendVnak(const iax::Frame &frame, quint16 sourceCallValue)
+{
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    if (lastVnakTx.isValid() && lastVnakTxSeq == expectedIncomingSeq && lastVnakTx.msecsTo(now) < vnakIntervalMs)
+        return;
+    lastVnakTx = now;
+    lastVnakTxSeq = expectedIncomingSeq;
+
+    iax::Frame vnak;
+    vnak.sourceCall = sourceCallValue;
+    vnak.destCall = frame.sourceCall;
+    vnak.timestamp = timestamp();
+    vnak.outgoingSeq = outgoingSeq;
+    vnak.incomingSeq = expectedIncomingSeq;
+    vnak.type = iax::FrameType::Iax;
+    vnak.subclass = quint8(iax::IaxSubclass::Vnak);
+    sendFullFrame(vnak, false);
+    stats.vnaksTx++;
 }
 
 quint32 IaxClientSession::pendingFrameKey(quint16 sourceCallValue, quint8 outgoingSeqValue) const
@@ -1214,7 +1265,7 @@ void IaxClientSession::sendLagRequest()
     frame.incomingSeq = incomingSeq;
     frame.type = iax::FrameType::Iax;
     frame.subclass = quint8(iax::IaxSubclass::LagRq);
-    sendFullFrame(frame, false);
+    sendFullFrame(frame, true);
 }
 
 void IaxClientSession::refreshRegistration()
@@ -1241,4 +1292,15 @@ void IaxClientSession::emitStats()
     IaxStats snapshot = stats;
     snapshot.pendingFullFrames = quint32(pendingFrames.size());
     emit statsChanged(snapshot);
+
+    // Summary every 10 s during a call, so wfserver logs show link health too.
+    static constexpr int summaryTicks = 10;
+    if (activeCallConnected && ++statsTicks % summaryTicks == 0) {
+        emit debugMessage(QStringLiteral("IAX stats: full tx %1 rx %2, retries %3, gaps %4, duplicates %5, "
+                                         "VNAK rx %6 tx %7, pending %8, lag %9 ms")
+                              .arg(stats.fullFramesTx).arg(stats.fullFramesRx).arg(stats.retries)
+                              .arg(stats.oSeqnoGaps).arg(stats.duplicateFramesRx)
+                              .arg(stats.vnaksRx).arg(stats.vnaksTx)
+                              .arg(snapshot.pendingFullFrames).arg(stats.lagMs));
+    }
 }
