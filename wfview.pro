@@ -386,6 +386,7 @@ HEADERS  += \
     src/audio/resampler/arch.h \
     src/audio/resampler/resample_sse.h \
     include/audioconverter.h \
+    include/g711.h \
     include/txaudiopacer.h \
     include/audiodevices.h \
     include/audiohandler.h \
