@@ -41,6 +41,7 @@ SOURCES += \
     $$PWD/tst_icomscopeframeassembler.cpp \
     $$PWD/tst_icomudpbase.cpp \
     $$PWD/tst_lancodecs.cpp \
+    $$PWD/tst_g711.cpp \
     $$PWD/tst_iaxclientsession.cpp \
     $$PWD/tst_modsource.cpp \
     $$PWD/tst_periodicmode.cpp \
@@ -69,6 +70,7 @@ SOURCES += \
     $$PWD/../src/radio/yaesustatusblock.cpp
 
 HEADERS += \
+    $$PWD/../include/g711.h \
     $$PWD/../include/cluster.h \
     $$PWD/../include/ControllerController.h \
     $$PWD/../include/audiorouting.h \

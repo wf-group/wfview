@@ -1,4 +1,5 @@
 #include "audioconverter.h"
+#include "g711.h"
 #include "logcategories.h"
 #include "adpcm/adpcm-lib.h"
 
@@ -154,20 +155,8 @@ bool audioConverter::convert(audioPacket audio)
             float* out = reinterpret_cast<float*>(scratchIn.data());
 
             for (int i = 0; i < audio.data.size(); ++i) {
-                // μ-law bytes are bit-inverted on the wire
-                const quint8 u = ~in[i];
-
-                // Extract sign, exponent, mantissa
-                const int sign = (u & 0x80) ? -1 : 1;
-                const int exp  = (u >> 4) & 0x07;       // 3 bits
-                const int mant = (u & 0x0F);            // 4 bits
-
-                // Reconstruct 16-bit PCM per G.711: ((mant<<3)+0x84) << exp) - 0x84
-                int t = ((mant << 3) + 0x84) << exp;    // 0x84 = 132 (bias)
-                int s = (t - 0x84) * sign;              // signed 16-bit range
-
                 // Scale to float; use 32768.0f so full-scale maps symmetrically
-                out[i] = qBound(-1.0f, s / 32768.0f, 1.0f);
+                out[i] = qBound(-1.0f, g711::uLawToLinear(in[i]) / 32768.0f, 1.0f);
             }
 
             audio.data.swap(scratchIn); // Replace incoming data with decoded floats
@@ -365,36 +354,11 @@ bool audioConverter::convert(audioPacket audio)
                 scratchOut.resize(n); // Qt5: one-arg resize
                 quint8* dst = reinterpret_cast<quint8*>(scratchOut.data());
 
-                // ITU G.711 μ-law constants
-                constexpr int BIAS = 0x84;      // 132
-                constexpr int CLIP = 32635;
-                static const int seg_end[8] = { 0x1F, 0x3F, 0x7F, 0xFF, 0x1FF, 0x3FF, 0x7FF, 0xFFF };
-
                 for (int i = 0; i < n; ++i) {
                     // clamp float and convert to 16-bit linear
-                    float xf = in[i];
-                    if (xf >  1.0f) xf =  1.0f;
-                    if (xf < -1.0f) xf = -1.0f;
-                    int s = int(std::lrintf(xf * 32767.0f));
-                    if (s >  32767) s =  32767;
-                    if (s < -32768) s = -32768;
-
-                    // μ-law companding (bit-exact)
-                    int pcm  = s;
-                    int mask;
-                    if (pcm < 0) { pcm = BIAS - pcm; mask = 0x7F; }
-                    else         { pcm = BIAS + pcm; mask = 0xFF; }
-                    const int maxp = BIAS + CLIP;
-                    if (pcm > maxp) pcm = maxp;
-
-                    int seg = 0;
-                    while (seg < 8 && pcm > seg_end[seg]) ++seg;
-                    if (seg > 7) seg = 7;
-
-                    const int mant = (pcm >> (seg + 3)) & 0x0F;
-                    const quint8 u = quint8(((seg << 4) | mant) ^ mask); // invert with sign-dependent mask
-
-                    dst[i] = u;
+                    const float xf = qBound(-1.0f, in[i], 1.0f);
+                    const int s = qBound(-32768, int(std::lrintf(xf * 32767.0f)), 32767);
+                    dst[i] = g711::linearToULaw(qint16(s));
                 }
 
                 audio.data.swap(scratchOut);
