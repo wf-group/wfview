@@ -354,7 +354,11 @@ void IaxClientSession::sendPayload(const QByteArray &payload, bool reliable)
     frame.type = iax::FrameType::Text;
     frame.subclass = 0;
     frame.payload = encodeApplicationPayload(payload);
-    sendFullFrame(frame, reliable);
+    // The peer accepts full frames only in sequence order: one that is never
+    // retransmitted stalls every later frame (the peer sends VNAK and stops
+    // acknowledging). So every full frame is tracked, whatever "reliable" says.
+    Q_UNUSED(reliable)
+    sendFullFrame(frame, true);
     stats.textFramesTx++;
 }
 
@@ -426,6 +430,14 @@ void IaxClientSession::readPendingDatagrams()
         }
 
         if (isAckFrame) {
+            continue;
+        }
+
+        // VNAK: the peer lost a frame and is waiting for it; its incoming
+        // sequence number is the first frame it still needs.
+        if (frame.type == iax::FrameType::Iax &&
+            frame.subclass == quint8(iax::IaxSubclass::Vnak)) {
+            retransmitFrom(frame.destCall, frame.incomingSeq);
             continue;
         }
 
@@ -1158,6 +1170,29 @@ int IaxClientSession::acknowledgePendingFrames(quint16 sourceCallValue, quint8 i
         }
     }
     return removed;
+}
+
+void IaxClientSession::retransmitFrom(quint16 sourceCallValue, quint8 fromSeq)
+{
+    // Resend, in sequence order, every unacknowledged frame from fromSeq on.
+    QMap<quint8, quint32> bySeqDistance;
+    for (auto it = pendingFrames.cbegin(); it != pendingFrames.cend(); ++it) {
+        const quint16 pendingSourceCall = quint16((it.key() >> 8) & 0x7fff);
+        const quint8 pendingOutgoingSeq = quint8(it.key() & 0xff);
+        const quint8 distance = quint8(pendingOutgoingSeq - fromSeq);
+        if (pendingSourceCall == (sourceCallValue & 0x7fff) && distance < 128)
+            bySeqDistance.insert(distance, it.key());
+    }
+
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    for (const quint32 key : std::as_const(bySeqDistance)) {
+        PendingFrame &pending = pendingFrames[key];
+        socket.writeDatagram(pending.packet, remoteAddress, remotePort);
+        pending.lastSent = now;
+        stats.retries++;
+    }
+    emit debugMessage(QStringLiteral("IAX VNAK: resent %1 frame(s) from sequence %2")
+                          .arg(bySeqDistance.size()).arg(fromSeq));
 }
 
 quint32 IaxClientSession::pendingFrameKey(quint16 sourceCallValue, quint8 outgoingSeqValue) const

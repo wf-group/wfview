@@ -48,6 +48,7 @@ enum class IaxSubclass : quint8 {
     RegAuth = 14,
     RegAck = 15,
     RegRej = 16,
+    Vnak = 18,
     Poke = 30,
     CallToken = 40
 };
@@ -116,6 +117,9 @@ public slots:
     void registerWithServer(const QString &host, quint16 port, const QString &username,
                             const QString &password, quint16 refreshSeconds = 60);
     void disconnectFromServer();
+    // Every IAX full frame must be delivered in order, so payloads are always
+    // kept for retransmission; reliable is ignored until real-time data moves
+    // out of full frames.
     void sendPayload(const QByteArray &payload, bool reliable = false);
     void sendRealtimePayload(const QByteArray &payload);
 
@@ -160,6 +164,7 @@ private:
     void clearActiveCallState();
     bool isCallFrame(const iax::Frame &frame) const;
     int acknowledgePendingFrames(quint16 sourceCall, quint8 incomingSeq);
+    void retransmitFrom(quint16 sourceCall, quint8 fromSeq);
     quint32 pendingFrameKey(quint16 sourceCall, quint8 outgoingSeq) const;
 
     struct PendingFrame {
