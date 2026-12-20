@@ -1173,6 +1173,12 @@ bool IaxClientSession::isCallFrame(const iax::Frame &frame) const
     if (activeCallSourceCall != 0) {
         return frame.destCall == activeCallSourceCall;
     }
+    // A registered station has no call until one is accepted; until then its
+    // call number belongs to the registration exchange, which keeps its own
+    // sequence numbers (and restarts them after CALLTOKEN).
+    if (purpose == SessionPurpose::Registration) {
+        return false;
+    }
     return sourceCall != 0 && frame.destCall == sourceCall;
 }
 

@@ -15,6 +15,7 @@ private slots:
     void directModeDoesNotCountLagRequestAsSequenceGap();
     void directModeAcknowledgesReliablePayload();
     void dropsDuplicateAndOutOfOrderFullFrames();
+    void stationRegistersThroughCallTokenAndAuth();
 };
 
 namespace {
@@ -331,6 +332,76 @@ void IaxClientSessionTest::dropsDuplicateAndOutOfOrderFullFrames()
     QCOMPARE(serverPayload.at(2).at(0).toByteArray(), QByteArrayLiteral("three"));
 
     server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::stationRegistersThroughCallTokenAndAuth()
+{
+    // A fake PBX: REGREQ -> CALLTOKEN, REGREQ+token -> REGAUTH (new call,
+    // sequence restarts at 0), REGREQ+MD5 -> REGACK.
+    RawPeer pbx;
+    QVERIFY(pbx.socket.bind(QHostAddress::LocalHost, 0));
+
+    IaxClientSession station;
+    QSignalSpy registeredSpy(&station, &IaxClientSession::registrationChanged);
+    station.registerWithServer(QStringLiteral("127.0.0.1"), pbx.socket.localPort(),
+                               QStringLiteral("station"), QStringLiteral("secret"), 60);
+
+    auto nextRegReq = [&](iax::Frame *out, QHostAddress *from, quint16 *fromPort) {
+        QElapsedTimer timer;
+        timer.start();
+        while (timer.elapsed() < 2000) {
+            if (!pbx.socket.hasPendingDatagrams()) {
+                QTest::qWait(10);
+                continue;
+            }
+            QByteArray packet(int(pbx.socket.pendingDatagramSize()), Qt::Uninitialized);
+            pbx.socket.readDatagram(packet.data(), packet.size(), from, fromPort);
+            if (iax::decodeFrame(packet, out) && out->kind == iax::FrameKind::Full &&
+                out->type == iax::FrameType::Iax && out->subclass == quint8(iax::IaxSubclass::RegReq))
+                return true;
+        }
+        return false;
+    };
+    auto reply = [&](const iax::Frame &request, quint16 myCall, quint8 oseq, iax::IaxSubclass subclass,
+                     const QByteArray &payload, const QHostAddress &to, quint16 toPort) {
+        iax::Frame f;
+        f.sourceCall = myCall;
+        f.destCall = request.sourceCall;
+        f.timestamp = request.timestamp;
+        f.outgoingSeq = oseq;
+        f.incomingSeq = quint8(request.outgoingSeq + 1);
+        f.type = iax::FrameType::Iax;
+        f.subclass = quint8(subclass);
+        f.payload = payload;
+        pbx.socket.writeDatagram(iax::encodeFullFrame(f), to, toPort);
+    };
+
+    iax::Frame req;
+    QHostAddress from;
+    quint16 fromPort = 0;
+    QVERIFY(nextRegReq(&req, &from, &fromPort));
+    reply(req, 0, 0, iax::IaxSubclass::CallToken,
+          iax::encodeInformationElement(iax::InformationElement::CallToken, QByteArrayLiteral("tok")),
+          from, fromPort);
+
+    QVERIFY(nextRegReq(&req, &from, &fromPort));
+    QVERIFY(iax::decodeInformationElements(req.payload).contains(iax::InformationElement::CallToken));
+    const QByteArray challenge = QByteArrayLiteral("12345");
+    reply(req, 77, 0, iax::IaxSubclass::RegAuth,
+          iax::encodeInformationElementUShort(iax::InformationElement::AuthMethods, iax::AuthMd5) +
+          iax::encodeInformationElement(iax::InformationElement::Challenge, challenge) +
+          iax::encodeInformationElementString(iax::InformationElement::Username, QStringLiteral("station")),
+          from, fromPort);
+
+    QVERIFY(nextRegReq(&req, &from, &fromPort));
+    const QByteArray expected = QCryptographicHash::hash(challenge + QByteArrayLiteral("secret"),
+                                                         QCryptographicHash::Md5).toHex();
+    QCOMPARE(iax::decodeInformationElements(req.payload).value(iax::InformationElement::Md5Result), expected);
+    reply(req, 77, 1, iax::IaxSubclass::RegAck,
+          iax::encodeInformationElementUShort(iax::InformationElement::Refresh, 60), from, fromPort);
+
+    QTRY_VERIFY_WITH_TIMEOUT(!registeredSpy.isEmpty() && registeredSpy.last().at(0).toBool(), 1000);
+    station.disconnectFromServer();
 }
 
 int runIaxClientSessionTests(int argc, char **argv)
