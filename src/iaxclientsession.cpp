@@ -478,17 +478,28 @@ void IaxClientSession::sendVoice(const QByteArray &payload, quint32 durationMs)
     }
 
     // Voice timestamps step by the audio's duration, so the far end's jitter
-    // buffer sees an even stream. After a pause (between transmissions) they
-    // follow the clock again. They never go backwards.
+    // buffer sees an even stream even though sound cards deliver audio in
+    // bursts. They follow the clock again only after a real pause (between
+    // transmissions) or a large drift. They never go backwards.
+    static constexpr qint64 pauseMs = 250;
+    static constexpr qint32 maxDriftMs = 500;
     const quint32 now = timestamp();
     quint32 ts = now;
     if (voiceTxStarted) {
         const quint32 predicted = lastVoiceTxTs + lastVoiceTxDuration;
-        ts = qint32(now - predicted) > qint32(3 * durationMs) ? now : predicted;
+        const bool paused = voiceTxClock.isValid() && voiceTxClock.elapsed() > pauseMs;
+        const bool drifted = qAbs(qint32(now - predicted)) > maxDriftMs;
+        if ((paused || drifted) && qint32(now - predicted) > 0) {
+            ts = now;
+            stats.voiceTxResyncs++;
+        } else {
+            ts = predicted;
+        }
         if (qint32(ts - lastVoiceTxTs) <= 0) {
             ts = lastVoiceTxTs + 1;
         }
     }
+    voiceTxClock.start();
 
     const quint16 callNumber = activeCallSourceCall != 0 ? activeCallSourceCall : sourceCall;
     const bool needFullFrame = !voiceTxStarted ||
@@ -542,6 +553,7 @@ void IaxClientSession::setVoiceFormat(quint64 format)
 void IaxClientSession::resetVoiceState()
 {
     voiceTxStarted = false;
+    voiceTxClock.invalidate();
     lastVoiceTxTs = 0;
     lastFullVoiceTxTs = 0;
     lastVoiceTxFormat = 0;
@@ -1592,13 +1604,13 @@ void IaxClientSession::emitStats()
     if (activeCallConnected && ++statsTicks % summaryTicks == 0) {
         emit debugMessage(QStringLiteral("IAX stats: full tx %1 rx %2, retries %3, gaps %4, duplicates %5, "
                                          "VNAK rx %6 tx %7, pending %8, lag %9 ms; "
-                                         "audio %10, voice tx %11 rx %12, voice gaps %13, late %14")
+                                         "audio %10, voice tx %11 rx %12, voice gaps %13, late %14, tx resyncs %15")
                               .arg(stats.fullFramesTx).arg(stats.fullFramesRx).arg(stats.retries)
                               .arg(stats.oSeqnoGaps).arg(stats.duplicateFramesRx)
                               .arg(stats.vnaksRx).arg(stats.vnaksTx)
                               .arg(snapshot.pendingFullFrames).arg(stats.lagMs)
                               .arg(iax::voiceFormatName(currentVoiceFormat))
                               .arg(stats.voiceFramesTx).arg(stats.voiceFramesRx)
-                              .arg(stats.voiceGapsRx).arg(stats.voiceLateRx));
+                              .arg(stats.voiceGapsRx).arg(stats.voiceLateRx).arg(stats.voiceTxResyncs));
     }
 }

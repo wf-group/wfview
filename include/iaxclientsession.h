@@ -3,6 +3,7 @@
 
 #include <QByteArray>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QHostAddress>
 #include <QList>
 #include <QMap>
@@ -29,6 +30,7 @@ struct IaxStats {
     quint32 voiceFramesRx = 0;
     quint32 voiceGapsRx = 0;    // 20 ms frames missing between received voice frames
     quint32 voiceLateRx = 0;    // voice frames dropped for arriving after a later one
+    quint32 voiceTxResyncs = 0; // times sent voice timestamps rejoined the clock
     quint64 voiceFormat = 0;    // negotiated IAX format bit, 0 before a call is accepted
     quint32 pendingFullFrames = 0;
     quint32 lagMs = 0;
@@ -279,6 +281,7 @@ private:
     quint32 lastVoiceTxTs = 0;
     quint32 lastFullVoiceTxTs = 0;
     quint32 lastVoiceTxDuration = 20;
+    QElapsedTimer voiceTxClock;   // time since the last voice frame was sent
     quint64 lastVoiceTxFormat = 0;
     bool haveVoiceRxTs = false;
     quint32 lastVoiceRxTs = 0;
