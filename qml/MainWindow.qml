@@ -37,15 +37,17 @@ ApplicationWindow {
     readonly property int maximumContentHeight: availableScreen.height > 0
                                                 ? Math.max(300, availableScreen.height - windowFrameAllowance)
                                                 : 16777215
-    // Narrowest window that still shows the meters beside one column of controls,
-    // and all of the bottom buttons, without cutting them off on the right.
+    // Narrowest window that still shows the rows under the scope, the meters
+    // beside one column of controls, and all of the bottom buttons, without
+    // cutting them off on the right.
     // 320 is the narrow scope settings pane; scopeFlowPaneWidth itself depends
     // on the window width, so using it would stop a wide window shrinking.
     readonly property int minimumConnectedWidth: {
         const controls = leftControlsColumn.Layout.maximumWidth + mainControlSpacing
                        + Math.max(320, levelsControlsGroup.implicitWidth)
                        + mainGroup.leftPadding + mainGroup.rightPadding
-        const needed = Math.ceil(Math.max(controls, lowerButtonsFrame.implicitWidth))
+        const needed = Math.ceil(Math.max(controls, lowerButtonsFrame.implicitWidth,
+                                              scopeColumn.implicitWidth))
                      + contentHorizontalPadding * 2
         return availableScreen.width > 0 ? Math.min(needed, availableScreen.width - 16) : needed
     }
@@ -165,6 +167,9 @@ ApplicationWindow {
     onMinimumWidthChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
             win.width = win.minimumWidth
+        // The window grows to the right, e.g. when the radio's buttons appear
+        if (win.radioConnected && win.width <= win.minimumWidth)
+            Qt.callLater(win.keepRightOnScreen)
     }
     onMinimumHeightChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
@@ -1604,6 +1609,8 @@ ApplicationWindow {
             win.height = Math.max(g.height, win.minimumHeight)
             // The content can need more height than was saved
             win.keepBottomOnScreen()
+            if (g.width < win.minimumWidth)
+                win.keepRightOnScreen()
             if (g.maximized)
                 win.visibility = Window.Maximized
         }
@@ -1615,6 +1622,14 @@ ApplicationWindow {
         const h = Math.max(win.height, win.minimumHeight)
         if (!win.waylandPlatform && area.height > 0 && win.y + h > area.y + area.height)
             win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - h)
+    }
+
+    function keepRightOnScreen() {
+        const area = win.availableScreen
+        const w = Math.max(win.width, win.minimumWidth)
+        if (win.radioConnected && win.visibility === Window.Windowed && !win.waylandPlatform
+                && area.width > 0 && win.x + w > area.x + area.width)
+            win.x = Math.max(area.x, area.x + area.width - w)
     }
 
     function keepGrownWindowOnScreen() {
@@ -1911,6 +1926,10 @@ ApplicationWindow {
                     delegate: Item {
                         id: row
                         Layout.fillWidth: true
+                        // Preferred, not minimum: a screen too narrow for it still
+                        // gets the whole receiver, squeezed
+                        Layout.preferredWidth: (!detached && receiverVisible && receiverItem)
+                                               ? receiverItem.minimumContentWidth + 2 : 0
 
                         Item { id: attachedHost; anchors.fill: parent }
 
