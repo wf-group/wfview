@@ -746,6 +746,16 @@ static void cleanup(int sig)
     case SIGHUP:
         qInfo() << "hangup signal";
         break;
+    case SIGINT: {
+        // Ctrl-C shuts down cleanly, so radios are told we are leaving.
+        // A second Ctrl-C exits at once, in case shutdown is stuck.
+        static volatile sig_atomic_t interrupts = 0;
+        if (++interrupts > 1)
+            _exit(130);
+        qInfo() << "interrupt signal caught, shutting down (Ctrl-C again to exit at once)";
+        QCoreApplication::quit();
+        break;
+    }
 #endif
     case SIGTERM:
         qInfo() << "terminate signal caught";
@@ -827,9 +837,11 @@ static int startWfserverRuntime(QCoreApplication* app, const QString& settingsFi
     const int result = app->exec();
 
     if (kb != Q_NULLPTR) {
-        kb->quit();
-        kb->wait();
-        delete kb;
+        // The keyboard thread is usually blocked reading the terminal, which
+        // cannot be interrupted. Do not wait for it: the process exit ends it.
+        kb->requestInterruption();
+        if (kb->wait(100))
+            delete kb;
     }
 
 #ifdef WFVIEW_MCP
