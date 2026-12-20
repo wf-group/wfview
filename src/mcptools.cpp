@@ -614,6 +614,7 @@ QJsonObject Mcp::audioSetupToJson(const audioSetup &setup)
     o["codecName"] = codecName(setup.codec);
     o["latencyMs"] = int(setup.latency);
     o["blockSizeMs"] = int(setup.blockSize);
+    o["stereoToMono"] = setup.stereoToMono == stereoToMonoMode::Sum ? QStringLiteral("sum") : QStringLiteral("left");
     o["resampleQuality"] = int(setup.resampleQuality);
     o["localAfGain"] = int(setup.localAFgain);
     o["portIndex"] = setup.portInt;

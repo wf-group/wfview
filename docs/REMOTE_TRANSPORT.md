@@ -103,6 +103,11 @@ Which formats are offered is a setting on each end, kept in the order above:
   `WfShareAudioFormats=slin,ulaw`. Empty or missing means all four. The
   station logs the list at startup ("wfshare station audio formats").
 
+wfshare audio is mono end to end. A station radio with 2-channel USB audio
+(for example an IC-7610 in dual watch, main left and sub right) is mixed to
+mono at the station, both receivers at half level; other wfview audio paths
+still keep the left channel when they need mono.
+
 The PBX's `allow=` lists still decide what each leg may use; the setting is
 for leaving out a format that the PBX accepts but cannot carry (see below).
 

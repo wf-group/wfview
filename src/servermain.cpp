@@ -634,6 +634,9 @@ void servermain::ensureNativeServerRxAudio(RIGCONFIG *radio, quint8 codec, quint
         radio->rxAudioSetup.latency = 150;
         radio->rxAudioSetup.blockSize = 10;
         radio->rxAudioSetup.isinput = true;
+        // Native clients may ask for 2-channel codecs; a mono one keeps the
+        // left channel, as always (wfshare sets Sum on the same setup).
+        radio->rxAudioSetup.stereoToMono = stereoToMonoMode::Left;
         memcpy(radio->rxAudioSetup.guid, radio->guid, GUIDLEN);
 
         qInfo(logAudio()) << "Starting server RX audio input"
@@ -783,7 +786,8 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
     quint32 sampleRate = 0;
     wfShareAudioCodec(&codec, &sampleRate);
     if (radio->rxaudio != Q_NULLPTR &&
-        (radio->rxAudioSetup.codec != codec || radio->rxAudioSetup.sampleRate != sampleRate)) {
+        (radio->rxAudioSetup.codec != codec || radio->rxAudioSetup.sampleRate != sampleRate ||
+         radio->rxAudioSetup.stereoToMono != stereoToMonoMode::Sum)) {
         qInfo(logAudio()) << "Restarting wfshare RX audio input for the call's audio format";
         stopAudioThread(radio->rxaudio, radio->rxAudioThread);
     }
@@ -793,6 +797,9 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
         radio->rxAudioSetup.sampleRate = sampleRate;
         radio->rxAudioSetup.latency = 150;
         radio->rxAudioSetup.isinput = true;
+        // wfshare audio is mono end to end: hear both receivers of a dual-
+        // watch radio. TODO: let the client choose L, L+R or R at run time.
+        radio->rxAudioSetup.stereoToMono = stereoToMonoMode::Sum;
         memcpy(radio->rxAudioSetup.guid, radio->guid, GUIDLEN);
 
         qInfo(logAudio()) << "Starting wfshare RX audio input"

@@ -209,6 +209,7 @@ bool audioHandlerBase::init(const audioSetup& setup)
     }
 
     converter   = new audioConverter();
+    converter->setStereoToMono(setup.stereoToMono);
     converterThread  = new QThread(this);
     converterThread->setObjectName(role() == "Input" ? "audioConvIn()" : "audioConvOut()");
     converter->moveToThread(converterThread);

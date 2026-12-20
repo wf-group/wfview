@@ -277,9 +277,18 @@ bool audioConverter::convert(audioPacket audio)
 
 
             if (inFormat.channelCount() == 2 && outFormat.channelCount() == 1) {
-                // If we need to drop one of the audio channels, do it now
-                Eigen::VectorXf samplesTemp(samplesF.size() / 2);
-                samplesTemp = Eigen::Map<Eigen::VectorXf, 0, Eigen::InnerStride<2> >(samplesF.data(), samplesF.size() / 2);
+                // Two channels to one: keep the left, or average both (see
+                // stereoToMonoMode). A runtime L / L+R / R choice for wfshare
+                // may come later.
+                const Eigen::Index frames = samplesF.size() / 2;
+                const Eigen::Map<Eigen::VectorXf, 0, Eigen::InnerStride<2> > left(samplesF.data(), frames);
+                Eigen::VectorXf samplesTemp(frames);
+                if (stereoToMono == stereoToMonoMode::Sum) {
+                    const Eigen::Map<Eigen::VectorXf, 0, Eigen::InnerStride<2> > right(samplesF.data() + 1, frames);
+                    samplesTemp = (left + right) * 0.5f;
+                } else {
+                    samplesTemp = left;
+                }
                 samplesF = samplesTemp;
             }
             else if (inFormat.channelCount() == 1 && outFormat.channelCount() == 2) {

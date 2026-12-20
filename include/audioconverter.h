@@ -72,6 +72,20 @@ enum class audioDeviceRole : quint8 {
     RadioUsbOutput   // radio's USB audio codec, transmit audio to the radio
 };
 
+// How audioConverter turns a 2-channel input into mono.
+//   Left: keep the left channel and drop the right. wfview's long-standing
+//         behaviour, and the default everywhere.
+//   Sum:  average both channels ((L + R) / 2, so two full-scale channels
+//         cannot clip). Used for wfshare station audio, which is mono end to
+//         end (Asterisk media is mono), so an Icom dual-watch radio's main
+//         (left) and sub (right) receivers are both heard.
+// TODO: a runtime switch for wfshare, chosen by the client over the session
+// channel: L (main), L+R (both) or R (sub). Add Right here when that comes.
+enum class stereoToMonoMode : quint8 {
+    Left,
+    Sum
+};
+
 struct audioSetup {
     audioType type;
     QString name;
@@ -96,6 +110,8 @@ struct audioSetup {
     // False when a network radio's receive audio is only passed on (for example
     // by wfserver re-serving a LAN radio) and must not be played on this machine.
     bool playLocally = true;
+    // Only used when the device has two channels and the codec has one.
+    stereoToMonoMode stereoToMono = stereoToMonoMode::Left;
     quint8 guid[GUIDLEN];
     void* tci = Q_NULLPTR;
     // Optional TX processing engine; non-null only for TX input handlers.
@@ -137,6 +153,8 @@ public slots:
     // Called BEFORE channel conversion and resampling, at the codec's native rate.
     // Used for RX processing (codec→device path, pre-resample at codec rate).
     void setPreResampleHook(std::function<Eigen::VectorXf(Eigen::VectorXf)> hook);
+    // Set before the converter starts: how 2 channels become mono.
+    void setStereoToMono(stereoToMonoMode mode) { stereoToMono = mode; }
 
 signals:
     void converted(audioPacket audio);
@@ -150,6 +168,7 @@ protected:
     SpeexResamplerState* resampler = Q_NULLPTR;
     quint8 opusComplexity;
     quint8 resampleQuality = 4;
+    stereoToMonoMode stereoToMono = stereoToMonoMode::Left;
     double resampleRatio=1.0; // Default resample ratio is 1:1
     quint32 lastAudioSequence;
     codecType       inCodec;
