@@ -2194,10 +2194,12 @@ ApplicationWindow {
                                                + topPadding + bottomPadding
             property real targetHeight: fullHeight
             Layout.preferredHeight: targetHeight
-            // Gives way (clipped) when the screen is too short for everything,
-            // so that the buttons below stay visible.
+            // Gives way when the screen is too short for everything, so that the
+            // buttons below stay visible. The controls then scroll, while the
+            // meters and Power On/Off beside them are always shown.
             Layout.fillHeight: true
-            Layout.minimumHeight: 0
+            Layout.minimumHeight: Math.min(targetHeight, leftControlsColumn.implicitHeight
+                                                         + topPadding + bottomPadding)
             Layout.maximumHeight: targetHeight
             clip: true
             padding: 3
@@ -2255,10 +2257,37 @@ ApplicationWindow {
                     }
                 }
 
+                Flickable {
+                    id: controlsFlickable
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    implicitWidth: mainControlsFlow.implicitWidth
+                    implicitHeight: mainControlsFlow.implicitHeight
+                    contentWidth: width
+                    contentHeight: mainControlsFlow.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    // Scrolled with the bar or the wheel only: dragging belongs
+                    // to the tuning knob and the sliders.
+                    interactive: false
+                    readonly property real maximumContentY: Math.max(0, contentHeight - height)
+                    onMaximumContentYChanged: contentY = Math.min(contentY, maximumContentY)
+
+                    ScrollBar.vertical: ScrollBar {
+                        policy: controlsFlickable.maximumContentY > 1 ? ScrollBar.AlwaysOn
+                                                                      : ScrollBar.AlwaysOff
+                    }
+                    WheelHandler {
+                        enabled: controlsFlickable.maximumContentY > 1
+                        onWheel: (event) => {
+                            controlsFlickable.contentY = Math.max(0, Math.min(controlsFlickable.maximumContentY,
+                                                                              controlsFlickable.contentY - event.angleDelta.y / 2))
+                        }
+                    }
+
                 Flow {
                     id: mainControlsFlow
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
+                    width: controlsFlickable.width
                     spacing: win.flowSpacing
                     onWidthChanged: win.updateFlowLayout()
 
@@ -2774,6 +2803,7 @@ ApplicationWindow {
                     width: win.radioConnected ? 0 : 1
                     height: 1
                     visible: !win.radioConnected
+                }
                 }
                 }
             }
