@@ -1638,14 +1638,21 @@ ApplicationWindow {
         }
     }
 
+    function defaultConnectedSize() {
+        const area = win.availableScreen
+        return Qt.size(Math.max(win.minimumWidth, Math.min(1280, area.width - 16)),
+                       Math.min(800, win.maximumContentHeight))
+    }
+
     // First connection with no saved size: the window is still shrunk to the
     // logo, which is too narrow for the controls, so pick a usable size.
     function applyDefaultConnectedGeometry() {
         const area = win.availableScreen
         if (area.width <= 0 || area.height <= 0)
             return
-        win.width = Math.max(win.minimumWidth, Math.min(1280, area.width - 16))
-        win.height = Math.min(800, win.maximumContentHeight)
+        const size = win.defaultConnectedSize()
+        win.width = size.width
+        win.height = size.height
         win.x = Math.round(area.x + (area.width - win.width) / 2)
         win.y = Math.round(area.y + (area.height - win.height + win.windowFrameAllowance) / 2)
     }
@@ -1715,6 +1722,11 @@ ApplicationWindow {
 
     function restoreWindowGeometry() {
         if (win.waylandPlatform) {
+            // A Wayland window can't move itself, so if it grew on connecting it
+            // could run off the screen. Open it at a usable size instead.
+            const size = win.defaultConnectedSize()
+            win.width = size.width
+            win.height = Math.max(win.minimumHeight, size.height)
             win.visible = true
             win.connectedGeometryRestored = true
             win.startupGeometryPending = false
