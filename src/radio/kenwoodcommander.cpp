@@ -1353,8 +1353,10 @@ void kenwoodCommander::parseData(QByteArray data)
             break;
         case funcConnectionRequest:
             qInfo() << "Received connection request command";
-            // Send login
-            queue->add(priorityImmediate,queueItem(funcLogin,QVariant::fromValue(prefs),false,0));
+            // Send the login now rather than through the queue: wfserver
+            // keeps its queue stopped and talks to the commander directly, so
+            // a queued login never went out and every command waited for it.
+            receiveCommand(funcLogin, QVariant::fromValue(prefs), 0);
             break;
         case funcLogin:
         {
