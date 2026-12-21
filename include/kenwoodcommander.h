@@ -125,6 +125,13 @@ private:
     int lastVoipMode = -1;          // resent after a reconnect's login
     bool clientDataDropLogged = false;
     void startReconnecting();
+    // A network radio (TS-890: after about 21 s) drops a session that sends
+    // no commands. With no client polling (wfserver between calls), a cheap
+    // read keeps it open.
+    void sendKeepAlive();
+    QTimer *keepAliveTimer = nullptr;
+    QElapsedTimer lastSentClock;
+    static constexpr qint64 keepAliveIdleMs = 10000;
     uchar networkScopeSetting() const;
     bool audioStarted = false;
 

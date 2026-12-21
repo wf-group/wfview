@@ -79,10 +79,28 @@ client asked for, and converts the client's transmit audio back to the
 radio's format, exactly as for a USB sound device. No audio devices need to be
 set for a network radio.
 
+wfserver keeps the radio's network session open whether or not anyone is
+connected. If the radio drops it, or does not answer at start, wfserver tries
+again every 5 s, logs in again and asks for the audio stream again. A Kenwood
+drops a session that sends no commands (a TS-890 after about 21 s); clients
+poll constantly, and between clients wfserver sends a power status read
+(`PS;`) after 10 s without a command.
+
 Limits: the stream is mono, so both receivers of a dual-watch radio are not
 available separately (wfshare's `audioMix` has nothing to choose from).
-Network radios have been tried with Icom control only; Kenwood and Yaesu
-network radios, and network audio for all makes, are untested.
+Tried so far: Icom control, and a TS-890 over wfshare (control, scope and
+audio). Kenwood through the native server, Yaesu network radios, and Icom
+network audio are untested.
+
+Possible later: turn the radio's scope output off when the last client
+leaves. A client turns the scope on, but nothing turns it off when the client
+goes, so the radio keeps sending its scope to wfserver, which has no one to
+pass it to. On a local network that costs a little bandwidth and CPU, nothing
+more; it is untidy, not a fault. wfserver would need to know when the last
+client of any kind has left (native server or wfshare call), and then send
+the off form (Kenwood `DD00`; Icom and Yaesu each have their own). The next
+client turns the scope on again as it already does. Combine with the
+keepalive, which keeps the session itself open.
 
 ## wfshare audio
 

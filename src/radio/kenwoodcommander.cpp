@@ -277,6 +277,13 @@ void kenwoodCommander::lanConnected()
     qInfo() << QString("Connected to: %0:%1").arg(prefs.ipAddress).arg(prefs.controlLANPort);
     qInfo() << "Sending initial connection request";
     portConnected = true;
+    lastSentClock.start();
+    if (keepAliveTimer == nullptr) {
+        keepAliveTimer = new QTimer(this);
+        keepAliveTimer->setInterval(2500);
+        connect(keepAliveTimer, &QTimer::timeout, this, &kenwoodCommander::sendKeepAlive);
+    }
+    keepAliveTimer->start();
     if (reconnecting) {
         if (reconnectTimer != nullptr)
             reconnectTimer->stop();
@@ -295,6 +302,8 @@ void kenwoodCommander::lanDisconnected()
 {
     qInfo() << QString("Disconnected from: %0:%1").arg(prefs.ipAddress).arg(prefs.controlLANPort);
     portConnected=false;
+    if (keepAliveTimer != nullptr)
+        keepAliveTimer->stop();
 
     // The radio has dropped the session, so close the audio streams rather
     // than leaving them running against a dead connection.
@@ -327,6 +336,21 @@ void kenwoodCommander::startReconnecting()
     }
 }
 
+void kenwoodCommander::sendKeepAlive()
+{
+    if (!usingNativeLAN || port == nullptr || !portConnected || loginRequired)
+        return;
+    if (lastSentClock.isValid() && lastSentClock.elapsed() < keepAliveIdleMs)
+        return;
+    // Power status: a read every Kenwood answers, harmless to repeat.
+    const QByteArray keepAlive("PS;");
+    QMutexLocker locker(&serialMutex);
+    MCP_RADIO_TX(this, keepAlive);
+    if (port->write(keepAlive) != keepAlive.size())
+        qInfo(logSerial()) << "Error writing to port";
+    noteCommandsSent(keepAlive);
+}
+
 void kenwoodCommander::setNetworkAutoReconnect(bool enable)
 {
     autoReconnect = enable;
@@ -347,6 +371,8 @@ void kenwoodCommander::closeComm()
 {
     qInfo(logRig()) << "Closing rig comms";
     autoReconnect = false;
+    if (keepAliveTimer != nullptr)
+        keepAliveTimer->stop();
     if (reconnectTimer != nullptr)
         reconnectTimer->stop();
     stopRtpAudio();
@@ -922,6 +948,7 @@ uchar kenwoodCommander::networkScopeSetting() const
 
 void kenwoodCommander::noteCommandsSent(const QByteArray &data)
 {
+    lastSentClock.start();
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     for (const QByteArray &command : data.split(';')) {
         const QByteArray trimmed = command.trimmed();
