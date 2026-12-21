@@ -195,6 +195,7 @@ SOURCES += \
     src/audio/audiohandlerrtoutput.cpp \
     src/audio/audiohandlertciinput.cpp \
     src/audio/audiohandlertcioutput.cpp \
+    src/audio/audiohandlerradiostream.cpp \
     src/audio/resampler/resample.c \
     src/radio/icomcommander.cpp \
     src/radio/icomcivradiotransport.cpp \
@@ -260,6 +261,7 @@ HEADERS  += \
     include/audiohandlerrtoutput.h \
     include/audiohandlertciinput.h \
     include/audiohandlertcioutput.h \
+    include/audiohandlerradiostream.h \
     include/cachingqueue.h \
     include/commhandler.h \
     include/directradiotransport.h \

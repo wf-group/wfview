@@ -514,7 +514,7 @@ void kenwoodServer::readyRead(QTcpSocket* socket)
                 uchar vp = uchar(d.mid(4,1).toUShort());
                 foreach (RIGCONFIG* radio, config->rigs)
                 {
-                    if ((!memcmp(radio->guid, c->guid, GUIDLEN) || config->rigs.size()==1) && radio->rtp == nullptr && !config->lan)
+                    if ((!memcmp(radio->guid, c->guid, GUIDLEN) || config->rigs.size()==1) && radio->rtp == nullptr)
                     {
                         if (!c->isStreaming && vp)
                         {

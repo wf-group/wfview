@@ -573,6 +573,8 @@ QString Mcp::audioTypeName(int type)
         return QStringLiteral("PortAudio");
     case rtAudio:
         return QStringLiteral("RtAudio");
+    case radioStreamAudio:
+        return QStringLiteral("network radio stream");
     }
     return QString::number(type);
 }

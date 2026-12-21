@@ -757,7 +757,10 @@ struct commandErrorType{
     uchar bytes;
 };
 
-enum audioType {qtAudio,portAudio,rtAudio};
+// radioStreamAudio: a network radio's own audio stream, used by wfserver in
+// place of a sound device (audiohandlerradiostream.h). Never a user setting,
+// so normalizeAudioType() does not accept it.
+enum audioType {qtAudio,portAudio,rtAudio,radioStreamAudio};
 Q_DECLARE_METATYPE(audioType)
 
 inline audioType normalizeAudioType(int value)

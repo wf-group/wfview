@@ -356,6 +356,9 @@ void audioDevices::enumerate()
             delete audio;
             break;
         }
+        case radioStreamAudio:
+            // A network radio's stream: no devices to list.
+            break;
     }
     emit updated();
 

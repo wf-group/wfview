@@ -359,7 +359,7 @@ void icomServer::controlReceived()
             audioSetup setup;
             setup.resampleQuality = config->resampleQuality;
             foreach (RIGCONFIG* radio, config->rigs) {
-                if ((!memcmp(radio->guid, current->guid, GUIDLEN) || config->rigs.size()==1) && radio->txaudio == nullptr && !config->lan)
+                if ((!memcmp(radio->guid, current->guid, GUIDLEN) || config->rigs.size()==1) && radio->txaudio == nullptr)
                 {
                     radio->txAudioSetup.codec = current->txCodec;
                     radio->txAudioSetup.sampleRate=current->txSampleRate;
@@ -369,16 +369,10 @@ void icomServer::controlReceived()
                     outAudio.isinput = false;
 
 
-                    if (radio->txAudioSetup.type == qtAudio) {
-                        radio->txaudio = new audioHandlerQtOutput();
-                    }
-                    else if (radio->txAudioSetup.type == portAudio) {
-                        radio->txaudio = new audioHandlerPaOutput();
-                    }
-                    else if (radio->txAudioSetup.type == rtAudio) {
-                        radio->txaudio = new audioHandlerRtOutput();
-                    }
-                    else
+                    // A network radio's transmit stream when radio->lan
+                    // (radioStreamAudio), else the radio's sound device.
+                    radio->txaudio = newAudioHandler(radio->txAudioSetup.type, false);
+                    if (radio->txaudio == nullptr)
                     {
                         qCritical(logAudio()) << "Unsupported Transmit Audio Handler selected!";
                     }
@@ -410,7 +404,7 @@ void icomServer::controlReceived()
                         connect(this, SIGNAL(haveAudioData(audioPacket)), radio->txaudio, SLOT(incomingAudio(audioPacket)));
                     }
                 }
-                if ((!memcmp(radio->guid, current->guid, GUIDLEN) || config->rigs.size() == 1) && radio->rxaudio == nullptr && !config->lan)
+                if ((!memcmp(radio->guid, current->guid, GUIDLEN) || config->rigs.size() == 1) && radio->rxaudio == nullptr)
                 {
                     radio->rxAudioSetup.codec = current->rxCodec;
                     radio->rxAudioSetup.sampleRate=current->rxSampleRate;
@@ -418,16 +412,8 @@ void icomServer::controlReceived()
                     radio->rxAudioSetup.isinput = true;
                     memcpy(radio->rxAudioSetup.guid, radio->guid, GUIDLEN);
 
-                    if (radio->rxAudioSetup.type == qtAudio) {
-                        radio->rxaudio = new audioHandlerQtInput();
-                    }
-                    else if (radio->rxAudioSetup.type == portAudio) {
-                        radio->rxaudio = new audioHandlerPaInput();
-                    }
-                    else if (radio->rxAudioSetup.type == rtAudio) {
-                        radio->rxaudio = new audioHandlerRtInput();
-                    }
-                    else
+                    radio->rxaudio = newAudioHandler(radio->rxAudioSetup.type, true);
+                    if (radio->rxaudio == nullptr)
                     {
                         qCritical(logAudio()) << "Unsupported Receive Audio Handler selected!";
                     }

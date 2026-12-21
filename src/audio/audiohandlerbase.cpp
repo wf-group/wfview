@@ -188,7 +188,7 @@ bool audioHandlerBase::init(const audioSetup& setup)
     else if (setup.codec == 0x80)                        codec = codecType::ADPCM;
 
 #if (QT_VERSION < QT_VERSION_CHECK(6,0,0))
-    if (setup.port.isNull() && setup.portInt == -1) {
+    if (needsDevice() && setup.port.isNull() && setup.portInt == -1) {
         reportError("No audio device was found (install Qt Multimedia plugins?)");
         reportDeviceProblem(setup.name.isEmpty() && setup.configuredName.isEmpty()
                                 ? audioDeviceNotifier::DeviceBlank
@@ -198,7 +198,7 @@ bool audioHandlerBase::init(const audioSetup& setup)
     }
     deviceInfo = setup.port;
 #else
-    if (setup.port.isNull() && setup.port.description().isEmpty() && setup.portInt == -1) {
+    if (needsDevice() && setup.port.isNull() && setup.port.description().isEmpty() && setup.portInt == -1) {
         reportError("Audio device is NULL, check device selection in settings");
         reportDeviceProblem(setup.name.isEmpty() && setup.configuredName.isEmpty()
                                 ? audioDeviceNotifier::DeviceBlank

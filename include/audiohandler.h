@@ -46,9 +46,31 @@
 #include "audiohandlerpaoutput.h"
 #include "audiohandlertciinput.h"
 #include "audiohandlertcioutput.h"
+#include "audiohandlerradiostream.h"
 
 /* Audio converter class*/
 #include "audioconverter.h"
+
+// A handler for an audio system: input (capture) or output (playback).
+// Null for an audio system with no handler of that kind.
+inline audioHandlerBase *newAudioHandler(audioType type, bool input)
+{
+    switch (type) {
+    case qtAudio:
+        return input ? static_cast<audioHandlerBase *>(new audioHandlerQtInput())
+                     : static_cast<audioHandlerBase *>(new audioHandlerQtOutput());
+    case portAudio:
+        return input ? static_cast<audioHandlerBase *>(new audioHandlerPaInput())
+                     : static_cast<audioHandlerBase *>(new audioHandlerPaOutput());
+    case rtAudio:
+        return input ? static_cast<audioHandlerBase *>(new audioHandlerRtInput())
+                     : static_cast<audioHandlerBase *>(new audioHandlerRtOutput());
+    case radioStreamAudio:
+        return input ? static_cast<audioHandlerBase *>(new audioHandlerRadioStreamInput())
+                     : static_cast<audioHandlerBase *>(new audioHandlerRadioStreamOutput());
+    }
+    return nullptr;
+}
 
 
 #endif // AUDIOHANDLER_H

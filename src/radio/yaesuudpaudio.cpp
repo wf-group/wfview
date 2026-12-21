@@ -126,33 +126,28 @@ void yaesuUdpAudio::init()
         return;
     }
 
-    /* Setup RX Audio */
-    if (rxSetup.type == qtAudio) {
-        rxaudio = new audioHandlerQtOutput();
-    }
-    else if (rxSetup.type == portAudio) {
-        rxaudio = new audioHandlerPaOutput();
-    }
-    else if (rxSetup.type == rtAudio) {
-        rxaudio = new audioHandlerRtOutput();
-    }
-    else
-    {
-        qCritical(logAudio()) << "Unsupported Receive Audio Handler selected!" << rxSetup.type;
-        return;
-    }
+    /* Setup RX Audio. Without local playback (wfserver re-serving a network
+       radio) the received audio is only passed on through haveAudioData(). */
+    if (rxSetup.playLocally) {
+        rxaudio = newAudioHandler(rxSetup.type, false);
+        if (rxaudio == nullptr)
+        {
+            qCritical(logAudio()) << "Unsupported Receive Audio Handler selected!" << rxSetup.type;
+            return;
+        }
 
-    rxAudioThread = new QThread(this);
-    rxAudioThread->setObjectName("rxAudio()");
-    rxaudio->moveToThread(rxAudioThread);
-    rxAudioThread->start(QThread::TimeCriticalPriority);
-    connect(this, SIGNAL(setupRxAudio(audioSetup)), rxaudio, SLOT(init(audioSetup)));
-    connect(this, SIGNAL(haveAudioData(audioPacket)), rxaudio, SLOT(incomingAudio(audioPacket)));
-    //connect(this, SIGNAL(haveChangeLatency(quint16)), rxaudio, SLOT(changeLatency(quint16)));
-    connect(this, SIGNAL(haveSetVolume(quint8)), rxaudio, SLOT(setVolume(quint8)));
-    connect(rxaudio, SIGNAL(haveLevels(quint16,quint16,quint16,quint16,bool,bool)), this, SLOT(getRxLevels(quint16,quint16,quint16,quint16,bool,bool)));
-    connect(rxAudioThread, SIGNAL(finished()), rxaudio, SLOT(deleteLater()));
-    emit setupRxAudio(rxSetup);
+        rxAudioThread = new QThread(this);
+        rxAudioThread->setObjectName("rxAudio()");
+        rxaudio->moveToThread(rxAudioThread);
+        rxAudioThread->start(QThread::TimeCriticalPriority);
+        connect(this, SIGNAL(setupRxAudio(audioSetup)), rxaudio, SLOT(init(audioSetup)));
+        connect(this, SIGNAL(haveAudioData(audioPacket)), rxaudio, SLOT(incomingAudio(audioPacket)));
+        //connect(this, SIGNAL(haveChangeLatency(quint16)), rxaudio, SLOT(changeLatency(quint16)));
+        connect(this, SIGNAL(haveSetVolume(quint8)), rxaudio, SLOT(setVolume(quint8)));
+        connect(rxaudio, SIGNAL(haveLevels(quint16,quint16,quint16,quint16,bool,bool)), this, SLOT(getRxLevels(quint16,quint16,quint16,quint16,bool,bool)));
+        connect(rxAudioThread, SIGNAL(finished()), rxaudio, SLOT(deleteLater()));
+        emit setupRxAudio(rxSetup);
+    }
 
 
 
@@ -261,7 +256,9 @@ void yaesuUdpAudio::incomingUdp(void* buf, size_t bufLen)
                     tempAudio.seq = (quint32)seqPrefix << 16 | r->data.seqNum;
                     tempAudio.time = QTime::currentTime();
                     tempAudio.sent = 0;
-                    tempAudio.data = QByteArray::fromRawData((char *)r->data.pcmData,r->data.pcmDataLen);
+                    // A copy: the packet is passed to other threads, and the
+                    // receive buffer is reused.
+                    tempAudio.data = QByteArray((const char *)r->data.pcmData, r->data.pcmDataLen);
                     if (const int bpf = txAudioPacer::bytesPerFrame(rxSetup.codec))
                         rxClock.packet(int(tempAudio.data.size()) / bpf, rxSetup.sampleRate);
                     tempAudio.sampleRate = rxSetup.sampleRate;

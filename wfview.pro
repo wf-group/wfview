@@ -294,6 +294,7 @@ SOURCES += \
     src/audio/audiohandlerrtoutput.cpp \
     src/audio/audiohandlertciinput.cpp \
     src/audio/audiohandlertcioutput.cpp \
+    src/audio/audiohandlerradiostream.cpp \
     src/audio/plugins/dyson_compress.cpp \
     src/audio/plugins/mbeq.cpp \
     src/audio/plugins/noisegate.cpp \
@@ -399,6 +400,7 @@ HEADERS  += \
     include/audiohandlerrtoutput.h \
     include/audiohandlertciinput.h \
     include/audiohandlertcioutput.h \
+    include/audiohandlerradiostream.h \
     include/audiorouting.h \
     include/audiotaper.h \
     include/bytering.h \

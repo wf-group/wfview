@@ -215,6 +215,10 @@ private:
     void handleWfShareSessionMessage(const QByteArray &payload);
     void sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable);
     void sendWfShareHello();
+    void connectNetworkRadioAudio(RIGCONFIG *radio);
+    // The audio format wfserver asks a network radio for.
+    static constexpr quint8 networkRadioCodec = 0x04;        // LPCM 16-bit, 1 channel
+    static constexpr quint32 networkRadioSampleRate = 16000;
     RadioTransportChannel wfShareRigChannel() const;
     void sendWfShareRigData(const QByteArray &data);
     void sendWfShareScopeBlock(const QByteArray &block);

@@ -103,6 +103,8 @@ public slots:
 
 protected:
     virtual bool openDevice() noexcept = 0;
+    // False for a handler whose "device" is not a sound device.
+    virtual bool needsDevice() const { return true; }
 
     virtual void closeDevice() = 0;
     virtual QString role() const = 0;

@@ -1,6 +1,8 @@
 #include "servermain.h"
 
 #include "audiopacketcodec.h"
+#include "audiohandler.h"
+#include "lancodecs.h"
 #include "commhandler.h"
 #include "rigidentities.h"
 #include "logcategories.h"
@@ -269,19 +271,19 @@ void servermain::openRig()
                 udpPreferences lan = radio->lanPrefs;
                 lan.waterfallFormat = waterfallFormat;
 
-                // The radio's audio stream is opened (the radio expects it) but
-                // not played here. Passing it on to clients comes later.
+                // The radio's audio stream is opened but not played here: the
+                // servers and wfshare take it from radioAudioStream (see makeRig).
                 audioSetup rx = radio->rxAudioSetup;
                 rx.playLocally = false;
                 rx.isinput = false;
-                rx.codec = 0x04; // LPCM 16-bit, 1 channel
-                rx.sampleRate = 16000;
+                rx.codec = networkRadioCodec;
+                rx.sampleRate = networkRadioSampleRate;
                 rx.latency = 150;
                 memcpy(rx.guid, radio->guid, GUIDLEN);
                 audioSetup tx = radio->txAudioSetup;
                 tx.isinput = true;
-                tx.codec = 0x04;
-                tx.sampleRate = 16000;
+                tx.codec = networkRadioCodec;
+                tx.sampleRate = networkRadioSampleRate;
                 tx.latency = 150;
                 memcpy(tx.guid, radio->guid, GUIDLEN);
 
@@ -330,6 +332,10 @@ void servermain::makeRig()
             connect(radio->rigThread, SIGNAL(started()), radio->rig, SLOT(process()));
             connect(radio->rigThread, SIGNAL(finished()), radio->rig, SLOT(deleteLater()));
             radio->rigThread->start();
+            if (radio->lan) {
+                connectNetworkRadioAudio(radio);
+            }
+
             // Rig status and Errors:
             connect(radio->rig, SIGNAL(havePortError(errorType)), this, SLOT(receivePortError(errorType)));
             connect(radio->rig, SIGNAL(haveStatusUpdate(networkStatus)), this, SLOT(receiveStatusUpdate(networkStatus)));
@@ -484,10 +490,43 @@ void servermain::receiveRigCaps(rigCapabilities* rigCaps)
             radio->rigCaps = rigCaps;
             // Added so that server receives rig capabilities.
             //emit sendRigCaps(rigCaps);
+
+            // A network Kenwood sends audio only once asked (wfview's
+            // MainController does the same for its own connection).
+            if (radio->lan && rigCaps->commands.contains(funcVOIP)) {
+                const uchar mode = kenwoodVoipModeForCodec(networkRadioCodec);
+                qInfo(logSystem()) << "Asking the network radio for its audio stream, VOIP mode" << mode;
+                rigCommander *rig = radio->rig;
+                QMetaObject::invokeMethod(rig, [rig, mode]() {
+                    rig->receiveCommand(funcVOIP, QVariant::fromValue<uchar>(mode), 0);
+                }, Qt::QueuedConnection);
+            }
+
             ensureWfShareRxAudio(radio);
         }
     }
     return;
+}
+
+void servermain::connectNetworkRadioAudio(RIGCONFIG *radio)
+{
+    // The servers and wfshare open the radio's audio with radioStreamAudio
+    // handlers, which talk to the radio through radioAudioStream.
+    memcpy(radio->rxAudioSetup.guid, radio->guid, GUIDLEN);
+    memcpy(radio->txAudioSetup.guid, radio->guid, GUIDLEN);
+    radioAudioStream *stream = radioAudioStream::instance();
+    stream->setFormat(radio->guid, networkRadioCodec, networkRadioSampleRate);
+
+    const QByteArray guid = radioAudioStream::key(radio->guid);
+    rigCommander *rig = radio->rig;
+    connect(rig, &rigCommander::haveAudioData, stream, [stream, guid](const audioPacket &packet) {
+        stream->publishReceived(reinterpret_cast<const quint8 *>(guid.constData()), packet);
+    }, Qt::DirectConnection);
+    connect(stream, &radioAudioStream::transmit, rig, [rig, guid](const QByteArray &to, const audioPacket &packet) {
+        if (to == guid) {
+            rig->receiveTxAudioData(packet);
+        }
+    });
 }
 
 void servermain::receivePortError(errorType err)
@@ -583,7 +622,6 @@ void servermain::setServerToPrefs()
         {
 
             if (radio->rig != Q_NULLPTR) {
-                connect(radio->rig, SIGNAL(haveAudioData(audioPacket)), server, SLOT(receiveAudioData(audioPacket)));
                 connect(radio->rig, SIGNAL(haveDataForServer(QByteArray)), server, SLOT(dataForServer(QByteArray)));
                 connect(radio->rig, SIGNAL(haveScopeDataForServer(QByteArray)), server, SLOT(receiveScopeData(QByteArray)));
                 connect(server, SIGNAL(haveDataFromServer(QByteArray)), radio->rig, SLOT(dataFromServer(QByteArray)));
@@ -651,7 +689,7 @@ void servermain::setServerToPrefs()
 
 void servermain::ensureNativeServerRxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate)
 {
-    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR || radio->lan) {
+    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR) {
         return;
     }
 
@@ -686,13 +724,8 @@ void servermain::ensureNativeServerRxAudio(RIGCONFIG *radio, quint8 codec, quint
     }
 
     if (radio->rxaudio == Q_NULLPTR) {
-        if (radio->rxAudioSetup.type == qtAudio) {
-            radio->rxaudio = new audioHandlerQtInput();
-        } else if (radio->rxAudioSetup.type == portAudio) {
-            radio->rxaudio = new audioHandlerPaInput();
-        } else if (radio->rxAudioSetup.type == rtAudio) {
-            radio->rxaudio = new audioHandlerRtInput();
-        } else {
+        radio->rxaudio = newAudioHandler(radio->rxAudioSetup.type, true);
+        if (radio->rxaudio == Q_NULLPTR) {
             qCritical(logAudio()) << "Unsupported native server receive audio handler selected" << radio->rxAudioSetup.type;
             return;
         }
@@ -733,7 +766,7 @@ void servermain::stopNativeServerRxAudio(RIGCONFIG *radio)
 
 void servermain::ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint32 sampleRate)
 {
-    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR || radio->lan) {
+    if (!serverConfig.enabled || prefs.manufacturer != manufYaesu || radio == Q_NULLPTR) {
         return;
     }
 
@@ -766,13 +799,8 @@ void servermain::ensureNativeServerTxAudio(RIGCONFIG *radio, quint8 codec, quint
                       << "codec" << radio->txAudioSetup.codec
                       << "sampleRate" << radio->txAudioSetup.sampleRate;
 
-    if (radio->txAudioSetup.type == qtAudio) {
-        radio->txaudio = new audioHandlerQtOutput();
-    } else if (radio->txAudioSetup.type == portAudio) {
-        radio->txaudio = new audioHandlerPaOutput();
-    } else if (radio->txAudioSetup.type == rtAudio) {
-        radio->txaudio = new audioHandlerRtOutput();
-    } else {
+    radio->txaudio = newAudioHandler(radio->txAudioSetup.type, false);
+    if (radio->txaudio == Q_NULLPTR) {
         qCritical(logAudio()) << "Unsupported native server transmit audio handler selected" << radio->txAudioSetup.type;
         return;
     }
@@ -811,10 +839,6 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
     if ((!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) || radio == Q_NULLPTR) {
         return;
     }
-    // A network radio's audio comes from the radio connection, not a local device.
-    if (radio->lan) {
-        return;
-    }
 
     quint8 codec = 0;
     quint32 sampleRate = 0;
@@ -841,13 +865,8 @@ void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
                           << "codec" << radio->rxAudioSetup.codec
                           << "sampleRate" << radio->rxAudioSetup.sampleRate;
 
-        if (radio->rxAudioSetup.type == qtAudio) {
-            radio->rxaudio = new audioHandlerQtInput();
-        } else if (radio->rxAudioSetup.type == portAudio) {
-            radio->rxaudio = new audioHandlerPaInput();
-        } else if (radio->rxAudioSetup.type == rtAudio) {
-            radio->rxaudio = new audioHandlerRtInput();
-        } else {
+        radio->rxaudio = newAudioHandler(radio->rxAudioSetup.type, true);
+        if (radio->rxaudio == Q_NULLPTR) {
             qCritical(logAudio()) << "Unsupported wfshare receive audio handler selected" << radio->rxAudioSetup.type;
             return;
         }
@@ -954,9 +973,6 @@ void servermain::ensureWfShareTxAudio(RIGCONFIG *radio)
     if ((!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) || radio == Q_NULLPTR) {
         return;
     }
-    if (radio->lan) {
-        return;
-    }
 
     if (radio->rigCaps == Q_NULLPTR || !radio->rigCaps->hasTransmit) {
         return;
@@ -983,13 +999,8 @@ void servermain::ensureWfShareTxAudio(RIGCONFIG *radio)
                       << "codec" << radio->txAudioSetup.codec
                       << "sampleRate" << radio->txAudioSetup.sampleRate;
 
-    if (radio->txAudioSetup.type == qtAudio) {
-        radio->txaudio = new audioHandlerQtOutput();
-    } else if (radio->txAudioSetup.type == portAudio) {
-        radio->txaudio = new audioHandlerPaOutput();
-    } else if (radio->txAudioSetup.type == rtAudio) {
-        radio->txaudio = new audioHandlerRtOutput();
-    } else {
+    radio->txaudio = newAudioHandler(radio->txAudioSetup.type, false);
+    if (radio->txaudio == Q_NULLPTR) {
         qCritical(logAudio()) << "Unsupported wfshare transmit audio handler selected" << radio->txAudioSetup.type;
         return;
     }
@@ -1027,10 +1038,6 @@ void servermain::startWfShareStation()
 
     if (!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) {
         return;
-    }
-
-    if (serverConfig.lan) {
-        qInfo(logSystem()) << "wfshare: the radio is network-connected; control and scope are relayed, audio is not yet";
     }
 
     wfShareStation = new IaxClientSession(this);
@@ -1226,7 +1233,7 @@ void servermain::applyWfShareRxMix()
     // Changed on the running input, so the call's audio does not stop. A
     // mono radio is unaffected.
     for (RIGCONFIG *radio : serverConfig.rigs) {
-        if (radio == Q_NULLPTR || radio->lan || radio->rxaudio == Q_NULLPTR) {
+        if (radio == Q_NULLPTR || radio->rxaudio == Q_NULLPTR) {
             continue;
         }
         radio->rxAudioSetup.stereoToMono = wfShareRxMix;
@@ -1489,6 +1496,9 @@ void servermain::loadSettings()
         const QString connection = settings->value("Connection", "serial").toString().trimmed().toLower();
         tempPrefs->lan = connection == QLatin1String("lan");
         if (tempPrefs->lan) {
+            // No sound device: the radio's audio arrives over the network.
+            tempPrefs->rxAudioSetup.type = radioStreamAudio;
+            tempPrefs->txAudioSetup.type = radioStreamAudio;
             udpPreferences &lan = tempPrefs->lanPrefs;
             lan = udpDefPrefs;
             lan.ipAddress = settings->value("LanAddress", QString()).toString().trimmed();
@@ -1680,6 +1690,12 @@ void servermain::updateAudioDevices()
 
     for (RIGCONFIG* rig : serverConfig.rigs)
     {
+        if (rig->lan) {
+            // Its audio is the radio's network stream, not a sound device.
+            rig->rxAudioSetup.name = QStringLiteral("network radio stream");
+            rig->txAudioSetup.name = QStringLiteral("network radio stream");
+            continue;
+        }
         qDebug(logAudio()) << "Rig" << rig->rigName << "configured rxAudio device:" << rig->rxAudioSetup.name;
         qDebug(logAudio()) << "Rig" << rig->rigName << "configured txAudio device:" << rig->txAudioSetup.name;
 

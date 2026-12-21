@@ -73,20 +73,15 @@ void rtpAudio::init()
         qInfo(logUdp()) << "RTP Stream bound to local port:" << udp->localPort() << " remote port:" << port;
     }
 
-    if (enableOut)
+    // Without local playback the received audio is only passed on through
+    // haveAudioData() (wfserver re-serving a network radio).
+    if (enableOut && outSetup.playLocally)
     {
-        if (outSetup.type == qtAudio) {
-            outaudio = new audioHandlerQtOutput();
-        }
-        else if (outSetup.type == portAudio) {
-            outaudio = new audioHandlerPaOutput();
-        }
-        else if (outSetup.type == rtAudio) {
-            outaudio = new audioHandlerRtOutput();
-        }
-        else
+        outaudio = newAudioHandler(outSetup.type, false);
+        if (outaudio == nullptr)
         {
             qCritical(logAudio()) << "Unsupported Receive Audio Handler selected!";
+            return;
         }
 
         outAudioThread = new QThread(this);
@@ -109,18 +104,11 @@ void rtpAudio::init()
     }
 
     if (enableIn && localInputEnabled) {
-        if (inSetup.type == qtAudio) {
-            inaudio = new audioHandlerQtInput();
-        }
-        else if (inSetup.type == portAudio) {
-            inaudio = new audioHandlerPaInput();
-        }
-        else if (inSetup.type == rtAudio) {
-            inaudio = new audioHandlerRtInput();
-        }
-        else
+        inaudio = newAudioHandler(inSetup.type, true);
+        if (inaudio == nullptr)
         {
             qCritical(logAudio()) << "Unsupported Transmit Audio Handler selected!";
+            return;
         }
 
         inAudioThread = new QThread(this);

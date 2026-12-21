@@ -66,13 +66,20 @@ or set these per radio under `[Radios]`:
 or CAT (Yaesu) port; `LanScopePort` is used by Yaesu only. Mixing network and
 serial radios in one wfserver is not supported.
 
-Current limits: control and scope data are passed on. Audio support is
-incomplete. wfserver's local audio devices are not used for a network radio,
-and the radio's audio is not played on the server. wfshare does not pass the
-audio on yet. Native wfview clients of an Icom server get the radio's receive
-audio as wfserver receives it (16-bit PCM, 1 channel, 16 kHz), so it is only
-right when the client asks for that format; transmit audio from clients is not
-sent to the radio. Network radios have only been tried with Icom so far.
+Control, scope and audio are passed on, to native wfview clients and to
+wfshare. wfserver asks the radio for 16-bit PCM, 1 channel, 16 kHz audio
+(for a Kenwood, VOIP mode 1, asked for once the radio is identified), and
+plays nothing on the server. Its servers and wfshare treat that stream as the
+radio's sound device (audio type `radioStreamAudio`,
+`include/audiohandlerradiostream.h`): each converts it to the format its
+client asked for, and converts the client's transmit audio back to the
+radio's format, exactly as for a USB sound device. No audio devices need to be
+set for a network radio.
+
+Limits: the stream is mono, so both receivers of a dual-watch radio are not
+available separately (wfshare's `audioMix` has nothing to choose from).
+Network radios have been tried with Icom control only; Kenwood and Yaesu
+network radios, and network audio for all makes, are untested.
 
 ## wfshare audio
 
