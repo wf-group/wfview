@@ -1217,9 +1217,11 @@ void servermain::sendWfShareRigData(const QByteArray &data)
         if (commands.isEmpty()) {
             return;
         }
-        // A network Kenwood sends each scope sweep whole (##DD2, ##DD3), many
-        // times a second. Those go on the scope channel, paced, so they never
+        // A network Kenwood sends each scope sweep whole (##DD2, ##DD3). Those
+        // go on the scope channel, which is not retransmitted, so they never
         // hold up replies; serial DD2 chunks must all arrive, so they stay.
+        // Not paced: like Icom's scope frames, the radio's own rate (DD0,
+        // chosen by the client) sets the speed. A sweep is about 1.3 KB.
         if (!commands.contains("##DD")) {
             send(RadioTransportChannel::Cat, commands);
             return;
@@ -1230,9 +1232,7 @@ void servermain::sendWfShareRigData(const QByteArray &data)
             if (trimmed.isEmpty()) {
                 continue;
             }
-            if (trimmed.startsWith("##DD2")) {
-                sendWfShareScopeBlock(trimmed + ';');
-            } else if (trimmed.startsWith("##DD3")) {
+            if (trimmed.startsWith("##DD2") || trimmed.startsWith("##DD3")) {
                 send(RadioTransportChannel::Scope, trimmed + ';');
             } else {
                 replies.append(command + ';');

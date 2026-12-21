@@ -299,6 +299,132 @@ connections. The commander asks the transport to send CAT/CI-V/audio/scope
 data, and the selected transport decides whether that means local TCP/UDP or a
 wfshare relay frame through Asterisk.
 
+## Informing clients of server-side connection method
+
+A server (wfserver, or wfview with its server on) can reach its radio over a
+serial port (USB or RS-232) or over the radio's own network port. A client
+connects to the server over one of two connection types: a native server
+(Icom, Kenwood or Yaesu protocol, as if to the radio's own network port) or a
+wfshare call. This section records where the server's radio connection makes
+a difference to the client, and where that difference is handled.
+
+### Why the client may need to know
+
+Most radio commands are the same over serial and network, but a few are not,
+and the radio refuses the wrong form:
+
+- Settings that name the connection. A Kenwood's scope output (`DD0`) takes
+  `1`-`3` (network, high/mid/low rate) or `4`/`5` (USB/serial). A TS-890 on
+  its network port answers `DD05` with `?;`.
+- Data that arrives in a different shape. A Kenwood on its network port sends
+  each scope sweep whole (`##DD2`, `##DD3`); over serial it sends chunks
+  (`DD2`) plus a range command (`DD4`).
+- Session commands that exist only on the network port: login (`##CN`,
+  `##ID`), the audio stream (`##VP`). The server handles these itself.
+
+Two places can deal with a difference: the server translates, or the client
+sends the right form to begin with. The client can only do that if it knows
+how the server reaches the radio. Knowing would also let the interface say
+so (for example "radio on USB at the server") or hide what that connection
+cannot do.
+
+### How each connection type can tell the client
+
+**wfshare** (implemented): the station's `hello` carries `radioLink`
+(`serial`, `lan`, `wifi` or `wan`; see Session messages). The client takes it
+as its own connection type and sends commands as if connected to the radio
+that way. The station passes commands through unchanged. A station that
+sends no `radioLink` is treated as serial. The station still decides how the
+radio's data is carried (whole scope sweeps go on the paced scope channel);
+that is about the call's bandwidth, not about commands.
+
+**Native servers** (not implemented): the client speaks the radio's own
+network protocol and believes it is connected to a radio on its network port.
+There is no field for the server's radio connection, so today the server
+translates. Options considered:
+
+- Translate in the server (current, recommended baseline). The server
+  emulates a radio on its network port; translating is part of that. It is
+  also the only option that works for software other than wfview, should any
+  connect to wfserver as if to a radio. Keep the translations in one shared
+  helper (for example `kenwoodCommandForLink(command, fromLink, toLink)`), so
+  a new difference is added in one table.
+- A wfview-only query command, for when a client really needs to know. For
+  Kenwood, something like `##WFINFO;` answered by `##WFINFO1,serial;`
+  (version, link, flags), keeping `##WF` for later wfview-only commands. The
+  client asks once after login; `kenwoodServer` drops `##` commands it does
+  not know, so with no answer the client carries on as now. Ask, never push:
+  an unasked line confuses older clients and other software. Before
+  building, check what a real TS-890 does with an unknown `##` command; if it
+  is anything worse than `?;` or silence, ask only once the client knows it
+  is talking to wfserver.
+- Carrying it in the RTP audio (rejected). Audio is optional and starts
+  only on request, the packets are UDP and can be lost, and extra header
+  data looks malformed to anything else listening. Information about the
+  control connection belongs on the control connection.
+
+### By radio make
+
+**Icom**
+
+- Commands: CI-V is the same over serial and network. No translation.
+- Scope: over serial the radio sends each sweep in division frames
+  (`27 00 00`). `WaterfallFormat` sets whether the server's serial handler
+  combines them into one frame ("combined format, network-style", the
+  default for a network radio in `wfserver --setup`); wfserver always uses
+  combined for Icom. The client's scope assembler accepts either.
+- Native server: nothing to tell the client. The capability packet's
+  `conntype` (`radio_cap_packet`, offset 0x50) says whether the radio has
+  Wi-Fi or Ethernet (`0x0707` / `0x073f`), not how the server reaches it, and
+  wfview clients do not read it.
+- wfshare: CI-V passes through; scope frames go on the scope channel.
+  `radioLink` is sent but Icom clients do not need it.
+
+**Kenwood**
+
+- Commands that differ: scope output `DD0` (`1`-`3` network, `4`/`5`
+  serial; `4` when auto-information is on), filter/audio scope `DD1` (`1`
+  network, `2` serial), scope data (`##DD2`/`##DD3` whole on the network;
+  `DD2` chunks with `DD4` over serial). Network-only: `##CN`, `##ID`
+  (login, including whether the user is an administrator), `##VP` (audio).
+- Native server (`kenwoodServer::translateNetworkCommandForRig` and
+  `translateRigDataForClient`): for a serial radio it rewrites `DD01`-`DD03`
+  to `DD04` and `DD11` to `DD12`, strips `##` from `##DD2`/`##DD3`
+  requests, and rebuilds the radio's serial scope chunks into `##DD2`/`##DD3`
+  for the client. For a network radio it passes them through. It answers the
+  login and runs the audio itself, and drops other `##` commands.
+- wfshare: the client acts as if on serial, or as `radioLink` says. With
+  `lan`, it asks for `DD01` and reads `##DD2` sweeps, which the station sends
+  on the paced scope channel. The station's commander handles the radio's
+  login, `##VP` audio request and reconnects.
+
+**Yaesu**
+
+- Commands: CAT is the same over serial and network.
+- Scope: over serial it comes from the radio's scope (SPI) interface, over
+  the network from the radio's scope UDP port; both give the same binary
+  block, which the server passes to clients unchanged
+  (`haveScopeDataForServer`).
+- `yaesuCommander` has the same connection-dependent scope on/off code as
+  Kenwood, but no Yaesu rig file defines that command, so it never runs.
+- Native server (`yaesuServer`): no translation needed today.
+- wfshare: CAT passes through; scope blocks go on the scope channel, paced.
+  The client takes `radioLink` as its connection type; nothing uses it yet.
+  Untested with a Yaesu.
+
+### Summary
+
+| Radio | Differs by connection | Native server | wfshare |
+|---|---|---|---|
+| Icom | scope framing only (handled at the server) | nothing to tell | nothing needed |
+| Kenwood | scope output and data, login, audio | server translates | client adapts to `radioLink` |
+| Yaesu | transport only | nothing to tell | `radioLink` sent, unused |
+
+Suggested next steps, if this comes up again: move `kenwoodServer`'s
+translations into a shared table (a refactor, no change in behaviour); add a
+query such as `##WFINFO` only when a client needs to know, after checking how
+a real TS-890 answers an unknown `##` command.
+
 ## Implementation Stages
 
 1. Add direct transport adapters that wrap the current `QTcpSocket` and
