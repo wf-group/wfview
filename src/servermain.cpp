@@ -1508,6 +1508,9 @@ void servermain::loadSettings()
             lan.scopeLANPort = quint16(settings->value("LanScopePort", udpDefPrefs.scopeLANPort).toUInt());
             lan.username = settings->value("LanUsername", QString()).toString();
             lan.password = settings->value("LanPassword", QString()).toString();
+            // Kenwood: whether LanUsername is an administrator on the radio.
+            // The login says which, and the radio refuses a wrong claim.
+            lan.adminLogin = settings->value("LanAdminLogin", false).toBool();
             lan.connectionType = normalizeConnectionType(
                 settings->value("LanConnectionType", int(udpDefPrefs.connectionType)).toInt());
             if (lan.ipAddress.isEmpty()) {

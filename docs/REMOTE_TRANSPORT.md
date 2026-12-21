@@ -60,9 +60,12 @@ or set these per radio under `[Radios]`:
 1\LanScopePort=50004
 1\LanUsername=radiouser
 1\LanPassword=radiopassword
+1\LanAdminLogin=false
 ```
 
-`Connection` defaults to `serial`. `LanSerialPort` is the radio's CI-V (Icom)
+`LanAdminLogin` (Kenwood only, default `false`) says whether `LanUsername` is
+an administrator account on the radio (KNS settings); the login has to say
+which, and the radio refuses a wrong claim. `Connection` defaults to `serial`. `LanSerialPort` is the radio's CI-V (Icom)
 or CAT (Yaesu) port; `LanScopePort` is used by Yaesu only. Mixing network and
 serial radios in one wfserver is not supported.
 

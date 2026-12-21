@@ -461,6 +461,7 @@ int run(const QString& settingsFile)
     const QVariant existingLanScopePort = existing->value("LanScopePort");
     const QString existingLanUsername = existing->value("LanUsername", QString()).toString();
     const QString existingLanPassword = existing->value("LanPassword", QString()).toString();
+    const bool existingLanAdmin = existing->value("LanAdminLogin", false).toBool();
     existing->endArray();
     Q_UNUSED(existingNumRadios)
     existing->beginGroup("Server");
@@ -513,6 +514,7 @@ int run(const QString& settingsFile)
     int lanScopePort = lanPortDefault(existingLanScopePort, defaultScopePort(manufacturer));
     QString lanUsername = replaceAll ? QString() : existingLanUsername;
     QString lanPassword = replaceAll ? QString() : existingLanPassword;
+    bool lanAdmin = replaceAll ? false : existingLanAdmin;
     if (lanRadio) {
         std::cout << "\nNetwork radio connection (the radio's own network settings):\n";
         while (true) {
@@ -542,7 +544,10 @@ int run(const QString& settingsFile)
             std::cout << "Value required.\n";
             lanPassword = promptConstrained("Radio network password: ", 64, false);
         }
-        std::cout << "Note: audio support for network radios is incomplete (control and scope work).\n";
+        if (manufacturer == manufKenwood) {
+            // The login names the account type; the radio refuses a wrong one.
+            lanAdmin = promptYesNo("Is this user an administrator on the radio (KNS admin account)?", lanAdmin);
+        }
     }
 
     QString serialPort = replaceAll ? QStringLiteral("auto") : existingSerialPort;
@@ -764,8 +769,14 @@ int run(const QString& settingsFile)
     // --- Waterfall format ---
     std::cout << "\nWaterfall format:\n";
     std::cout << "  [0] chunk format, serial-style\n";
-    std::cout << "  [1] combined format, network-style\n";
+    std::cout << "  [1] combined format, network-style"
+              << (lanRadio ? " (recommended for a network radio)" : "") << "\n";
+    // A network radio defaults to the network-style format when its network
+    // connection is new; a choice already made for it is kept.
     int waterfallFormat = replaceAll ? 0 : existingWaterfallFormat;
+    if (lanRadio && (replaceAll || !existingLan)) {
+        waterfallFormat = 1;
+    }
     while (true) {
         QString s = prompt(QString("Enter selection [%1]: ").arg(waterfallFormat));
         if (s.isEmpty()) { break; }
@@ -895,6 +906,9 @@ int run(const QString& settingsFile)
             std::cout << "  LanScopePort     = " << lanScopePort << "\n";
         }
         std::cout << "  LanUsername      = " << lanUsername.toStdString() << "\n";
+        if (manufacturer == manufKenwood) {
+            std::cout << "  LanAdminLogin    = " << (lanAdmin ? "true" : "false") << "\n";
+        }
     }
     std::cout << "  SerialPortRadio  = " << serialPort.toStdString() << "\n";
     std::cout << "  SerialPortBaud   = " << baud << "\n";
@@ -982,6 +996,7 @@ int run(const QString& settingsFile)
             s->setValue(prefix + "LanScopePort", lanScopePort);
             s->setValue(prefix + "LanUsername", lanUsername);
             s->setValue(prefix + "LanPassword", lanPassword);
+            s->setValue(prefix + "LanAdminLogin", lanAdmin);
         }
     };
 
