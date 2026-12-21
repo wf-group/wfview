@@ -1353,8 +1353,11 @@ QSGNode *SpectrumItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
         root->appendChildNode(root->frequencyLine);
         root->appendChildNode(root->txLine);
         root->appendChildNode(root->bandShapes);
-        root->appendChildNode(root->axisNode);
-        root->appendChildNode(root->gridLabels);
+        // axisNode and gridLabels join the tree (just before dynamicRoot)
+        // when they first get a texture: Qt's renderer crashes on a texture
+        // node without one. Scope data that arrives before its frequency
+        // range is known (start == end) draws no axis, so this can last
+        // several frames.
 
         root->appendChildNode(root->dynamicRoot);
     }
@@ -1443,6 +1446,8 @@ QSGNode *SpectrumItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
             root->gridLabelTexture = tex;
             root->gridLabels->setTexture(tex);
             root->gridLabels->setOwnsTexture(false);
+            if (root->gridLabels->parent() == nullptr)
+                root->insertChildNodeBefore(root->gridLabels, root->dynamicRoot);
             root->gridLabels->setRect(0, 0, imgW, imgH);
             root->gridLabelKey = key;
         }
@@ -1685,6 +1690,8 @@ QSGNode *SpectrumItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
             root->axisTexture = tex;
             root->axisNode->setTexture(tex);
             root->axisNode->setOwnsTexture(false);
+            if (root->axisNode->parent() == nullptr)
+                root->insertChildNodeBefore(root->axisNode, root->dynamicRoot);
 
             // Position axis under the plot, full width
             root->axisNode->setRect(0, plotH, w, axisH);

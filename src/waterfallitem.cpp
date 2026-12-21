@@ -321,8 +321,9 @@ QSGNode *WaterfallItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
         root = new WaterfallRootNode;
         root->topNode    = new QSGSimpleTextureNode;
         root->bottomNode = new QSGSimpleTextureNode;
-        root->appendChildNode(root->topNode);
-        root->appendChildNode(root->bottomNode);
+        // Added to the tree with their first texture, below: Qt's renderer
+        // crashes on a texture node without one, and frames before the first
+        // scope line (or without a window) return before a texture exists.
 
         root->topNode->setOwnsTexture(false);
         root->bottomNode->setOwnsTexture(false);
@@ -358,6 +359,10 @@ QSGNode *WaterfallItem::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
         // 2) Point nodes at the new texture (non-null)
         root->topNode->setTexture(newTex);
         root->bottomNode->setTexture(newTex);
+        if (root->topNode->parent() == nullptr) {
+            root->appendChildNode(root->topNode);
+            root->appendChildNode(root->bottomNode);
+        }
 
         // 3) Now it’s safe to delete the old texture
         delete root->tex;

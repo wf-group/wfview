@@ -52,6 +52,14 @@ public:
 
     ~SpectrumRootNode() override
     {
+        // The texture nodes join the tree only once they have a texture;
+        // until then they are not children, so delete them here.
+        if (axisNode != nullptr && axisNode->parent() == nullptr)
+            delete axisNode;
+        axisNode = nullptr;
+        if (gridLabels != nullptr && gridLabels->parent() == nullptr)
+            delete gridLabels;
+        gridLabels = nullptr;
         delete axisTexture;
         axisTexture = nullptr;
         delete gridLabelTexture;

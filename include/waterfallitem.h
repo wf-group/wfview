@@ -29,6 +29,11 @@ public:
     QSize texSize;
 
     ~WaterfallRootNode() override {
+        // The texture nodes join the tree only once they have a texture.
+        if (topNode != nullptr && topNode->parent() == nullptr)
+            delete topNode;
+        if (bottomNode != nullptr && bottomNode->parent() == nullptr)
+            delete bottomNode;
         delete tex;
         tex = nullptr;
     }
