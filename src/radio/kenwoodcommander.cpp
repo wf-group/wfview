@@ -1113,6 +1113,9 @@ void kenwoodCommander::parseData(QByteArray data)
         uchar receiver = 0; // Used for Dual/RX
         cmdFull = d; // save the complete cmd for debug later.
 
+        // Each command is looked up afresh: one that matches nothing must not
+        // be handled as the previous one (often a scope sweep).
+        func = funcNone;
         int count = 0;
         for (int i=d.length();i>0;i--)
         {
@@ -1819,6 +1822,16 @@ void kenwoodCommander::receiveCommand(funcs func, QVariant value, uchar receiver
     {
         qInfo() << "Command received before login, requeing";
         queue->add(priorityHigh,queueItem(func,value,false,receiver));
+        return;
+    }
+
+    // The network session's own commands (login, audio stream) mean nothing
+    // over serial, and through a wfshare station they would reach the
+    // station's radio and change the audio it streams to the station.
+    if (!usingNativeLAN && (func == funcVOIP || func == funcLogin || func == funcConnectionRequest))
+    {
+        qDebug(logRig()) << "Not sending" << funcString[func] << "- not a network connection to the radio";
+        queue->del(func, receiver);
         return;
     }
 
