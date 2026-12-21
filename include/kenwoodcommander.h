@@ -32,6 +32,7 @@ public slots:
 
     void lanConnected();
     void lanDisconnected();
+    void setNetworkAutoReconnect(bool enable) override;
 
     void closeComm() override;
     void setPTTType(pttType_t) override;
@@ -117,6 +118,14 @@ private:
 
     scopeData currentScope;
     bool loginRequired = false;
+    // Reconnecting after the radio dropped the session (wfserver only).
+    bool autoReconnect = false;
+    bool reconnecting = false;
+    QTimer *reconnectTimer = nullptr;
+    int lastVoipMode = -1;          // resent after a reconnect's login
+    bool clientDataDropLogged = false;
+    void startReconnecting();
+    uchar networkScopeSetting() const;
     bool audioStarted = false;
 
     bool network = false;

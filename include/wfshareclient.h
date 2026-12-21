@@ -63,6 +63,9 @@ public:
 
 signals:
     void callConnected();
+    // How the station reaches its radio, from its hello. Not sent by a
+    // station that does not say; the client then keeps treating it as serial.
+    void stationRadioLink(connectionType_t type);
     void rigDataReceived(RadioTransportChannel channel, QByteArray data);
     void errorOccurred(QString message);
     void statusUpdate(networkStatus status);

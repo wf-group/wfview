@@ -1,8 +1,11 @@
 #include "kenwoodcommander.h"
 #ifdef WFSHARE_SUPPORT
 #include "wfshareclient.h"
+#include "wfshareprotocol.h"
 #endif
 #include <QDebug>
+#include <QTcpSocket>
+#include <QTimer>
 
 #include "rigidentities.h"
 #include "lancodecs.h"
@@ -134,6 +137,17 @@ void kenwoodCommander::networkCommSetup(QHash<quint16,rigInfo> rigList, quint16 
 
     // Run setup common to all rig types    
     commonSetup();
+
+    // Opening the socket is not reaching the radio: nothing is sent until it
+    // answers (lanConnected), rather than written to an unconnected socket.
+    portConnected = false;
+    // A radio that is off or unreachable never connects, so it never reports
+    // a disconnect: retry on a failed attempt as well (wfserver only).
+    connect(qobject_cast<QTcpSocket*>(port), &QAbstractSocket::errorOccurred, this, [this]() {
+        auto *socket = qobject_cast<QTcpSocket*>(port);
+        if (socket != nullptr && socket->state() == QAbstractSocket::UnconnectedState)
+            startReconnecting();
+    });
 }
 
 void kenwoodCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigCivAddr, QString host,
@@ -166,6 +180,13 @@ void kenwoodCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 
     WfShareClient *client = createWfShareClient(RadioTransportChannel::Cat, rxSetup);
     WfShareRigPort *rigPort = new WfShareRigPort(client, this);
     port = rigPort;
+    // Commands that differ by connection (the scope output, today) follow the
+    // station's own connection to its radio, as if this were that connection.
+    connect(client, &WfShareClient::stationRadioLink, this, [this](connectionType_t link) {
+        qInfo(logRig()).noquote() << "wfshare station reaches its radio over"
+                                  << wfShareProtocol::radioLinkName(link) << "- sending commands to suit";
+        connType = link;
+    });
     connect(client, &WfShareClient::rigDataReceived, rigPort, &WfShareRigPort::receive);
     // commonSetup opens the port and starts the queue once the call is up.
     connect(client, &WfShareClient::callConnected, this, [this]() {
@@ -255,6 +276,12 @@ void kenwoodCommander::lanConnected()
 {
     qInfo() << QString("Connected to: %0:%1").arg(prefs.ipAddress).arg(prefs.controlLANPort);
     qInfo() << "Sending initial connection request";
+    portConnected = true;
+    if (reconnecting) {
+        if (reconnectTimer != nullptr)
+            reconnectTimer->stop();
+        startRtpAudio(false);   // stopped when the session dropped
+    }
     loginRequired=true;
     pendingNetworkCommands.clear();
     networkRttBaseline = -1;
@@ -274,15 +301,57 @@ void kenwoodCommander::lanDisconnected()
     stopRtpAudio();
     emit havePortError(errorType(prefs.ipAddress, "Got radio disconnected."));
     emit connectionLost();
+
+    startReconnecting();
+}
+
+void kenwoodCommander::startReconnecting()
+{
+    if (!autoReconnect || port == nullptr)
+        return;
+    reconnecting = true;
+    if (reconnectTimer == nullptr) {
+        reconnectTimer = new QTimer(this);
+        reconnectTimer->setInterval(5000);
+        connect(reconnectTimer, &QTimer::timeout, this, [this]() {
+            auto *socket = qobject_cast<QTcpSocket*>(port);
+            if (socket == nullptr || socket->state() != QAbstractSocket::UnconnectedState)
+                return;
+            qInfo() << QString("Reconnecting to: %0:%1").arg(prefs.ipAddress).arg(prefs.controlLANPort);
+            socket->connectToHost(prefs.ipAddress, prefs.controlLANPort);
+        });
+    }
+    if (!reconnectTimer->isActive()) {
+        qInfo() << "Will try the radio again every" << reconnectTimer->interval() / 1000 << "seconds until it answers";
+        reconnectTimer->start();
+    }
+}
+
+void kenwoodCommander::setNetworkAutoReconnect(bool enable)
+{
+    autoReconnect = enable;
+    if (!enable) {
+        if (reconnectTimer != nullptr)
+            reconnectTimer->stop();
+        return;
+    }
+    // Set before or after the connection is made; if the first attempt has
+    // already failed, start retrying now.
+    auto *socket = qobject_cast<QTcpSocket*>(port);
+    if (usingNativeLAN && socket != nullptr && socket->state() == QAbstractSocket::UnconnectedState)
+        startReconnecting();
 }
 
 
 void kenwoodCommander::closeComm()
 {
     qInfo(logRig()) << "Closing rig comms";
+    autoReconnect = false;
+    if (reconnectTimer != nullptr)
+        reconnectTimer->stop();
     stopRtpAudio();
     closeWfShareClient();
-    if (port != nullptr && portConnected)
+    if (port != nullptr)
     {
         // This is a deliberate close, so don't report it as a lost connection.
         disconnect(port, nullptr, this, nullptr);
@@ -822,12 +891,34 @@ void kenwoodCommander::handleNewData(const QByteArray& data)
 {
     QMutexLocker locker(&serialMutex);
 
+    // A network radio that has dropped the session, or is still logging in,
+    // refuses commands; drop them rather than write to a dead socket.
+    if (port == nullptr || !portConnected || (usingNativeLAN && loginRequired)) {
+        if (!clientDataDropLogged) {
+            qInfo(logSerial()) << "Radio not connected yet: dropping client commands until it is";
+            clientDataDropLogged = true;
+        }
+        return;
+    }
+    clientDataDropLogged = false;
+
     if (port->write(data) != data.size())
     {
         qInfo(logSerial()) << "Error writing to port";
     }
     noteCommandsSent(data);
 }
+
+// The bandscope output setting (DD0) for a network connection.
+uchar kenwoodCommander::networkScopeSetting() const
+{
+    if (connType == connectionWAN)
+        return 3;
+    if (connType == connectionWiFi)
+        return 2;
+    return 1; // connectionLAN, and the safe default for any unknown type
+}
+
 
 void kenwoodCommander::noteCommandsSent(const QByteArray &data)
 {
@@ -1365,6 +1456,13 @@ void kenwoodCommander::parseData(QByteArray data)
             }
             loginRequired = false;
             qInfo(logRig()) << "Received login reply with command:" <<funcString[func] << "data" << d << (d.toInt()?"Successful":"Failure");
+            if (reconnecting) {
+                reconnecting = false;
+                if (lastVoipMode >= 0) {
+                    qInfo(logRig()) << "Reconnected: asking the radio for its audio stream again";
+                    receiveCommand(funcVOIP, QVariant::fromValue<uchar>(uchar(lastVoipMode)), 0);
+                }
+            }
             break;
         }
         case funcTXInhibit:
@@ -1764,12 +1862,8 @@ void kenwoodCommander::receiveCommand(funcs func, QVariant value, uchar receiver
                         value.setValue(uchar(4));
                     else
                         value.setValue(uchar(5));
-                else if (connType == connectionWAN)
-                    value.setValue(uchar(3));
-                else if (connType == connectionWiFi)
-                    value.setValue(uchar(2));
-                else // connectionLAN (and the safe default for any unknown type)
-                    value.setValue(uchar(1));
+                else
+                    value.setValue(networkScopeSetting());
                 qInfo() << "Setting scope type to:" << value.toInt() << "for connection type:" << connType;
             } else if (cmd.cmd == funcAutoInformation)
             {
@@ -1829,6 +1923,7 @@ void kenwoodCommander::receiveCommand(funcs func, QVariant value, uchar receiver
                 // This is a simple number
                 if (func == funcVOIP) {
                     qInfo(logRig()) << "Sending VOIP command:" << value.value<uchar>();
+                    lastVoipMode = value.value<uchar>();
                     // We have logged-in so start audio
                 }
                 if(func==funcTunerStatus) {

@@ -1,6 +1,7 @@
 #include "yaesucommander.h"
 #ifdef WFSHARE_SUPPORT
 #include "wfshareclient.h"
+#include "wfshareprotocol.h"
 #endif
 #include <QDebug>
 
@@ -449,6 +450,13 @@ void yaesuCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 ri
     WfShareClient *client = createWfShareClient(RadioTransportChannel::Cat, rxSetup);
     WfShareRigPort *rigPort = new WfShareRigPort(client, this);
     port = rigPort;
+    // Commands that differ by connection (the scope output, today) follow the
+    // station's own connection to its radio, as if this were that connection.
+    connect(client, &WfShareClient::stationRadioLink, this, [this](connectionType_t link) {
+        qInfo(logRig()).noquote() << "wfshare station reaches its radio over"
+                                  << wfShareProtocol::radioLinkName(link) << "- sending commands to suit";
+        connType = link;
+    });
     connect(client, &WfShareClient::rigDataReceived, this, [this, rigPort](RadioTransportChannel channel, QByteArray data) {
         if (channel == RadioTransportChannel::Scope) {
             // haveScopeData reads the block as a yaesu_scope_data.

@@ -6,6 +6,8 @@
 #include <QString>
 #include <QStringList>
 
+#include "wfviewtypes.h"
+
 // wfshare session messages: the Session channel of radioTransportFrame.
 //
 // Each message is one CBOR map with a "type" string. Forward compatibility
@@ -32,6 +34,9 @@ struct Hello {
     QString software;      // e.g. "wfview v3.0"
     QString manufacturer;  // the radio's make: "Icom", "Kenwood" or "Yaesu"
     QString radio;         // station: the radio's model, if known
+    // station: how it reaches its radio, "serial", "lan", "wifi" or "wan".
+    // The client then sends the commands that suit that connection.
+    QString radioLink;
     QStringList features;  // optional things this side understands
     int maxMessage = 0;    // largest reassembled message accepted, 0 = unknown
 };
@@ -41,6 +46,10 @@ QByteArray encodeMessage(const QString &type, QCborMap fields = QCborMap());
 bool decodeMessage(const QByteArray &payload, QString *type, QCborMap *fields);
 
 QByteArray encodeHello(const Hello &hello);
+// A hello's radioLink for a connection type (USB stands for any serial port).
+QString radioLinkName(connectionType_t type);
+// False if the name is empty or not one we know.
+bool radioLinkFromName(const QString &name, connectionType_t *type);
 QByteArray encodeAudioMix(const QString &channel);
 // The "channel" of an audioMix message; empty if it is not one we know.
 QString audioMixFromFields(const QCborMap &fields);

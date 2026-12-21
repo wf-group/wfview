@@ -61,11 +61,43 @@ QByteArray wfShareProtocol::encodeHello(const Hello &hello)
     if (!hello.radio.isEmpty()) {
         fields.insert(QStringLiteral("radio"), hello.radio);
     }
+    if (!hello.radioLink.isEmpty()) {
+        fields.insert(QStringLiteral("radioLink"), hello.radioLink);
+    }
     fields.insert(QStringLiteral("features"), QCborArray::fromStringList(hello.features));
     if (hello.maxMessage > 0) {
         fields.insert(QStringLiteral("maxMessage"), hello.maxMessage);
     }
     return encodeMessage(typeHello(), fields);
+}
+
+QString wfShareProtocol::radioLinkName(connectionType_t type)
+{
+    switch (type) {
+    case connectionLAN:
+        return QStringLiteral("lan");
+    case connectionWiFi:
+        return QStringLiteral("wifi");
+    case connectionWAN:
+        return QStringLiteral("wan");
+    case connectionUSB:
+    default:
+        return QStringLiteral("serial");
+    }
+}
+
+bool wfShareProtocol::radioLinkFromName(const QString &name, connectionType_t *type)
+{
+    static const QList<connectionType_t> types = {connectionUSB, connectionLAN, connectionWiFi, connectionWAN};
+    for (connectionType_t candidate : types) {
+        if (name.compare(radioLinkName(candidate), Qt::CaseInsensitive) == 0) {
+            if (type != nullptr) {
+                *type = candidate;
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 wfShareProtocol::Hello wfShareProtocol::helloFromFields(const QCborMap &fields)
@@ -76,6 +108,7 @@ wfShareProtocol::Hello wfShareProtocol::helloFromFields(const QCborMap &fields)
     hello.software = fields.value(QStringLiteral("software")).toString();
     hello.manufacturer = fields.value(QStringLiteral("manufacturer")).toString();
     hello.radio = fields.value(QStringLiteral("radio")).toString();
+    hello.radioLink = fields.value(QStringLiteral("radioLink")).toString();
     hello.maxMessage = int(fields.value(QStringLiteral("maxMessage")).toInteger(0));
     hello.features.clear();
     const QCborArray features = fields.value(QStringLiteral("features")).toArray();

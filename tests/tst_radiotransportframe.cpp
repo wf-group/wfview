@@ -283,6 +283,7 @@ void RadioTransportFrameTest::helloRoundTrips()
     in.software = QStringLiteral("wfserver v3.0");
     in.manufacturer = QStringLiteral("Icom");
     in.radio = QStringLiteral("IC-9700");
+    in.radioLink = QStringLiteral("lan");
     in.features = {QStringLiteral("fragments"), QStringLiteral("future-thing")};
     in.maxMessage = 262144;
 
@@ -296,6 +297,16 @@ void RadioTransportFrameTest::helloRoundTrips()
     QCOMPARE(out.software, in.software);
     QCOMPARE(out.manufacturer, in.manufacturer);
     QCOMPARE(out.radio, in.radio);
+    QCOMPARE(out.radioLink, in.radioLink);
+    connectionType_t link = connectionUSB;
+    QVERIFY(wfShareProtocol::radioLinkFromName(out.radioLink, &link));
+    QCOMPARE(link, connectionLAN);
+    for (connectionType_t type : {connectionUSB, connectionLAN, connectionWiFi, connectionWAN}) {
+        QVERIFY(wfShareProtocol::radioLinkFromName(wfShareProtocol::radioLinkName(type), &link));
+        QCOMPARE(link, type);
+    }
+    QVERIFY(!wfShareProtocol::radioLinkFromName(QString(), &link));
+    QVERIFY(!wfShareProtocol::radioLinkFromName(QStringLiteral("carrier-pigeon"), &link));
     QCOMPARE(out.features, in.features);
     QCOMPARE(out.maxMessage, in.maxMessage);
     QCOMPARE(wfShareProtocol::describeHello(out),

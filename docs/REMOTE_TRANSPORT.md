@@ -224,6 +224,7 @@ call; a station that receives radio data before any hello answers too.
 | `software` | string | e.g. `wfview v3.0`, `wfserver v3.0` |
 | `manufacturer` | string | `Icom`, `Kenwood` or `Yaesu`: the station's radio, or the make the client is set up for |
 | `radio` | string | station only: the radio's model |
+| `radioLink` | string | station only: how it reaches its radio, `serial`, `lan`, `wifi` or `wan` |
 | `features` | array of strings | optional things this side understands; today `fragments` |
 | `maxMessage` | integer | largest message it accepts, in bytes |
 
@@ -232,6 +233,12 @@ A client whose radio manufacturer setting differs from the station's
 `manufacturer` hangs up with an error, so calling the wrong station does not
 send one make's commands to another's radio. The station logs the mismatch.
 Either side leaves the check out when the other sent no `manufacturer`.
+
+The client sends the commands that suit the station's `radioLink`, as if it
+were connected to the radio that way. Today that is a Kenwood or Yaesu scope
+output setting: a radio on its network port refuses a request for USB scope
+output. The station passes commands through unchanged. A client treats a
+station that sends no `radioLink` as serial.
 
 `audioMix` (client to station): `channel` is `left`, `right` or `sum`. The
 client sends it after the station's hello and whenever the setting changes. A

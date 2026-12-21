@@ -71,6 +71,9 @@ public slots:
     // wfshare: which channel of a 2-channel station radio to hear.
     void setWfShareRxMix(stereoToMonoMode mode);
     virtual void closeComm();
+    // Reconnect by itself when a network radio drops the session (wfserver,
+    // which has no one to press Connect). Only makes that support it act.
+    virtual void setNetworkAutoReconnect(bool enable) { Q_UNUSED(enable) }
 
     virtual void setPTTType(pttType_t ptt);
 

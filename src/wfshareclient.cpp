@@ -88,8 +88,12 @@ void WfShareClient::connectToStation(const Settings &settings)
                                       "Check the number called and the radio manufacturer setting.")
                                        .arg(radio, expected));
             });
-    connect(transport, &IaxRadioTransport::stationHelloReceived, this, [this]() {
+    connect(transport, &IaxRadioTransport::stationHelloReceived, this, [this](const wfShareProtocol::Hello &hello) {
         sendRxMix();
+        connectionType_t link = connectionUSB;
+        if (wfShareProtocol::radioLinkFromName(hello.radioLink, &link)) {
+            emit stationRadioLink(link);
+        }
     });
     transport->setManufacturer(settings.manufacturer);
 

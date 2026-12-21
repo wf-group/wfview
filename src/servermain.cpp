@@ -334,6 +334,11 @@ void servermain::makeRig()
             radio->rigThread->start();
             if (radio->lan) {
                 connectNetworkRadioAudio(radio);
+                // No one is there to press Connect, so reconnect by itself
+                // if the radio drops the session.
+                rigCommander *rig = radio->rig;
+                QMetaObject::invokeMethod(rig, [rig]() { rig->setNetworkAutoReconnect(true); },
+                                          Qt::QueuedConnection);
             }
 
             // Rig status and Errors:
@@ -454,13 +459,17 @@ void servermain::receiveRigCaps(rigCapabilities* rigCaps)
     // Entry point for unknown rig being identified at the start of the program.
     //now we know what the rig ID is:
 
-    rigCommander* sender = qobject_cast<rigCommander*>(QObject::sender());
+    if (rigCaps == Q_NULLPTR) {
+        return;
+    }
 
-    // Use the GUID to determine which radio the response is from
+    // The caps come from the command queue, not from a rig commander, so the
+    // radio is found by the GUID they carry (as rigServer does).
     for (RIGCONFIG* radio : serverConfig.rigs)
     {
 
-        if (sender != Q_NULLPTR && radio->rig != Q_NULLPTR && !memcmp(sender->getGUID(), radio->guid, GUIDLEN))
+        if (radio->rig != Q_NULLPTR &&
+            (!memcmp(rigCaps->guid, radio->guid, GUIDLEN) || serverConfig.rigs.size() == 1))
         {
 
             qDebug(logSystem()) << "Rig name: " << rigCaps->modelName;
@@ -1205,8 +1214,32 @@ void servermain::sendWfShareRigData(const QByteArray &data)
 
     if (wfShareRigChannel() == RadioTransportChannel::Cat) {
         const QByteArray commands = takeCompleteCatCommands(&wfSharePendingToClient, data);
-        if (!commands.isEmpty()) {
+        if (commands.isEmpty()) {
+            return;
+        }
+        // A network Kenwood sends each scope sweep whole (##DD2, ##DD3), many
+        // times a second. Those go on the scope channel, paced, so they never
+        // hold up replies; serial DD2 chunks must all arrive, so they stay.
+        if (!commands.contains("##DD")) {
             send(RadioTransportChannel::Cat, commands);
+            return;
+        }
+        QByteArray replies;
+        for (const QByteArray &command : commands.split(';')) {
+            const QByteArray trimmed = command.trimmed();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            if (trimmed.startsWith("##DD2")) {
+                sendWfShareScopeBlock(trimmed + ';');
+            } else if (trimmed.startsWith("##DD3")) {
+                send(RadioTransportChannel::Scope, trimmed + ';');
+            } else {
+                replies.append(command + ';');
+            }
+        }
+        if (!replies.isEmpty()) {
+            send(RadioTransportChannel::Cat, replies);
         }
         return;
     }
@@ -1267,7 +1300,11 @@ void servermain::sendWfShareHello()
     hello.manufacturer = manufacturerName(prefs.manufacturer);
     hello.software = QStringLiteral("wfserver %1").arg(QStringLiteral(WFVIEW_VERSION));
     if (!serverConfig.rigs.isEmpty() && serverConfig.rigs.first() != Q_NULLPTR) {
-        hello.radio = serverConfig.rigs.first()->modelName;
+        const RIGCONFIG *radio = serverConfig.rigs.first();
+        hello.radio = radio->modelName;
+        // The client sends the commands that suit this connection.
+        hello.radioLink = wfShareProtocol::radioLinkName(radio->lan ? radio->lanPrefs.connectionType
+                                                                    : connectionUSB);
     }
     hello.features = wfShareProtocol::localFeatures();
     hello.maxMessage = radioTransportFrame::defaultMaxMessage;
