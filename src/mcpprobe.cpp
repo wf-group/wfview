@@ -706,7 +706,33 @@ void McpProbe::recordRadio(const QObject *source, bool toRadio, const QByteArray
     }
     if (!toRadio && !p.captureScope && isScopeData(p, data))
     {
-        ++p.scopeSkipped;
+        if (p.civFraming)
+        {
+            ++p.scopeSkipped;
+            return;
+        }
+        // A text read can hold several replies (a wfshare station sends them
+        // together), so drop only the scope commands and keep the rest.
+        QByteArray kept;
+        const QList<QByteArray> commands = data.split(';');
+        for (int i = 0; i < commands.size(); ++i)
+        {
+            const QByteArray &command = commands.at(i);
+            if (command.isEmpty())
+                continue;
+            if (isScopeData(p, command))
+            {
+                ++p.scopeSkipped;
+                continue;
+            }
+            kept.append(command);
+            if (i + 1 < commands.size())   // the last piece has no ';' yet
+                kept.append(';');
+        }
+        if (kept.isEmpty())
+            return;
+        pushTraffic(p.radioTraffic, maxRadioTraffic, label, toRadio, kept);
+        ++p.radioRecorded;
         return;
     }
     pushTraffic(p.radioTraffic, maxRadioTraffic, label, toRadio, data);

@@ -643,6 +643,9 @@ bool kenwoodCommander::queueParsedExternalCommand(funcs func, const funcType &ty
     case funcAGC:
     case funcPowerControl:
     case funcLANModLevel:
+    case funcUSBModLevel:
+    case funcACCAModLevel:
+    case funcACCBModLevel:
     case funcFilterShape:
     case funcRoofingFilter:
     case funcAfGain:
@@ -1190,6 +1193,9 @@ void kenwoodCommander::parseData(QByteArray data)
         case funcAGC:
         case funcPowerControl:
         case funcLANModLevel:
+        case funcUSBModLevel:
+        case funcACCAModLevel:
+        case funcACCBModLevel:
         case funcFilterShape:
         case funcRoofingFilter:
             value.setValue<uchar>(d.mid(0,type.bytes).toUShort());
