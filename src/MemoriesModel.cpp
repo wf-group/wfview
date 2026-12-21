@@ -369,6 +369,17 @@ QVariant MemoriesModel::data(const QModelIndex &index, int role) const
     }
 }
 
+namespace {
+// Format an integer number of Hz as MHz with 6 decimal places (1 Hz resolution)
+// using integer math, avoiding floating-point rounding of the last digit.
+QString formatHzAsMHz(quint64 hz)
+{
+    return QStringLiteral("%1.%2")
+        .arg(hz / 1000000)
+        .arg(hz % 1000000, 6, 10, QChar('0'));
+}
+}
+
 QVariant MemoriesModel::getCellData(const MemoryRow &mem, int col) const
 {
     switch (col) {
@@ -385,9 +396,9 @@ QVariant MemoriesModel::getCellData(const MemoryRow &mem, int col) const
     case ColScan:
         return m_scan.value(mem.data.scan, "");
     case ColFrequency:
-        return QString::number(mem.data.frequency.Hz / 1000000.0, 'f', 5);
+        return formatHzAsMHz(mem.data.frequency.Hz);
     case ColFrequencyB:
-        return QString::number(mem.data.frequencyB.Hz / 1000000.0, 'f', 5);
+        return formatHzAsMHz(mem.data.frequencyB.Hz);
     case ColClarOffset:
         if (mem.data.clarifier > -10000 && mem.data.clarifier < 10000)
             return QString("%1%2").arg(mem.data.clarifier < 0 ? '-' : '+').arg(abs(mem.data.clarifier), 4, 10, QChar('0'));
@@ -467,9 +478,9 @@ QVariant MemoriesModel::getCellData(const MemoryRow &mem, int col) const
     case ColDVSquelchB:
         return QString::number(mem.data.dvsqlB).rightJustified(2, '0');
     case ColOffset:
-        return QString::number(mem.data.duplexOffset.Hz / 10000.0, 'f', 3);
+        return formatHzAsMHz(mem.data.duplexOffset.Hz);
     case ColOffsetB:
-        return QString::number(mem.data.duplexOffsetB.Hz / 10000.0, 'f', 3);
+        return formatHzAsMHz(mem.data.duplexOffsetB.Hz);
     case ColUR:
         return checkASCII(QString(mem.data.UR)) ? QString(mem.data.UR) : "";
     case ColURB:
@@ -504,10 +515,10 @@ bool MemoriesModel::setData(const QModelIndex &index, const QVariant &value, int
         copyToFixedBuffer(mem.data.name, strValue);
         break;
     case ColFrequency:
-        mem.data.frequency.Hz = quint64(strValue.toDouble() * 1000000.0);
+        mem.data.frequency.Hz = quint64(qRound64(strValue.toDouble() * 1000000.0));
         break;
     case ColFrequencyB:
-        mem.data.frequencyB.Hz = quint64(strValue.toDouble() * 1000000.0);
+        mem.data.frequencyB.Hz = quint64(qRound64(strValue.toDouble() * 1000000.0));
         break;
     case ColMode:
         for (const auto& mode : m_rigCaps->modes) {
@@ -619,10 +630,10 @@ bool MemoriesModel::setData(const QModelIndex &index, const QVariant &value, int
         mem.data.dvsqlB = strValue.toInt();
         break;
     case ColOffset:
-        mem.data.duplexOffset.Hz = quint64(strValue.toDouble() * 10000.0);
+        mem.data.duplexOffset.Hz = quint64(qRound64(strValue.toDouble() * 1000000.0));
         break;
     case ColOffsetB:
-        mem.data.duplexOffsetB.Hz = quint64(strValue.toDouble() * 10000.0);
+        mem.data.duplexOffsetB.Hz = quint64(qRound64(strValue.toDouble() * 1000000.0));
         break;
     case ColClarOffset:
         mem.data.clarifier = strValue.toShort();
@@ -1651,12 +1662,12 @@ void MemoriesModel::setupColumns()
         case 'f':
             //qDebug() << "Enabling ColFrequency";
             m_columnVisible[ColFrequency] = true;
-            m_columnInputMasks[ColFrequency] = "00000.00000";
+            m_columnInputMasks[ColFrequency] = "00000.000000";
             m_visibleColumns++;
             break;
         case 'F':
             m_columnVisible[ColFrequencyB] = true;
-            m_columnInputMasks[ColFrequencyB] = "00000.00000";
+            m_columnInputMasks[ColFrequencyB] = "00000.000000";
             m_visibleColumns++;
             break;
         case 'g':
@@ -1941,7 +1952,7 @@ void MemoriesModel::setupColumns()
     // Yaesu split is separate
     if (m_rigCaps->commands.contains(funcSplitMemory) && !m_columnVisible[ColFrequencyB]) {
         m_columnVisible[ColFrequencyB] = true;
-        m_columnInputMasks[ColFrequencyB] = "00000.00000";
+        m_columnInputMasks[ColFrequencyB] = "00000.000000";
         m_visibleColumns++;
     }
 

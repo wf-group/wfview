@@ -232,33 +232,16 @@ ApplicationWindow {
             anchors.fill: parent
             spacing: 0
 
-            // HorizontalHeaderView is Qt 6.1+ only; use a Repeater row for Qt 5 compatibility
-            Row {
+            // Use the built-in header view, synced to the table so columns always line up,
+            // and columns can be resized by dragging the header separators.
+            HorizontalHeaderView {
                 id: headerView
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
+                clip: true
 
-                Repeater {
-                    model: memoriesModel ? memoriesModel.columnCount() : 0
-                    Rectangle {
-                        height: 30
-                        // Reading visibleColumnCount makes this re-evaluate when columns are shown or hidden
-                        width: (memoriesModel && memoriesModel.visibleColumnCount >= 0)
-                               ? tableView.columnWidthProvider(index) : 0
-                        // Hidden columns have zero width, but their labels would still be drawn on top of each other
-                        visible: width > 0
-                        clip: true
-                        color: palette.button
-                        border.color: palette.mid
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: memoriesModel ? memoriesModel.getColumnName(index) : ""
-                            font.bold: true
-                            color: palette.buttonText
-                        }
-                    }
-                }
+                syncView: tableView
+                resizableColumns: true
             }
 
             ScrollView {

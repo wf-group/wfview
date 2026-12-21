@@ -1956,8 +1956,15 @@ void icomCommander::parseCommand()
     case funcScanning:
         break;
     case funcReadFreqOffset:
-        value.setValue(parseFreqData(payloadIn,receiver));
+    {
+        // CI-V 0x18 transfers the repeater offset in 100-Hz units (the write
+        // path drops the lowest BCD byte via .mid(1,3)), so scale back to Hz.
+        freqt offset = parseFreqData(payloadIn, receiver);
+        offset.Hz *= 100;
+        offset.MHzDouble = offset.Hz / 1000000.0;
+        value.setValue(offset);
         break;
+    }
     // These return a single byte that we convert to a uchar (0-99)
     case funcTuningStep:
     case funcAttenuator:
@@ -3182,10 +3189,12 @@ bool icomCommander::parseMemory(QVector<memParserFormat>* memParser, memoryType*
             mem->dvsqlB = bcdHexToUChar(data[0]);
             break;
         case 's':
-            mem->duplexOffset.Hz = parseFreqDataToInt(data);
+            // Duplex offset is transferred in 100-Hz units (the write path drops
+            // the lowest BCD byte via .mid(1, len)), so scale back to Hz here.
+            mem->duplexOffset.Hz = parseFreqDataToInt(data) * 100;
             break;
         case 'S':
-            mem->duplexOffsetB.Hz = parseFreqDataToInt(data);
+            mem->duplexOffsetB.Hz = parseFreqDataToInt(data) * 100;
             break;
         case 't':
             memcpy(mem->UR,data.data(),qMin(int(sizeof mem->UR),data.size()));
