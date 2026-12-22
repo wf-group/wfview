@@ -8,6 +8,7 @@
 #include <QScreen>
 #include <QStandardPaths>
 #include <QVersionNumber>
+#include <iterator>
 #include <utility>
 
 namespace {
@@ -19,6 +20,34 @@ QVersionNumber parseWfviewVersion(QString text)
     if (text.startsWith('v', Qt::CaseInsensitive))
         text.remove(0, 1);
     return QVersionNumber::fromString(text);
+}
+
+// wfview 1.x/2.x saved the waterfall theme as a QCustomPlot
+// QCPColorGradient::GradientPreset index. WaterfallItem::Theme uses a
+// different order, so translate values read from old settings instead of
+// treating them as WaterfallItem::Theme indices. Invalid values fall back to
+// the caller's default.
+int migrateLegacyWaterfallTheme(const QVariant& value, int fallback)
+{
+    static constexpr WaterfallItem::Theme legacyThemes[] = {
+        WaterfallItem::Theme::Grayscale, // gpGrayscale
+        WaterfallItem::Theme::Hot,       // gpHot
+        WaterfallItem::Theme::Cold,      // gpCold
+        WaterfallItem::Theme::Night,     // gpNight
+        WaterfallItem::Theme::Candy,     // gpCandy
+        WaterfallItem::Theme::Geography, // gpGeography
+        WaterfallItem::Theme::Ion,       // gpIon
+        WaterfallItem::Theme::Thermal,   // gpThermal
+        WaterfallItem::Theme::Polar,     // gpPolar
+        WaterfallItem::Theme::Spectrum,  // gpSpectrum
+        WaterfallItem::Theme::Jet,       // gpJet
+        WaterfallItem::Theme::Hues       // gpHues
+    };
+    bool ok = false;
+    const int legacy = value.toInt(&ok);
+    if (ok && legacy >= 0 && legacy < static_cast<int>(std::size(legacyThemes)))
+        return static_cast<int>(legacyThemes[legacy]);
+    return fallback;
 }
 }
 
@@ -1003,6 +1032,8 @@ void SettingsController::load()
     m_upgradedFromLegacy = prefs.hasRunSetup && priorMajorVersion >= 1 && priorMajorVersion < 3;
     if (m_upgradedFromLegacy)
         qInfo(logSystem()) << "Settings from wfview" << priorVersionString << "found, not connecting automatically.";
+    // Saved waterfall themes changed meaning between 2.x and 3.0; see helper.
+    const bool legacyWaterfallThemes = priorVersion.isNull() || priorMajorVersion < 3;
 
     // UI: (full screen, dark theme, draw peaks, colors, etc)
     settings->beginGroup("Interface");
@@ -1011,7 +1042,11 @@ void SettingsController::load()
     prefs.wfEnable = settings->value("WFEnable", defPrefs.wfEnable).toInt();
     //ui->scopeEnableWFBtn->setCheckState(Qt::CheckState(prefs.wfEnable));
     prefs.mainWfTheme = settings->value("MainWFTheme", defPrefs.mainWfTheme).toInt();
+    if (legacyWaterfallThemes && settings->contains("MainWFTheme"))
+        prefs.mainWfTheme = migrateLegacyWaterfallTheme(settings->value("MainWFTheme"), defPrefs.mainWfTheme);
     prefs.subWfTheme = settings->value("SubWFTheme", defPrefs.subWfTheme).toInt();
+    if (legacyWaterfallThemes && settings->contains("SubWFTheme"))
+        prefs.subWfTheme = migrateLegacyWaterfallTheme(settings->value("SubWFTheme"), defPrefs.subWfTheme);
     prefs.mainPlotFloor = settings->value("MainPlotFloor", defPrefs.mainPlotFloor).toInt();
     prefs.subPlotFloor = settings->value("SubPlotFloor", defPrefs.subPlotFloor).toInt();
     prefs.mainPlotCeiling = settings->value("MainPlotCeiling", defPrefs.mainPlotCeiling).toInt();
@@ -1043,9 +1078,12 @@ void SettingsController::load()
     for (int i = 0; i < receiverCount; ++i) {
         settings->setArrayIndex(i);
         QVariantMap values = defaultReceiverSettings(i);
+        const QVariant themeFallback = values.value("WFTheme");
         const QStringList keys = settings->allKeys();
         for (const QString& key : keys)
             values.insert(key, settings->value(key, values.value(key)));
+        if (legacyWaterfallThemes && keys.contains(QStringLiteral("WFTheme")))
+            values.insert("WFTheme", migrateLegacyWaterfallTheme(values.value("WFTheme"), themeFallback.toInt()));
         m_receiverSettings.append(values);
     }
     settings->endArray();
