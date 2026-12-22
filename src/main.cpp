@@ -37,6 +37,8 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
+#include <cerrno>
+#include <QSocketNotifier>
 #endif
 
 #include <cstring>
@@ -740,26 +742,8 @@ static int runWindowsService(int argc, char* argv[])
 }
 
 bool __stdcall cleanup(DWORD sig)
- #else
-static void cleanup(int sig)
- #endif
 {
     switch(sig) {
-#ifndef Q_OS_WIN
-    case SIGHUP:
-        qInfo() << "hangup signal";
-        break;
-    case SIGINT: {
-        // Ctrl-C shuts down cleanly, so radios are told we are leaving.
-        // A second Ctrl-C exits at once, in case shutdown is stuck.
-        static volatile sig_atomic_t interrupts = 0;
-        if (++interrupts > 1)
-            _exit(130);
-        qInfo() << "interrupt signal caught, shutting down (Ctrl-C again to exit at once)";
-        QCoreApplication::quit();
-        break;
-    }
-#endif
     case SIGTERM:
         qInfo() << "terminate signal caught";
         QCoreApplication::quit();
@@ -767,13 +751,57 @@ static void cleanup(int sig)
     default:
         break;
     }
-
- #ifdef Q_OS_WIN
     return true;
- #else
-    return;
- #endif
 }
+ #else
+// A signal can arrive while this thread holds the log lock, or before the
+// event loop runs, so the handler only writes the signal number to a pipe.
+// The event loop reads it and shuts down (watchSignals).
+static int signalPipe[2] = { -1, -1 };
+
+static void cleanup(int sig)
+{
+    // Ctrl-C shuts down cleanly, so radios are told we are leaving.
+    // A second Ctrl-C exits at once, in case shutdown is stuck.
+    static volatile sig_atomic_t interrupted = 0;
+    if (sig == SIGINT) {
+        if (interrupted)
+            _exit(130);
+        interrupted = 1;
+    }
+    const int savedErrno = errno;
+    const char number = char(sig);
+    if (::write(signalPipe[1], &number, 1) != 1) {
+        // Nothing safe to do here; a second Ctrl-C still exits.
+    }
+    errno = savedErrno;
+}
+
+static void watchSignals(QCoreApplication *app)
+{
+    if (::pipe(signalPipe) != 0) {
+        qWarning(logSystem()) << "Could not set up signal handling; Ctrl-C will end wfserver at once";
+        return;
+    }
+    fcntl(signalPipe[0], F_SETFD, FD_CLOEXEC);
+    fcntl(signalPipe[1], F_SETFD, FD_CLOEXEC);
+    fcntl(signalPipe[1], F_SETFL, O_NONBLOCK);
+
+    auto *notifier = new QSocketNotifier(signalPipe[0], QSocketNotifier::Read, app);
+    QObject::connect(notifier, &QSocketNotifier::activated, app, []() {
+        char number = 0;
+        if (::read(signalPipe[0], &number, 1) != 1)
+            return;
+        if (number == SIGINT)
+            qInfo(logSystem()) << "interrupt signal caught, shutting down (Ctrl-C again to exit at once)";
+        else
+            qInfo(logSystem()) << "terminate signal caught, shutting down";
+        QCoreApplication::quit();
+    });
+    signal(SIGINT, cleanup);
+    signal(SIGTERM, cleanup);
+}
+ #endif
 
 static int startWfserverRuntime(QCoreApplication* app, const QString& settingsFile, const QString& logFilename,
                                 const QString& version, bool serviceMode)
@@ -803,9 +831,7 @@ static int startWfserverRuntime(QCoreApplication* app, const QString& settingsFi
     }
 #else
     Q_UNUSED(serviceMode)
-    signal(SIGINT, cleanup);
-    signal(SIGTERM, cleanup);
-    signal(SIGKILL, cleanup);
+    watchSignals(app);
 #endif
 
     keyboard* kb = Q_NULLPTR;
