@@ -25,6 +25,15 @@ Control {
     readonly property real displayScale: boolReceiverSettingValue(
         MainController.settings ? MainController.settings.options["Interface.LargeFreqDisplay"] : undefined, false) ? 1.5 : 1.0
 
+    // Narrowest width that shows both rows under the scope without cutting
+    // them off, once the S-meter has given way.
+    readonly property real minimumContentWidth: {
+        const meterSlack = smeterSlot.visible
+                         ? smeterSlot.Layout.preferredWidth - smeterSlot.Layout.minimumWidth : 0
+        return Math.ceil(Math.max(freqRow.implicitWidth - meterSlack, controlRow.implicitWidth))
+               + freqColumn.anchors.margins * 2 + leftPadding + rightPadding
+    }
+
     signal requestDetach(var globalPos)
     signal fullScreenRequested(bool enabled)
     signal spectrumProcessingTime(real ms)
@@ -507,7 +516,10 @@ Control {
                             Item {
                                 id: smeterSlot
                                 visible: !root.sMeterOnTop
+                                // Only a filling item may shrink to its minimum width
+                                Layout.fillWidth: true
                                 Layout.preferredWidth: Math.round(285 * root.displayScale)
+                                Layout.maximumWidth: Layout.preferredWidth
                                 Layout.minimumWidth: Math.round(150 * root.displayScale)
                                 Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -555,7 +567,9 @@ Control {
 
                             Item {
                                 id: centerStrip
+                                implicitWidth: midButtons.implicitWidth
                                 Layout.fillWidth: true
+                                Layout.minimumWidth: implicitWidth
                                 Layout.fillHeight: true
 
                                 Row {

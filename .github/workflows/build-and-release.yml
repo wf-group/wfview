@@ -1,6 +1,6 @@
 # .github/workflows/build-and-release.yml
-# Build wfview for Windows (x86/x64), Linux x86_64 and arm64 (AppImage), macOS Universal Qt6,
-# and legacy Intel macOS Qt5 DMGs,
+# Build wfview for Windows (x86/x64, Qt6), Linux x86_64 and arm64 (AppImage), macOS Universal Qt6,
+# and legacy Intel macOS (Monterey, Qt 6.8) DMGs,
 # then publish all artifacts under a single release.
 
 name: Build and Release
@@ -10,8 +10,18 @@ permissions:
 
 env:
   QT6_VERSION: 6.10.3
-  QT5_LEGACY_VERSION: 5.15.2
-  MACOS_LEGACY_DEPLOYMENT_TARGET: 10.13
+  # 32-bit Qt 6 for the Windows x86 build. The Qt Company publishes no x86 binaries,
+  # so we build our own in https://github.com/wf-group/qt6-x86 and download a pinned
+  # release here. When QT6_VERSION changes, build a matching kit there, then update
+  # all three values (the SHA256 is in the kit release's SHA256SUMS).
+  QT6_X86_KIT: qt-6.10.3-msvc2022_x86-r1
+  QT6_X86_SHA256: 537abdafefa4457f8f172d18d1c8e87bc0ed8b17ed117ef2aa1ead6a57d6f464
+  QT6_X86_PREFIX: C:\Qt\6.10.3\msvc2022_x86
+  # Legacy Intel macOS build: Qt 6.10 needs macOS 13, so Intel Macs on macOS 12
+  # (Monterey) get a separate build with Qt 6.8, the last Qt that supports macOS 12.
+  # 6.8.3 is the newest 6.8 release with official open-source binaries.
+  QT6_LEGACY_VERSION: 6.8.3
+  MACOS_LEGACY_DEPLOYMENT_TARGET: 12.0
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   # Build the optional MCP diagnostics server into every wfview binary
   # (adds CONFIG+=mcp to each qmake call below). It still has to be enabled at
@@ -28,7 +38,7 @@ on:
 
 jobs:
   # ═══════════════════════════════════════════════════════════════════
-  #  Windows 32bit Qt5 Build
+  #  Windows 32bit Qt6 Build (Windows 10 32-bit and newer)
   # ═══════════════════════════════════════════════════════════════════
   build-windows-x86:
     runs-on: windows-2022
@@ -88,14 +98,34 @@ jobs:
           git clone --depth=1 https://github.com/avaneev/r8brain-free-src.git r8brain-free-src
           git clone --depth=1 --branch 5.0.1 https://gitlab.com/libeigen/eigen.git eigen
 
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+      - name: Cache Qt 6 x86 kit
+        uses: actions/cache@v5
+        id: cache-qt-x86
         with:
-          version: 5.15.2
-          cache: true
-          host: windows
-          target: desktop
-          arch: win32_msvc2019
+          path: ${{ env.QT6_X86_PREFIX }}
+          key: ${{ env.QT6_X86_KIT }}
+
+      - name: Download Qt 6 x86 kit
+        if: steps.cache-qt-x86.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $archive = "$env:QT6_X86_KIT.7z"
+          curl.exe -fL --retry 5 --retry-delay 10 -o $archive `
+            "https://github.com/wf-group/qt6-x86/releases/download/$env:QT6_X86_KIT/$archive"
+          if ($LASTEXITCODE -ne 0) { throw "Download of $archive failed" }
+          $hash = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
+          if ($hash -ne $env:QT6_X86_SHA256) {
+            throw "SHA256 mismatch for ${archive}: got $hash, expected $env:QT6_X86_SHA256"
+          }
+          # The archive holds the msvc2022_x86 folder; unpack it next to where it belongs.
+          7z x -y $archive "-o$(Split-Path $env:QT6_X86_PREFIX)"
+          if ($LASTEXITCODE -ne 0) { throw "Unpacking $archive failed" }
+
+      - name: Use Qt 6 x86 kit
+        shell: pwsh
+        run: |
+          "$env:QT6_X86_PREFIX\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$env:QT6_X86_PREFIX\bin\qmake.exe" -query QT_VERSION
 
       - name: Install Qt IFW 4.3.0 (x86)
         if: steps.version_info.outputs.has_tag == 'true'
@@ -228,14 +258,14 @@ jobs:
             --offline-only `
             -c wfview\installer\config\config.xml `
             -p wfview\installer\packages `
-            "wfview-windows-x86-setup.exe"
+            "wfview-windows-32bit-setup.exe"
 
       - name: Upload installer
         if: steps.version_info.outputs.has_tag == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: wfview-windows-x86
-          path: wfview-windows-x86-setup.exe
+          path: wfview-windows-32bit-setup.exe
 
   # ═══════════════════════════════════════════════════════════════════
   #  Windows 64bit Qt6 Build
@@ -552,6 +582,9 @@ jobs:
             wfview/resources/Info.plist || \
           /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${{ steps.version.outputs.bundle_version }}" \
             wfview/resources/Info.plist
+          # Qt 6.10 needs macOS 13; without this macOS would start the app on older
+          # systems and it would fail to load Qt. Older Macs use the legacy build.
+          /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 13.0" wfview/resources/Info.plist
 
       - name: Build wfview
         working-directory: wfview
@@ -751,9 +784,9 @@ jobs:
           if-no-files-found: warn
 
   # ═══════════════════════════════════════════════════════════════════
-  #  macOS Legacy Intel Qt5 Build
+  #  macOS Legacy Intel Qt6 Build (macOS 12 Monterey)
   # ═══════════════════════════════════════════════════════════════════
-  # Legacy macOS build for Intel Macs using Qt 5.15.2 and a 10.13 deployment target.
+  # Legacy macOS build for Intel Macs on macOS 12, using Qt 6.8 and a 12.0 deployment target.
   build-macos-legacy-intel:
     runs-on: macos-15-intel
 
@@ -789,14 +822,14 @@ jobs:
           echo "has_tag=$HAS_TAG" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION_STRING (has_tag=$HAS_TAG)"
 
-      - name: Install Qt 5.15 for macOS
+      - name: Install Qt 6.8 for macOS
         uses: jurplel/install-qt-action@v4
         with:
-          version: ${{ env.QT5_LEGACY_VERSION }}
+          version: ${{ env.QT6_LEGACY_VERSION }}
           cache: true
           host: mac
           target: desktop
-          arch: clang_64
+          modules: 'qtserialport qtmultimedia qtwebsockets'
 
       - name: Build legacy Intel dependencies
         run: |
@@ -841,19 +874,27 @@ jobs:
           mkdir -p opus
           ln -s "$SYSROOT/include/opus" opus/include
 
+      # wfview.pro sets these after qmake's command-line arguments are read, so the
+      # command-line values alone would be overridden.
       - name: Patch wfview.pro for legacy Intel target
+        env:
+          DEPLOYMENT_TARGET: ${{ env.MACOS_LEGACY_DEPLOYMENT_TARGET }}
         run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
 
           project = Path("wfview/wfview.pro")
           text = project.read_text()
-          text = text.replace("QMAKE_MACOSX_DEPLOYMENT_TARGET = 10.15",
-                              "QMAKE_MACOSX_DEPLOYMENT_TARGET = 10.13")
-          text = text.replace("QMAKE_APPLE_DEVICE_ARCHS = x86_64 arm64",
-                              "QMAKE_APPLE_DEVICE_ARCHS = x86_64")
-          text = text.replace("DEFINES += USB_CONTROLLER",
-                              "# DEFINES += USB_CONTROLLER")
+          for old, new in (
+              ("QMAKE_MACOSX_DEPLOYMENT_TARGET = 10.15",
+               "QMAKE_MACOSX_DEPLOYMENT_TARGET = " + os.environ["DEPLOYMENT_TARGET"]),
+              ("QMAKE_APPLE_DEVICE_ARCHS = x86_64 arm64",
+               "QMAKE_APPLE_DEVICE_ARCHS = x86_64"),
+          ):
+              if old not in text:
+                  raise SystemExit(f"wfview.pro no longer contains: {old}")
+              text = text.replace(old, new)
           project.write_text(text)
           PY
 
@@ -870,6 +911,7 @@ jobs:
             /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $SHORT_VERSION" "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "$PLIST" || \
             /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${{ github.run_number }}" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion ${{ env.MACOS_LEGACY_DEPLOYMENT_TARGET }}" "$PLIST"
 
       - name: Build wfview legacy Intel app
         working-directory: wfview
@@ -1540,7 +1582,7 @@ jobs:
           make_latest: ${{ !contains(steps.meta.outputs.version_string, 'beta') && !contains(steps.meta.outputs.version_string, 'rc') }}
           files: |
             artifacts/wfview-windows-x64-setup.exe
-            artifacts/wfview-windows-x86-setup.exe
+            artifacts/wfview-windows-32bit-setup.exe
             artifacts/wfview-macos.dmg
             artifacts/wfview-macos-legacy-intel.dmg
             artifacts/wfview-linux-installer.sh
@@ -1563,45 +1605,49 @@ jobs:
             |-------|-------|
             | **Architecture** | x64 Windows Binary |
             | **Framework** | Qt ${{ env.QT6_VERSION }} |
-            | **Compatibility** | Windows 7 x64 and newer |
+            | **Compatibility** | Windows 10 (1809) x64 and newer |
+            | **Recommended for** | All 64-bit Windows 10 and Windows 11 PCs |
 
             **Install:** Download `wfview-windows-x64-setup.exe`, run it and follow the prompts.
 
             ---
 
-            ### Windows (x86 / Qt5)
+            ### Windows (32-bit / Qt6)
 
             | Field | Value |
             |-------|-------|
-            | **Architecture** | x86 Windows Binary |
-            | **Framework** | Qt 5.15.2 |
-            | **Compatibility** | Windows XP and newer |
+            | **Architecture** | 32-bit (x86) Windows Binary |
+            | **Framework** | Qt ${{ env.QT6_VERSION }} |
+            | **Compatibility** | Windows 10 (1809) 32-bit and newer |
+            | **Recommended for** | 32-bit Windows 10 only. On 64-bit Windows, use `wfview-windows-x64-setup.exe`. |
 
-            **Install:** Download `wfview-windows-x86-setup.exe`, run it and follow the prompts.
+            **Install:** Download `wfview-windows-32bit-setup.exe`, run it and follow the prompts.
 
             ---
 
-            ### macOS (Universal Binary / Qt6)
+            ### macOS (Standard: Universal Binary / Qt6)
 
             | Field | Value |
             |-------|-------|
             | **Architecture** | Universal Binary (Intel + Apple Silicon) |
             | **Framework** | Qt ${{ env.QT6_VERSION }} |
-            | **Compatibility** | macOS 12 (Monterey) and newer |
+            | **Recommended for** | All Macs running macOS 13 (Ventura) or newer |
+            | **Compatibility** | Apple Silicon: macOS 13 (Ventura) and newer. Intel: macOS 13 (Ventura) through macOS 26 (Tahoe), the last macOS for Intel Macs. |
 
             **Install:** Download `wfview-macos.dmg`, open it, and drag wfview to your Applications folder.
 
             ---
 
-            ### macOS (Intel Legacy / Qt5)
+            ### macOS (Legacy: Intel, macOS 12 / Qt6)
 
             | Field | Value |
             |-------|-------|
             | **Architecture** | Intel x86_64 |
-            | **Framework** | Qt ${{ env.QT5_LEGACY_VERSION }} |
-            | **Compatibility** | macOS 10.13 (High Sierra) and newer on Intel Macs |
+            | **Framework** | Qt ${{ env.QT6_LEGACY_VERSION }} |
+            | **Recommended for** | Intel Macs running macOS 12 (Monterey) |
+            | **Compatibility** | Intel Macs, macOS 12 (Monterey) through macOS 26 (Tahoe). Not for Apple Silicon Macs. |
 
-            **Install:** Download `wfview-macos-legacy-intel.dmg`, open it, and drag wfview to your Applications folder.
+            **Install:** Use this only on an Intel Mac that runs macOS 12. On macOS 13 (Ventura) or newer, use the standard `wfview-macos.dmg` instead. Download `wfview-macos-legacy-intel.dmg`, open it, and drag wfview to your Applications folder.
 
             ---
 

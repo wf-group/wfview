@@ -79,7 +79,8 @@ ApplicationWindow {
                     case 0: totalWidth += 80; break   // Recall
                     case 1: totalWidth += 60; break   // Num
                     case 2: totalWidth += 120; break  // Name
-                    case 7: totalWidth += 100; break  // Freq
+                    case 7:                           // Freq
+                    case 48: totalWidth += 110; break // Freq B
                     default: totalWidth += 80; break
                 }
             }
@@ -232,33 +233,17 @@ ApplicationWindow {
             anchors.fill: parent
             spacing: 0
 
-            // HorizontalHeaderView is Qt 6.1+ only; use a Repeater row for Qt 5 compatibility
-            Row {
+            // Use the built-in header view, synced to the table so columns always line up,
+            // and columns can be resized by dragging the header separators. Resizing needs
+            // Qt 6.5+, where it is on by default; setting resizableColumns here would stop
+            // this window from loading on older versions.
+            HorizontalHeaderView {
                 id: headerView
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
+                clip: true
 
-                Repeater {
-                    model: memoriesModel ? memoriesModel.columnCount() : 0
-                    Rectangle {
-                        height: 30
-                        // Reading visibleColumnCount makes this re-evaluate when columns are shown or hidden
-                        width: (memoriesModel && memoriesModel.visibleColumnCount >= 0)
-                               ? tableView.columnWidthProvider(index) : 0
-                        // Hidden columns have zero width, but their labels would still be drawn on top of each other
-                        visible: width > 0
-                        clip: true
-                        color: palette.button
-                        border.color: palette.mid
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: memoriesModel ? memoriesModel.getColumnName(index) : ""
-                            font.bold: true
-                            color: palette.buttonText
-                        }
-                    }
-                }
+                syncView: tableView
             }
 
             ScrollView {
@@ -283,6 +268,28 @@ ApplicationWindow {
 
                     model: memoriesModel
 
+                    // By default the table glides slowly after a mouse wheel notch, and quick notches
+                    // hardly add up. Move at once instead: 30 px, just under a row, per notch (120).
+                    // The device type can't tell a mouse from a touchpad (Qt on Wayland calls both a
+                    // touchpad), but only a touchpad sends pixelDelta. Touchpads and sideways scrolling
+                    // are passed on.
+                    MouseArea {
+                        parent: tableView  // the visible area, not the scrolled content
+                        anchors.fill: parent
+                        z: 100
+                        acceptedButtons: Qt.NoButton
+                        onWheel: (wheel) => {
+                            if (wheel.angleDelta.y === 0 || wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0) {
+                                wheel.accepted = false
+                                return
+                            }
+                            const top = tableView.originY
+                            const bottom = top + Math.max(0, tableView.contentHeight - tableView.height)
+                            tableView.cancelFlick()
+                            tableView.contentY = Math.max(top, Math.min(bottom, tableView.contentY - wheel.angleDelta.y / 4))
+                        }
+                    }
+
                     Connections {
                         target: memoriesModel
                         function onVisibleColumnsChanged() {
@@ -292,15 +299,24 @@ ApplicationWindow {
                         }
                     }
 
-                    // A width of 0 hides the column. setColumnWidth() is Qt 6.5+ only, so use the provider.
+                    // A width of 0 hides the column.
                     columnWidthProvider: function(column) {
                         if (!memoriesModel || !memoriesModel.isColumnVisible(column))
                             return 0
+                        // A width set by dragging the header (Qt 6.5+ only)
+                        if (typeof tableView.explicitColumnWidth === "function") {
+                            const dragged = tableView.explicitColumnWidth(column)
+                            if (dragged >= 0)
+                                return dragged
+                        }
                         switch (column) {
                             case 0: return 80
                             case 1: return 60
                             case 2: return 120
-                            case 7: return 100
+                            case 7:              // Frequency
+                            case 48: return 110  // Frequency B
+                            case 28:             // Offset
+                            case 60: return 80   // Offset B
                             default: return memoriesModel.visibleColumnCount > 15 ? 60 : 80
                         }
                     }

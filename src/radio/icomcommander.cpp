@@ -1268,25 +1268,12 @@ void icomCommander::powerOn()
 {
     QByteArray payload;
 
-    int numFE=150;
-
-    switch (this->rigBaudRate) {
-    case 57600:
-        numFE = 75;
-        break;
-    case 38400:
-        numFE = 50;
-        break;
-    case 19200:
-        numFE = 25;
-        break;
-    case 9600:
-        numFE = 13;
-        break;
-    case 4800:
-        numFE = 7;
-        break;
-    }
+    // Icom's manuals give a minimum preamble that scales with the baud rate
+    // (150 FE at 115200 down to 7 at 4800). Over USB the baud rate is only
+    // nominal and the bytes arrive at USB speed, so the short preambles do
+    // not wake a radio in standby (an IC-7610 at 19200 needed several
+    // tries). Extra FE bytes are harmless, so always send 150.
+    const int numFE = 150;
 
     if (!usingNativeLAN || !rigCaps.hasLan) {
         for(int i=0; i < numFE; i++)
@@ -1811,8 +1798,15 @@ void icomCommander::parseCommand()
     case funcScanning:
         break;
     case funcReadFreqOffset:
-        value.setValue(parseFreqData(payloadIn,receiver));
+    {
+        // CI-V 0x0D transfers the repeater offset in 100-Hz units (the write
+        // path drops the lowest BCD byte via .mid(1,3)), so scale back to Hz.
+        freqt offset = parseFreqData(payloadIn, receiver);
+        offset.Hz *= 100;
+        offset.MHzDouble = offset.Hz / 1000000.0;
+        value.setValue(offset);
         break;
+    }
     // These return a single byte that we convert to a uchar (0-99)
     case funcTuningStep:
     case funcAttenuator:
@@ -3037,10 +3031,12 @@ bool icomCommander::parseMemory(QVector<memParserFormat>* memParser, memoryType*
             mem->dvsqlB = bcdHexToUChar(data[0]);
             break;
         case 's':
-            mem->duplexOffset.Hz = parseFreqDataToInt(data);
+            // Duplex offset is transferred in 100-Hz units (the write path drops
+            // the lowest BCD byte via .mid(1, len)), so scale back to Hz here.
+            mem->duplexOffset.Hz = parseFreqDataToInt(data) * 100;
             break;
         case 'S':
-            mem->duplexOffsetB.Hz = parseFreqDataToInt(data);
+            mem->duplexOffsetB.Hz = parseFreqDataToInt(data) * 100;
             break;
         case 't':
             memcpy(mem->UR,data.data(),qMin(int(sizeof mem->UR),data.size()));

@@ -26,6 +26,31 @@ ApplicationWindow {
     // Once a radio has been connected, the window keeps its size on disconnect
     // rather than shrinking to the logo, so the shrunken size is never saved.
     property bool hasConnectedOnce: false
+    // Window x/y/width/height exclude the title bar and borders, which are not
+    // known before the window is shown, so allow for them.
+    readonly property int windowFrameAllowance: 40
+    readonly property rect availableScreen: {
+        // Re-evaluate when the window moves to another screen or the scaling changes
+        void(win.screen); void(Screen.height); void(Screen.desktopAvailableHeight)
+        return MainController.availableScreenGeometry(win)
+    }
+    readonly property int maximumContentHeight: availableScreen.height > 0
+                                                ? Math.max(300, availableScreen.height - windowFrameAllowance)
+                                                : 16777215
+    // Narrowest window that still shows the rows under the scope, the meters
+    // beside one column of controls, and all of the bottom buttons, without
+    // cutting them off on the right.
+    // 320 is the narrow scope settings pane; scopeFlowPaneWidth itself depends
+    // on the window width, so using it would stop a wide window shrinking.
+    readonly property int minimumConnectedWidth: {
+        const controls = leftControlsColumn.Layout.maximumWidth + mainControlSpacing
+                       + Math.max(320, levelsControlsGroup.implicitWidth)
+                       + mainGroup.leftPadding + mainGroup.rightPadding
+        const needed = Math.ceil(Math.max(controls, lowerButtonsFrame.implicitWidth,
+                                              scopeColumn.implicitWidth))
+                     + contentHorizontalPadding * 2
+        return availableScreen.width > 0 ? Math.min(needed, availableScreen.width - 16) : needed
+    }
     readonly property int contentHorizontalPadding: 8
     readonly property int contentTopPadding: 4
     readonly property int mainControlSpacing: 6
@@ -130,20 +155,34 @@ ApplicationWindow {
     // height is set once in Component.onCompleted instead.
     visible: false
 
-    minimumWidth:  radioConnected ? 360 : mainLayout.implicitWidth + contentHorizontalPadding * 2
+    minimumWidth:  radioConnected ? minimumConnectedWidth : mainLayout.implicitWidth + contentHorizontalPadding * 2
     //minimumHeight: mainLayout.implicitHeight+30
     // mainGroup's height already includes its padding (see mainGroup.fullHeight)
-    minimumHeight: mainLayout.implicitHeight + 8
-                   + scopeVFOGroup.padding * 2
-                   + mainLayout.spacing * 2
+    // Capped at the screen, or the stacked controls of a narrow window make it
+    // taller than a small (or scaled) screen with no way to shrink it.
+    minimumHeight: Math.min(mainLayout.implicitHeight + 8
+                            + scopeVFOGroup.padding * 2
+                            + mainLayout.spacing * 2,
+                            maximumContentHeight)
     onMinimumWidthChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
             win.width = win.minimumWidth
+        // The window grows to the right, e.g. when the radio's buttons appear
+        if (win.radioConnected && win.width <= win.minimumWidth)
+            Qt.callLater(win.keepRightOnScreen)
     }
     onMinimumHeightChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
             win.height = win.minimumHeight
+        // The window grows downwards to its new minimum, e.g. for Dual Scope
+        if (win.radioConnected && win.height <= win.minimumHeight) {
+            keepOnScreenTimer.grown = true
+            keepOnScreenTimer.restart()
+            Qt.callLater(win.keepGrownWindowOnScreen)
+        }
     }
+    onWidthChanged: keepOnScreenTimer.restart()
+    onHeightChanged: keepOnScreenTimer.restart()
 
     component OptionalMeterSlot: Item {
         id: optionalMeterSlot
@@ -1568,9 +1607,69 @@ ApplicationWindow {
             }
             win.width = Math.max(g.width, win.minimumWidth)
             win.height = Math.max(g.height, win.minimumHeight)
+            // The content can need more height than was saved
+            win.keepBottomOnScreen()
+            if (g.width < win.minimumWidth)
+                win.keepRightOnScreen()
             if (g.maximized)
                 win.visibility = Window.Maximized
         }
+    }
+
+    function keepBottomOnScreen() {
+        const area = win.availableScreen
+        // minimumHeight may already be raised but not yet applied to height
+        const h = Math.max(win.height, win.minimumHeight)
+        if (!win.waylandPlatform && area.height > 0 && win.y + h > area.y + area.height)
+            win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - h)
+    }
+
+    function keepRightOnScreen() {
+        const area = win.availableScreen
+        const w = Math.max(win.width, win.minimumWidth)
+        if (win.radioConnected && win.visibility === Window.Windowed && !win.waylandPlatform
+                && area.width > 0 && win.x + w > area.x + area.width)
+            win.x = Math.max(area.x, area.x + area.width - w)
+    }
+
+    function keepGrownWindowOnScreen() {
+        if (win.radioConnected && win.visibility === Window.Windowed)
+            win.keepBottomOnScreen()
+    }
+
+    // More content (Dual Scope, or controls stacking in a narrower window)
+    // raises minimumHeight, which grows the window downwards, past the bottom
+    // of the screen. It is moved up at once, and again when the size settles,
+    // as the window system overrides moves while an edge is being dragged.
+    // A taller size the user chose is left alone.
+    Timer {
+        id: keepOnScreenTimer
+        property bool grown: false
+        interval: 250
+        onTriggered: {
+            if (grown || win.height <= win.minimumHeight)
+                win.keepGrownWindowOnScreen()
+            grown = false
+        }
+    }
+
+    function defaultConnectedSize() {
+        const area = win.availableScreen
+        return Qt.size(Math.max(win.minimumWidth, Math.min(1280, area.width - 16)),
+                       Math.min(800, win.maximumContentHeight))
+    }
+
+    // First connection with no saved size: the window is still shrunk to the
+    // logo, which is too narrow for the controls, so pick a usable size.
+    function applyDefaultConnectedGeometry() {
+        const area = win.availableScreen
+        if (area.width <= 0 || area.height <= 0)
+            return
+        const size = win.defaultConnectedSize()
+        win.width = size.width
+        win.height = size.height
+        win.x = Math.round(area.x + (area.width - win.width) / 2)
+        win.y = Math.round(area.y + (area.height - win.height + win.windowFrameAllowance) / 2)
     }
 
     function rememberConnectedWindowGeometry() {
@@ -1632,12 +1731,22 @@ ApplicationWindow {
             win.scheduleStartupGeometryRestore()
         } else {
             win.connectedGeometryRestored = true
+            win.applyDefaultConnectedGeometry()
         }
     }
 
     function restoreWindowGeometry() {
         if (win.waylandPlatform) {
-            win.visible = true
+            // A Wayland window can't move itself, so if it grew on connecting it
+            // could run off the screen. Open it at the saved size, or a usable one.
+            const saved = MainController.restoredMainWindowGeometry()
+            const size = saved.valid ? saved : win.defaultConnectedSize()
+            win.width = Math.max(win.minimumWidth, size.width)
+            win.height = Math.max(win.minimumHeight, size.height)
+            if (saved.valid && saved.maximized)
+                win.showMaximized()
+            else
+                win.visible = true
             win.connectedGeometryRestored = true
             win.startupGeometryPending = false
             win.wasRadioConnected = win.radioConnected
@@ -1657,8 +1766,22 @@ ApplicationWindow {
     function saveWindowGeometry() {
         // Before the first connection the window is shrunk to the logo, so
         // there is no real geometry to save yet.
-        if ((!win.radioConnected && !win.hasConnectedOnce) || win.waylandPlatform)
+        if (!win.radioConnected && !win.hasConnectedOnce)
             return
+        if (win.waylandPlatform) {
+            // The position is unknown here, so keep the one saved under X11, if any,
+            // or else centre it. While maximized, keep the normal size too.
+            const maximized = win.visibility === Window.Maximized
+            const saved = MainController.restoredMainWindowGeometry()
+            const area = win.availableScreen
+            const size = !maximized ? Qt.size(win.width, win.height)
+                                    : (saved.valid ? saved : win.defaultConnectedSize())
+            MainController.saveMainWindowGeometry(
+                        saved.valid ? saved.x : Math.round(area.x + Math.max(0, area.width - size.width) / 2),
+                        saved.valid ? saved.y : Math.round(area.y + Math.max(0, area.height - size.height) / 2),
+                        size.width, size.height, maximized)
+            return
+        }
         MainController.saveMainWindowGeometry(win.x, win.y, win.width, win.height,
                                               win.visibility === Window.Maximized)
     }
@@ -1807,6 +1930,7 @@ ApplicationWindow {
             // current height, so it could not be shrunk. Say 0 explicitly.
             // (Hiding the frame instead stops the inner layout updating.)
             Layout.preferredHeight: scopeColumn.implicitHeight > 0 ? -1 : 0
+            Layout.minimumHeight: scopeColumn.implicitHeight
             padding: 0
 
             contentItem: ColumnLayout {
@@ -1820,6 +1944,10 @@ ApplicationWindow {
                     delegate: Item {
                         id: row
                         Layout.fillWidth: true
+                        // Preferred, not minimum: a screen too narrow for it still
+                        // gets the whole receiver, squeezed
+                        Layout.preferredWidth: (!detached && receiverVisible && receiverItem)
+                                               ? receiverItem.minimumContentWidth + 2 : 0
 
                         Item { id: attachedHost; anchors.fill: parent }
 
@@ -2115,6 +2243,13 @@ ApplicationWindow {
                                                + topPadding + bottomPadding
             property real targetHeight: fullHeight
             Layout.preferredHeight: targetHeight
+            // Gives way when the screen is too short for everything, so that the
+            // buttons below stay visible. The controls then scroll, while the
+            // meters and Power On/Off beside them are always shown.
+            Layout.fillHeight: true
+            Layout.minimumHeight: Math.min(targetHeight, leftControlsColumn.implicitHeight
+                                                         + topPadding + bottomPadding)
+            Layout.maximumHeight: targetHeight
             clip: true
             padding: 3
 
@@ -2171,10 +2306,53 @@ ApplicationWindow {
                     }
                 }
 
+                Flickable {
+                    id: controlsFlickable
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    implicitWidth: mainControlsFlow.implicitWidth
+                    implicitHeight: mainControlsFlow.implicitHeight
+                    contentWidth: width
+                    contentHeight: mainControlsFlow.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    // Scrolled with the bar or the wheel only: dragging belongs
+                    // to the tuning knob and the sliders.
+                    interactive: false
+                    readonly property real maximumContentY: Math.max(0, contentHeight - height)
+                    onMaximumContentYChanged: contentY = Math.min(contentY, maximumContentY)
+
+                    // The style's own bar is hard to notice in the dark theme
+                    ScrollBar.vertical: ScrollBar {
+                        id: controlsScrollBar
+                        policy: controlsFlickable.maximumContentY > 1 ? ScrollBar.AlwaysOn
+                                                                      : ScrollBar.AlwaysOff
+                        padding: 2
+                        contentItem: Rectangle {
+                            implicitWidth: 8
+                            implicitHeight: 24
+                            radius: 4
+                            color: win.palette.windowText
+                            opacity: controlsScrollBar.pressed || controlsScrollBar.hovered ? 0.9 : 0.6
+                        }
+                        background: Rectangle {
+                            implicitWidth: 12
+                            radius: 6
+                            color: win.palette.windowText
+                            opacity: 0.15
+                        }
+                    }
+                    WheelHandler {
+                        enabled: controlsFlickable.maximumContentY > 1
+                        onWheel: (event) => {
+                            controlsFlickable.contentY = Math.max(0, Math.min(controlsFlickable.maximumContentY,
+                                                                              controlsFlickable.contentY - event.angleDelta.y / 2))
+                        }
+                    }
+
                 Flow {
                     id: mainControlsFlow
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
+                    width: controlsFlickable.width
                     spacing: win.flowSpacing
                     onWidthChanged: win.updateFlowLayout()
 
@@ -2690,6 +2868,7 @@ ApplicationWindow {
                     width: win.radioConnected ? 0 : 1
                     height: 1
                     visible: !win.radioConnected
+                }
                 }
                 }
             }

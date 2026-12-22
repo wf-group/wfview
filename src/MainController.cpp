@@ -17,6 +17,8 @@
 #include <QEvent>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QScreen>
+#include <QWindow>
 #include <QInputMethod>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -738,6 +740,13 @@ void MainController::setReceiverDetached(int i, bool v)
 
     if (m_settings)
         m_settings->saveReceiverSetting(i, QStringLiteral("Detached"), v);
+}
+
+QRect MainController::availableScreenGeometry(QObject *window) const
+{
+    const QWindow *w = qobject_cast<QWindow *>(window);
+    const QScreen *screen = w && w->screen() ? w->screen() : QGuiApplication::primaryScreen();
+    return screen ? screen->availableGeometry() : QRect();
 }
 
 QVariantMap MainController::restoredMainWindowGeometry() const
