@@ -1208,7 +1208,10 @@ void servermain::sendWfShareRigData(const QByteArray &data)
                        .arg(wfShareTxFrames)
                        .arg(payload.size());
         }
-        // Rig replies must all arrive; a lost scope frame is replaced by the next.
+        // Meant as: rig replies must all arrive, a lost scope frame is replaced
+        // by the next. Over IAX it is not: every message is a sequenced full
+        // frame and is retransmitted (IaxClientSession::sendPayload), so a lost
+        // scope frame is resent and holds up the frames behind it.
         sendWfShareMessage(channel, payload, channel != RadioTransportChannel::Scope);
     };
 
@@ -1218,8 +1221,9 @@ void servermain::sendWfShareRigData(const QByteArray &data)
             return;
         }
         // A network Kenwood sends each scope sweep whole (##DD2, ##DD3). Those
-        // go on the scope channel, which is not retransmitted, so they never
-        // hold up replies; serial DD2 chunks must all arrive, so they stay.
+        // go on the scope channel, where a client may treat them as
+        // replaceable; serial DD2 chunks must arrive together, so they stay on
+        // CAT. (Over IAX both channels are retransmitted; see send above.)
         // Not paced: like Icom's scope frames, the radio's own rate (DD0,
         // chosen by the client) sets the speed. A sweep is about 1.3 KB.
         if (!commands.contains("##DD")) {

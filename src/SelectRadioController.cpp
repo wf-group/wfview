@@ -69,7 +69,9 @@ void RadioTableModel::populate(const QList<radio_cap_packet>& radios)
         RadioInfo info;
         info.name = QString(radio.name);
         info.civ = QString("0x%1").arg((uchar)radio.civ, 2, 16, QLatin1Char('0')).toUpper();
-        info.baudrate = QString::number(qFromBigEndian(radio.baudrate));
+        // 0: not on a serial port (a network radio, or one behind wfshare).
+        const quint32 baud = qFromBigEndian(radio.baudrate);
+        info.baudrate = baud == 0 ? tr("N/A") : QString::number(baud);
         info.user = "";
         info.ip = "";
         info.busy = 0;

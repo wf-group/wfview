@@ -905,8 +905,10 @@ void rigCommander::determineRigCaps()
     if (!usingNativeLAN) {
         QList<radio_cap_packet>radios;
         radio_cap_packet r;
+        memset(r.packet, 0, sizeof(r));
         r.civ = char(rigCaps.modelID & 0xff);
-        r.baudrate = qToBigEndian(rigCaps.baudRate);
+        // A wfshare call has no serial port at this end: 0, shown as "N/A".
+        r.baudrate = qToBigEndian(wfShare != nullptr ? quint32(0) : rigCaps.baudRate);
 #ifdef Q_OS_WINDOWS
         strncpy_s(r.name,rigCaps.modelName.toLocal8Bit(),sizeof(r.name)-1);
 #else

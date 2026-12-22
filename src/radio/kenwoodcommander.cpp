@@ -79,6 +79,7 @@ void kenwoodCommander::serialCommSetup(QHash<quint16,rigInfo> rigList, quint16 r
     this->rigCivAddr = rigCivAddr;
     this->rigSerialPort = rigSerialPort;
     this->rigBaudRate = rigBaudRate;
+    rigCaps.baudRate = rigBaudRate;   // for the Radio Status window
     this->vsp = vsp;
     this->vspQueueEnabled = vspUseQueue;
     this->tcpPort = tcpPort;

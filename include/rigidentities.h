@@ -389,7 +389,7 @@ struct rigCapabilities {
 
     QByteArray transceiveCommand;
     quint8 guid[GUIDLEN] = { 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 };
-    quint32 baudRate;
+    quint32 baudRate = 0;   // serial port speed; 0 when not on a serial port
     quint16 memGroups;
     quint16 memories;
     quint16 memStart;

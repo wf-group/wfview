@@ -1252,7 +1252,9 @@ void icomServer::sendCapabilities(CLIENT* c)
         }
 
         r.civ = rig->civAddr;
-        r.baudrate = (quint32)qToBigEndian(rig->baudRate);
+        // A radio reached over its network port has no serial speed: 0
+        // (clients show "N/A").
+        r.baudrate = (quint32)qToBigEndian(rig->lan ? quint32(0) : rig->baudRate);
         /*
             0x80 = 12K only
             0x40 = 44.1K only
