@@ -158,11 +158,6 @@ void IaxRadioTransport::sendMessage(RadioTransportChannel channel, const QByteAr
     }
 }
 
-quint64 IaxRadioTransport::voiceFormat() const
-{
-    return session.voiceFormat();
-}
-
 void IaxRadioTransport::sendVoice(const QByteArray &payload, quint32 durationMs)
 {
     session.sendVoice(payload, durationMs);

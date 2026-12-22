@@ -1,6 +1,5 @@
 #include "servermain.h"
 
-#include "audiopacketcodec.h"
 #include "audiohandler.h"
 #include "lancodecs.h"
 #include "commhandler.h"
@@ -186,16 +185,6 @@ servermain::~servermain()
         delete wfShareStation;
         wfShareStation = Q_NULLPTR;
     }
-    if (wfShareDirect != Q_NULLPTR) {
-        wfShareDirect->disconnectFromServer();
-        delete wfShareDirect;
-        wfShareDirect = Q_NULLPTR;
-    }
-    if (wfShareTxFlushTimer != Q_NULLPTR) {
-        wfShareTxFlushTimer->stop();
-        delete wfShareTxFlushTimer;
-        wfShareTxFlushTimer = Q_NULLPTR;
-    }
 
     // Then the native server, while the radios it refers to still exist: it
     // disconnects its clients and stops the audio threads it started.
@@ -218,7 +207,6 @@ servermain::~servermain()
         delete radio; // This has been created by new in loadSettings();
     }
     serverConfig.rigs.clear();
-    wfShareTxBuffer.clear();
     wfSharePendingToClient.clear();
     wfShareClientConnected = false;
     wfShareClientHasSentCiv = false;
@@ -1039,12 +1027,6 @@ void servermain::startWfShareStation()
         delete wfShareStation;
         wfShareStation = Q_NULLPTR;
     }
-    if (wfShareTxFlushTimer != Q_NULLPTR) {
-        wfShareTxFlushTimer->stop();
-        delete wfShareTxFlushTimer;
-        wfShareTxFlushTimer = Q_NULLPTR;
-    }
-    wfShareTxBuffer.clear();
     wfSharePendingToClient.clear();
     wfShareClientHasSentCiv = false;
 
@@ -1065,10 +1047,6 @@ void servermain::startWfShareStation()
         }
         qInfo(logSystem()).noquote() << QStringLiteral("wfshare station audio formats: %1").arg(names.join(QStringLiteral(", ")));
     }
-    wfShareTxFlushTimer = new QTimer(this);
-    wfShareTxFlushTimer->setSingleShot(true);
-    wfShareTxFlushTimer->setInterval(10);
-    connect(wfShareTxFlushTimer, &QTimer::timeout, this, &servermain::flushWfShareTxBuffer);
 
     connect(wfShareStation, &IaxClientSession::debugMessage, this, [](const QString &message) {
         if (message.contains(QStringLiteral("incoming wfshare call accepted")) ||
@@ -1095,7 +1073,6 @@ void servermain::startWfShareStation()
         wfShareClientHello = wfShareProtocol::Hello();
         if (!connected) {
             wfShareClientHasSentCiv = false;
-            wfShareTxBuffer.clear();
             wfSharePendingToClient.clear();
             wfShareScopeClock.invalidate();
         }
@@ -1165,27 +1142,6 @@ void servermain::startWfShareStation()
                .arg(port);
 
     wfShareStation->registerWithServer(host, port, username, prefs.wfSharePassword, 60);
-}
-
-void servermain::flushWfShareTxBuffer()
-{
-    if (!wfShareClientConnected || wfShareStation == Q_NULLPTR || wfShareTxBuffer.isEmpty()) {
-        wfShareTxBuffer.clear();
-        wfSharePendingToClient.clear();
-        return;
-    }
-
-    const QByteArray payload = wfShareTxBuffer;
-    wfShareTxBuffer.clear();
-
-    wfShareTxFrames++;
-    if (wfShareTxFrames <= 10 || wfShareTxFrames % 100 == 0) {
-        qDebug(logSystem()).noquote()
-            << QStringLiteral("wfshare station sent CI-V frame %1 bytes %2")
-                   .arg(wfShareTxFrames)
-                   .arg(payload.size());
-    }
-    sendWfShareMessage(RadioTransportChannel::Civ, payload, true);
 }
 
 RadioTransportChannel servermain::wfShareRigChannel() const

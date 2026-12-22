@@ -490,8 +490,8 @@ int run(const QString& settingsFile)
 
     // --- Radio connection ---
     // A network radio (for example an IC-705 on Wi-Fi) is reached over its own
-    // LAN interface and re-served from here. Audio is not yet passed on for
-    // network radios, so the serial-only questions below are skipped.
+    // LAN interface and re-served from here. Its audio comes over the network
+    // too, so the serial port, PTT and sound device questions are skipped.
     std::cout << "\nHow is the radio connected to this computer?\n";
     std::cout << "  [0] Serial / USB\n";
     std::cout << "  [1] Network (the radio's own LAN or Wi-Fi interface)\n";

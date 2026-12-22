@@ -2,7 +2,6 @@
 #include <QDebug>
 
 #include "audiohandler.h"
-#include "audiopacketcodec.h"
 #include "icomscopeframeassembler.h"
 #ifdef WFSHARE_SUPPORT
 #include "wfshareclient.h"

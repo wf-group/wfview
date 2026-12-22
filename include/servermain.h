@@ -210,7 +210,6 @@ private:
 
     void setServerToPrefs();
     void startWfShareStation();
-    void flushWfShareTxBuffer();
     void handleWfSharePayload(const QByteArray &payload);
     void handleWfShareSessionMessage(const QByteArray &payload);
     void sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable);
@@ -320,7 +319,6 @@ private:
     rigServer* server = Q_NULLPTR;
     rigCtlD* rigCtl = Q_NULLPTR;
     IaxClientSession* wfShareStation = Q_NULLPTR;
-    IaxClientSession* wfShareDirect = Q_NULLPTR;
     bool wfShareClientConnected = false;
     bool wfShareClientHasSentCiv = false;   // rig data flows once the client said hello or sent CI-V
     bool wfShareHelloSent = false;
@@ -333,8 +331,6 @@ private:
     quint64 wfShareVoiceFormat = 0;   // negotiated for the current call, 0 between calls
     IaxStats wfShareStats;             // latest call statistics, for MCP
     quint32 wfShareVoiceRxSeq = 0;
-    QTimer* wfShareTxFlushTimer = Q_NULLPTR;
-    QByteArray wfShareTxBuffer;
     QByteArray wfSharePendingToClient;   // rig data not yet a complete frame or command
     QElapsedTimer wfShareScopeClock;      // paces Yaesu scope blocks on a call
     stereoToMonoMode wfShareRxMix = stereoToMonoMode::Sum;   // the client's choice, per call

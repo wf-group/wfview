@@ -17,7 +17,6 @@ public:
     bool isConnected() const override;
     RadioTransportState state() const override;
 
-    quint64 voiceFormat() const;
     // The station's hello, once received on this call.
     bool havePeerHello() const { return peerHelloReceived; }
     // A message on the session channel (wfShareProtocol), sent reliably.
