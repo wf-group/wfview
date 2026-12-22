@@ -3,6 +3,8 @@ QT += core gui qml quick testlib network xml multimedia
 TEMPLATE = app
 TARGET = wfview-tests
 CONFIG += c++17 console
+# "make check" runs the tests; "make install" does not install them.
+CONFIG += testcase no_testcase_installs
 
 include(../version.pri)
 CONFIG -= app_bundle
