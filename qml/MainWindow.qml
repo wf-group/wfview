@@ -37,15 +37,17 @@ ApplicationWindow {
     readonly property int maximumContentHeight: availableScreen.height > 0
                                                 ? Math.max(300, availableScreen.height - windowFrameAllowance)
                                                 : 16777215
-    // Narrowest window that still shows the meters beside one column of controls,
-    // and all of the bottom buttons, without cutting them off on the right.
+    // Narrowest window that still shows the rows under the scope, the meters
+    // beside one column of controls, and all of the bottom buttons, without
+    // cutting them off on the right.
     // 320 is the narrow scope settings pane; scopeFlowPaneWidth itself depends
     // on the window width, so using it would stop a wide window shrinking.
     readonly property int minimumConnectedWidth: {
         const controls = leftControlsColumn.Layout.maximumWidth + mainControlSpacing
                        + Math.max(320, levelsControlsGroup.implicitWidth)
                        + mainGroup.leftPadding + mainGroup.rightPadding
-        const needed = Math.ceil(Math.max(controls, lowerButtonsFrame.implicitWidth))
+        const needed = Math.ceil(Math.max(controls, lowerButtonsFrame.implicitWidth,
+                                              scopeColumn.implicitWidth))
                      + contentHorizontalPadding * 2
         return availableScreen.width > 0 ? Math.min(needed, availableScreen.width - 16) : needed
     }
@@ -165,6 +167,9 @@ ApplicationWindow {
     onMinimumWidthChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
             win.width = win.minimumWidth
+        // The window grows to the right, e.g. when the radio's buttons appear
+        if (win.radioConnected && win.width <= win.minimumWidth)
+            Qt.callLater(win.keepRightOnScreen)
     }
     onMinimumHeightChanged: {
         if (!win.radioConnected && !win.hasConnectedOnce && !win.waylandPlatform)
@@ -1604,6 +1609,8 @@ ApplicationWindow {
             win.height = Math.max(g.height, win.minimumHeight)
             // The content can need more height than was saved
             win.keepBottomOnScreen()
+            if (g.width < win.minimumWidth)
+                win.keepRightOnScreen()
             if (g.maximized)
                 win.visibility = Window.Maximized
         }
@@ -1615,6 +1622,14 @@ ApplicationWindow {
         const h = Math.max(win.height, win.minimumHeight)
         if (!win.waylandPlatform && area.height > 0 && win.y + h > area.y + area.height)
             win.y = Math.max(area.y + win.windowFrameAllowance, area.y + area.height - h)
+    }
+
+    function keepRightOnScreen() {
+        const area = win.availableScreen
+        const w = Math.max(win.width, win.minimumWidth)
+        if (win.radioConnected && win.visibility === Window.Windowed && !win.waylandPlatform
+                && area.width > 0 && win.x + w > area.x + area.width)
+            win.x = Math.max(area.x, area.x + area.width - w)
     }
 
     function keepGrownWindowOnScreen() {
@@ -1638,14 +1653,21 @@ ApplicationWindow {
         }
     }
 
+    function defaultConnectedSize() {
+        const area = win.availableScreen
+        return Qt.size(Math.max(win.minimumWidth, Math.min(1280, area.width - 16)),
+                       Math.min(800, win.maximumContentHeight))
+    }
+
     // First connection with no saved size: the window is still shrunk to the
     // logo, which is too narrow for the controls, so pick a usable size.
     function applyDefaultConnectedGeometry() {
         const area = win.availableScreen
         if (area.width <= 0 || area.height <= 0)
             return
-        win.width = Math.max(win.minimumWidth, Math.min(1280, area.width - 16))
-        win.height = Math.min(800, win.maximumContentHeight)
+        const size = win.defaultConnectedSize()
+        win.width = size.width
+        win.height = size.height
         win.x = Math.round(area.x + (area.width - win.width) / 2)
         win.y = Math.round(area.y + (area.height - win.height + win.windowFrameAllowance) / 2)
     }
@@ -1715,7 +1737,16 @@ ApplicationWindow {
 
     function restoreWindowGeometry() {
         if (win.waylandPlatform) {
-            win.visible = true
+            // A Wayland window can't move itself, so if it grew on connecting it
+            // could run off the screen. Open it at the saved size, or a usable one.
+            const saved = MainController.restoredMainWindowGeometry()
+            const size = saved.valid ? saved : win.defaultConnectedSize()
+            win.width = Math.max(win.minimumWidth, size.width)
+            win.height = Math.max(win.minimumHeight, size.height)
+            if (saved.valid && saved.maximized)
+                win.showMaximized()
+            else
+                win.visible = true
             win.connectedGeometryRestored = true
             win.startupGeometryPending = false
             win.wasRadioConnected = win.radioConnected
@@ -1735,8 +1766,22 @@ ApplicationWindow {
     function saveWindowGeometry() {
         // Before the first connection the window is shrunk to the logo, so
         // there is no real geometry to save yet.
-        if ((!win.radioConnected && !win.hasConnectedOnce) || win.waylandPlatform)
+        if (!win.radioConnected && !win.hasConnectedOnce)
             return
+        if (win.waylandPlatform) {
+            // The position is unknown here, so keep the one saved under X11, if any,
+            // or else centre it. While maximized, keep the normal size too.
+            const maximized = win.visibility === Window.Maximized
+            const saved = MainController.restoredMainWindowGeometry()
+            const area = win.availableScreen
+            const size = !maximized ? Qt.size(win.width, win.height)
+                                    : (saved.valid ? saved : win.defaultConnectedSize())
+            MainController.saveMainWindowGeometry(
+                        saved.valid ? saved.x : Math.round(area.x + Math.max(0, area.width - size.width) / 2),
+                        saved.valid ? saved.y : Math.round(area.y + Math.max(0, area.height - size.height) / 2),
+                        size.width, size.height, maximized)
+            return
+        }
         MainController.saveMainWindowGeometry(win.x, win.y, win.width, win.height,
                                               win.visibility === Window.Maximized)
     }
@@ -1899,6 +1944,10 @@ ApplicationWindow {
                     delegate: Item {
                         id: row
                         Layout.fillWidth: true
+                        // Preferred, not minimum: a screen too narrow for it still
+                        // gets the whole receiver, squeezed
+                        Layout.preferredWidth: (!detached && receiverVisible && receiverItem)
+                                               ? receiverItem.minimumContentWidth + 2 : 0
 
                         Item { id: attachedHost; anchors.fill: parent }
 
