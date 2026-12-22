@@ -780,7 +780,12 @@ void kenwoodCommander::noteCommandsSent(const QByteArray &data)
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     for (const QByteArray &command : data.split(';')) {
         const QByteArray trimmed = command.trimmed();
-        if (!trimmed.isEmpty())
+        if (trimmed.isEmpty())
+            continue;
+        // The network login carries the password: never keep it for the log.
+        if (trimmed.startsWith("##ID"))
+            recentCommands.append({now, QByteArrayLiteral("##ID<hidden>;")});
+        else
             recentCommands.append({now, command + ';'});
     }
     while (recentCommands.size() > 12)
