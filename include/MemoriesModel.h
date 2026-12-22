@@ -257,6 +257,9 @@ private:
     bool readCSVRow(QTextStream &in, QStringList *row);
 
     cachingQueue* m_queue = nullptr;
+    // Our own copy: the original belongs to the radio, which is deleted before this
+    // model on disconnect or exit, while the table can still be reading from us.
+    rigCapabilities m_rigCapsCopy;
     rigCapabilities* m_rigCaps = nullptr;
 
     QVector<MemoryRow> m_memories;
