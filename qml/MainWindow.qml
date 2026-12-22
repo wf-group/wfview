@@ -1738,11 +1738,15 @@ ApplicationWindow {
     function restoreWindowGeometry() {
         if (win.waylandPlatform) {
             // A Wayland window can't move itself, so if it grew on connecting it
-            // could run off the screen. Open it at a usable size instead.
-            const size = win.defaultConnectedSize()
-            win.width = size.width
+            // could run off the screen. Open it at the saved size, or a usable one.
+            const saved = MainController.restoredMainWindowGeometry()
+            const size = saved.valid ? saved : win.defaultConnectedSize()
+            win.width = Math.max(win.minimumWidth, size.width)
             win.height = Math.max(win.minimumHeight, size.height)
-            win.visible = true
+            if (saved.valid && saved.maximized)
+                win.showMaximized()
+            else
+                win.visible = true
             win.connectedGeometryRestored = true
             win.startupGeometryPending = false
             win.wasRadioConnected = win.radioConnected
@@ -1762,8 +1766,22 @@ ApplicationWindow {
     function saveWindowGeometry() {
         // Before the first connection the window is shrunk to the logo, so
         // there is no real geometry to save yet.
-        if ((!win.radioConnected && !win.hasConnectedOnce) || win.waylandPlatform)
+        if (!win.radioConnected && !win.hasConnectedOnce)
             return
+        if (win.waylandPlatform) {
+            // The position is unknown here, so keep the one saved under X11, if any,
+            // or else centre it. While maximized, keep the normal size too.
+            const maximized = win.visibility === Window.Maximized
+            const saved = MainController.restoredMainWindowGeometry()
+            const area = win.availableScreen
+            const size = !maximized ? Qt.size(win.width, win.height)
+                                    : (saved.valid ? saved : win.defaultConnectedSize())
+            MainController.saveMainWindowGeometry(
+                        saved.valid ? saved.x : Math.round(area.x + Math.max(0, area.width - size.width) / 2),
+                        saved.valid ? saved.y : Math.round(area.y + Math.max(0, area.height - size.height) / 2),
+                        size.width, size.height, maximized)
+            return
+        }
         MainController.saveMainWindowGeometry(win.x, win.y, win.width, win.height,
                                               win.visibility === Window.Maximized)
     }
