@@ -197,6 +197,13 @@ servermain::~servermain()
         wfShareTxFlushTimer = Q_NULLPTR;
     }
 
+    // Then the native server, while the radios it refers to still exist: it
+    // disconnects its clients and stops the audio threads it started.
+    if (serverThread != Q_NULLPTR) {
+        serverThread->quit();
+        serverThread->wait();
+    }
+
     for (RIGCONFIG* radio : serverConfig.rigs)
     {
         // Audio threads (wfshare or native server audio) are children of this
@@ -211,10 +218,6 @@ servermain::~servermain()
         delete radio; // This has been created by new in loadSettings();
     }
     serverConfig.rigs.clear();
-    if (serverThread != Q_NULLPTR) {
-        serverThread->quit();
-        serverThread->wait();
-    }
     wfShareTxBuffer.clear();
     wfSharePendingToClient.clear();
     wfShareClientConnected = false;
