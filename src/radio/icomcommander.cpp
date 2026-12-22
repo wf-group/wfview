@@ -1957,7 +1957,7 @@ void icomCommander::parseCommand()
         break;
     case funcReadFreqOffset:
     {
-        // CI-V 0x18 transfers the repeater offset in 100-Hz units (the write
+        // CI-V 0x0D transfers the repeater offset in 100-Hz units (the write
         // path drops the lowest BCD byte via .mid(1,3)), so scale back to Hz.
         freqt offset = parseFreqData(payloadIn, receiver);
         offset.Hz *= 100;

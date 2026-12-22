@@ -59,12 +59,14 @@ void MemoriesModel::ensureInitialized()
         return;
 
     m_queue = cachingQueue::getInstance();
-    m_rigCaps = m_queue->getRigCaps();
+    const rigCapabilities* caps = m_queue->getRigCaps();
 
-    if (!m_rigCaps) {
+    if (!caps) {
         qWarning() << "No rigCaps available";
         return;
     }
+    m_rigCapsCopy = *caps;
+    m_rigCaps = &m_rigCapsCopy;
 
     //qDebug() << "Calling initializeModel()";
     initializeModel();
