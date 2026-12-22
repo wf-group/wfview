@@ -291,6 +291,7 @@ void kenwoodCommander::lanConnected()
         startRtpAudio(false);   // stopped when the session dropped
     }
     loginRequired=true;
+    partial.clear();   // a reply cut short by the last session must not garble this one's
     pendingNetworkCommands.clear();
     networkRttBaseline = -1;
     networkResponseCount = 0;
