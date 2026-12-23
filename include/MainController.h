@@ -534,6 +534,7 @@ private:
     friend class McpHostWfview;
 #endif
     void buildUiSpecs();
+    void recordPowerState(bool on);
     void setRadioStatusText(const QString& text);
     // Footer text clears itself after expireSeconds (<= 0: kept until replaced).
     void setFooterMessageText(const QString& text, int expireSeconds = 10);
