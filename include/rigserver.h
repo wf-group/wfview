@@ -4,8 +4,10 @@
 #include <QObject>
 
 #include <QDebug>
+#include <QElapsedTimer>
 #include <QHostAddress>
 
+#include "clientptt.h"
 #include "packettypes.h"
 #include "rigidentities.h"
 #include "rigcommander.h"
@@ -159,6 +161,18 @@ protected:
     virtual void dropUnauthorizedClients();
     cachingQueue *queue;
     networkStatus status;
+
+    // A radio must not stay keyed when the client that keyed it goes away.
+    // client is any pointer that identifies the client; it is not followed.
+    //
+    // Call for all data a client sends to the radio. A null radio means every
+    // radio of this server.
+    void trackClientPtt(manufacturersType_t manufacturer, const void* client, RIGCONFIG* radio, const QByteArray& data);
+    // Call when anything else shows that the client is still there.
+    void clientHeard(const void* client);
+    // Call when the client has logged out or was dropped.
+    void clientGone(const void* client);
+
     // The address to bind: one interface, or a wildcard for all interfaces.
     QHostAddress serverListenAddress() const;
     // True when the configured listen address selects every interface.
@@ -173,7 +187,13 @@ protected:
 
 private:
     QHostAddress automaticListenAddress() const;
-    // rigServer should have no private vars as it is only ever subclassed.
+    void checkLostClients();
+    void sendUnkey(const QList<clientPtt::Unkey>& unkeys, const char* reason);
+
+    clientPtt ptt;
+    QElapsedTimer pttClock;
+    // Runs only while a client has a radio keyed.
+    QTimer* pttTimer = nullptr;
 
 };
 
