@@ -45,3 +45,7 @@ bool lanSanitizeCodecs(manufacturersType_t manufacturer, quint8 *rxCodec, quint8
 // The ##VP mode that asks a Kenwood server for this codec:
 // 1 = LPCM 16 bit, 2 = ADPCM, 3 = Opus (wfview servers only).
 quint8 kenwoodVoipModeForCodec(quint8 codec);
+
+// The ##KN4 value (VoIP jitter buffer, in units of 20 ms) for at least this
+// much latency. The radio only offers 80, 200, 500 and 800 ms.
+quint8 kenwoodJitterBufferForLatency(int latencyMs);

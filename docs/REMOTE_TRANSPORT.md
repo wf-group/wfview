@@ -61,6 +61,7 @@ or set these per radio under `[Radios]`:
 1\LanUsername=radiouser
 1\LanPassword=radiopassword
 1\LanAdminLogin=false
+1\LanLatency=150
 ```
 
 `LanAdminLogin` (Kenwood only, default `false`) says whether `LanUsername` is
@@ -68,6 +69,20 @@ an administrator account on the radio (KNS settings); the login has to say
 which, and the radio refuses a wrong claim. `Connection` defaults to `serial`. `LanSerialPort` is the radio's CI-V (Icom)
 or CAT (Yaesu) port; `LanScopePort` is used by Yaesu only. Mixing network and
 serial radios in one wfserver is not supported.
+
+`LanLatency` (30 to 1000 ms, optional) sets the audio latency asked of the
+radio. What it does depends on the make:
+
+- Icom: the size of the radio's transmit buffer. wfserver also drops receive
+  audio that arrives more than 1.5 times this late. Default 150.
+- Yaesu: the playback and record latency sent with the audio stream.
+  Default 150.
+- Kenwood: the radio's own "VoIP Jitter Buffer" setting, which is 80, 200, 500
+  or 800 ms; the first one long enough is used. The radio only accepts this
+  from an administrator (`LanAdminLogin=true`) and keeps it afterwards. If
+  `LanLatency` is not set, the radio's setting is left alone.
+
+It does not change the client's own receive buffer, which is set in wfview.
 
 Control, scope and audio are passed on, to native wfview clients and to
 wfshare. wfserver asks the radio for 16-bit PCM, 1 channel, 16 kHz audio

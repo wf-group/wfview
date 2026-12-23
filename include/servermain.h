@@ -218,9 +218,11 @@ private:
     void sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable);
     void sendWfShareHello();
     void connectNetworkRadioAudio(RIGCONFIG *radio);
+    void setKenwoodJitterBuffer(RIGCONFIG *radio); // applies LanLatency
     // The audio format wfserver asks a network radio for.
     static constexpr quint8 networkRadioCodec = 0x04;        // LPCM 16-bit, 1 channel
     static constexpr quint32 networkRadioSampleRate = 16000;
+    static constexpr quint16 defaultNetworkRadioLatency = 150;        // ms, unless LanLatency is set
     RadioTransportChannel wfShareRigChannel() const;
     void sendWfShareRigData(const QByteArray &data);
     void sendWfShareScopeBlock(const QByteArray &block);

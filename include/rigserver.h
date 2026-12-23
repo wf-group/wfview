@@ -68,6 +68,7 @@ struct RIGCONFIG {
     // instead of a serial port, using lanPrefs.
     bool lan = false;
     udpPreferences lanPrefs;
+    quint16 lanLatency = 0; // ms, 0 when LanLatency is not set
 };
 
 

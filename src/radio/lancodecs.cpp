@@ -76,3 +76,12 @@ quint8 kenwoodVoipModeForCodec(quint8 codec)
         return 1;
     }
 }
+
+quint8 kenwoodJitterBufferForLatency(int latencyMs)
+{
+    for (quint8 step : {4, 10, 25}) {
+        if (latencyMs <= step * 20)
+            return step;
+    }
+    return 40;
+}

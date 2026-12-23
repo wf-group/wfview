@@ -1622,6 +1622,9 @@ void kenwoodCommander::parseData(QByteArray data)
             if (d.toInt())
                 startRtpAudio(false);
             break;
+        case funcVOIPBuffer:
+            qInfo(logRig()) << "The radio's VoIP jitter buffer is" << d.toInt() * 20 << "ms";
+            break;
         case funcFilterControlSSB:
         case funcFilterControlData:
             value.setValue<bool>(d.right(type.bytes).toUShort() != 0);

@@ -13,6 +13,7 @@ private slots:
     void sanitizeReplacesUnsupported();
     void sanitizeKenwoodTxFollowsRx();
     void kenwoodVoipModes();
+    void kenwoodJitterBuffer();
 };
 
 void LanCodecsTest::oemCodecsComeFirst()
@@ -88,6 +89,17 @@ void LanCodecsTest::kenwoodVoipModes()
     QCOMPARE(kenwoodVoipModeForCodec(lanCodecAdpcm1ch), quint8(2));
     QCOMPARE(kenwoodVoipModeForCodec(lanCodecOpus1ch), quint8(3));
     QCOMPARE(kenwoodVoipModeForCodec(lanCodecULaw1ch), quint8(1));
+}
+
+void LanCodecsTest::kenwoodJitterBuffer()
+{
+    QCOMPARE(kenwoodJitterBufferForLatency(30), quint8(4));
+    QCOMPARE(kenwoodJitterBufferForLatency(80), quint8(4));
+    QCOMPARE(kenwoodJitterBufferForLatency(81), quint8(10));
+    QCOMPARE(kenwoodJitterBufferForLatency(200), quint8(10));
+    QCOMPARE(kenwoodJitterBufferForLatency(500), quint8(25));
+    QCOMPARE(kenwoodJitterBufferForLatency(501), quint8(40));
+    QCOMPARE(kenwoodJitterBufferForLatency(1000), quint8(40));
 }
 
 int runLanCodecsTests(int argc, char **argv)

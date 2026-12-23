@@ -264,18 +264,19 @@ void servermain::openRig()
 
                 // The radio's audio stream is opened but not played here: the
                 // servers and wfshare take it from radioAudioStream (see makeRig).
+                const quint16 latency = radio->lanLatency > 0 ? radio->lanLatency : defaultNetworkRadioLatency;
                 audioSetup rx = radio->rxAudioSetup;
                 rx.playLocally = false;
                 rx.isinput = false;
                 rx.codec = networkRadioCodec;
                 rx.sampleRate = networkRadioSampleRate;
-                rx.latency = 150;
+                rx.latency = latency;
                 memcpy(rx.guid, radio->guid, GUIDLEN);
                 audioSetup tx = radio->txAudioSetup;
                 tx.isinput = true;
                 tx.codec = networkRadioCodec;
                 tx.sampleRate = networkRadioSampleRate;
-                tx.latency = 150;
+                tx.latency = latency;
                 memcpy(tx.guid, radio->guid, GUIDLEN);
 
                 qInfo(logSystem()).noquote()
@@ -503,6 +504,8 @@ void servermain::receiveRigCaps(rigCapabilities* rigCaps)
             // Added so that server receives rig capabilities.
             //emit sendRigCaps(rigCaps);
 
+            setKenwoodJitterBuffer(radio);
+
             // A network Kenwood sends audio only once asked (wfview's
             // MainController does the same for its own connection).
             if (radio->lan && rigCaps->commands.contains(funcVOIP)) {
@@ -518,6 +521,31 @@ void servermain::receiveRigCaps(rigCapabilities* rigCaps)
         }
     }
     return;
+}
+
+void servermain::setKenwoodJitterBuffer(RIGCONFIG *radio)
+{
+    // Icom and Yaesu are told the latency when their audio stream is opened.
+    // A Kenwood keeps it as a setting of its own, so it is left alone unless
+    // LanLatency asks for a change.
+    if (!radio->lan || radio->lanLatency == 0 || prefs.manufacturer != manufKenwood) {
+        return;
+    }
+    if (!radio->rigCaps->commands.contains(funcVOIPBuffer)) {
+        qWarning(logSystem()) << "LanLatency is not used: the rig file has no VOIP Buffer command";
+        return;
+    }
+    if (!radio->lanPrefs.adminLogin) {
+        qWarning(logSystem()) << "LanLatency is not used: a Kenwood only lets an administrator change its"
+                              << "VoIP jitter buffer (see LanAdminLogin)";
+        return;
+    }
+    const uchar buffer = kenwoodJitterBufferForLatency(radio->lanLatency);
+    qInfo(logSystem()) << "Setting the radio's VoIP jitter buffer to" << buffer * 20 << "ms";
+    rigCommander *rig = radio->rig;
+    QMetaObject::invokeMethod(rig, [rig, buffer]() {
+        rig->receiveCommand(funcVOIPBuffer, QVariant::fromValue<uchar>(buffer), 0);
+    }, Qt::QueuedConnection);
 }
 
 void servermain::connectNetworkRadioAudio(RIGCONFIG *radio)
@@ -1525,6 +1553,14 @@ void servermain::loadSettings()
             // Kenwood: whether LanUsername is an administrator on the radio.
             // The login says which, and the radio refuses a wrong claim.
             lan.adminLogin = settings->value("LanAdminLogin", false).toBool();
+            if (settings->contains("LanLatency")) {
+                const int latency = settings->value("LanLatency").toInt();
+                tempPrefs->lanLatency = quint16(qBound(30, latency, 1000));
+                if (latency != tempPrefs->lanLatency) {
+                    qWarning(logSystem()) << "Radio" << i << "LanLatency" << latency
+                                          << "is outside 30-1000 ms, using" << tempPrefs->lanLatency;
+                }
+            }
             lan.connectionType = normalizeConnectionType(
                 settings->value("LanConnectionType", int(udpDefPrefs.connectionType)).toInt());
             if (lan.ipAddress.isEmpty()) {
