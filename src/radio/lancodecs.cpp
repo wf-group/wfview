@@ -46,6 +46,60 @@ bool lanCodecSupported(manufacturersType_t manufacturer, quint8 codec, bool tx)
     return false;
 }
 
+QList<lanCodecInfo> lanRadioCodecs(manufacturersType_t manufacturer, bool tx)
+{
+    QList<lanCodecInfo> codecs;
+    for (const lanCodecInfo &info : lanCodecs(manufacturer, tx)) {
+        if (info.oem)
+            codecs.append(info);
+    }
+    return codecs;
+}
+
+int lanCodecChannels(quint8 codec)
+{
+    switch (codec) {
+    case lanCodecPcm8Bit2ch:
+    case lanCodecPcm16Bit2ch:
+    case lanCodecULaw2ch:
+    case lanCodecOpus2ch:
+        return 2;
+    default:
+        return 1;
+    }
+}
+
+QString lanCodecKey(quint8 codec)
+{
+    switch (codec) {
+    case lanCodecPcm16Bit1ch:
+        return QStringLiteral("pcm16");
+    case lanCodecPcm8Bit1ch:
+        return QStringLiteral("pcm8");
+    case lanCodecULaw1ch:
+        return QStringLiteral("ulaw");
+    case lanCodecPcm16Bit2ch:
+        return QStringLiteral("pcm16-2ch");
+    case lanCodecPcm8Bit2ch:
+        return QStringLiteral("pcm8-2ch");
+    case lanCodecULaw2ch:
+        return QStringLiteral("ulaw-2ch");
+    default:
+        return QString();
+    }
+}
+
+quint8 lanCodecFromKey(const QString &key)
+{
+    const QString wanted = key.trimmed();
+    for (quint8 codec : {lanCodecPcm16Bit1ch, lanCodecPcm8Bit1ch, lanCodecULaw1ch,
+                         lanCodecPcm16Bit2ch, lanCodecPcm8Bit2ch, lanCodecULaw2ch}) {
+        if (wanted.compare(lanCodecKey(codec), Qt::CaseInsensitive) == 0)
+            return codec;
+    }
+    return 0;
+}
+
 bool lanSanitizeCodecs(manufacturersType_t manufacturer, quint8 *rxCodec, quint8 *txCodec)
 {
     if (rxCodec == nullptr || txCodec == nullptr)

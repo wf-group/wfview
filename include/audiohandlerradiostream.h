@@ -28,13 +28,14 @@ class radioAudioStream : public QObject
 public:
     static radioAudioStream *instance();
 
-    // The radio's stream format: an LPCM codec byte (0x04 or 0x10) and rate.
+    // A stream's format: a PCM or uLaw codec byte (see lancodecs.h) and rate.
     struct Format {
         quint8 codec = 0;
         quint32 sampleRate = 0;
     };
-    void setFormat(const quint8 *guid, quint8 codec, quint32 sampleRate);
-    Format format(const quint8 *guid) const;
+    void setFormats(const quint8 *guid, const Format &receive, const Format &transmit);
+    Format receiveFormat(const quint8 *guid) const;
+    Format transmitFormat(const quint8 *guid) const;
 
     static QByteArray key(const quint8 *guid) { return QByteArray(reinterpret_cast<const char *>(guid), GUIDLEN); }
 
@@ -50,7 +51,8 @@ signals:
 private:
     explicit radioAudioStream(QObject *parent = nullptr) : QObject(parent) {}
     mutable QMutex mutex;
-    QHash<QByteArray, Format> formats;
+    QHash<QByteArray, Format> receiveFormats;
+    QHash<QByteArray, Format> transmitFormats;
 };
 
 // The radio's receive audio, as an input device.

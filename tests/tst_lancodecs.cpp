@@ -14,6 +14,9 @@ private slots:
     void sanitizeKenwoodTxFollowsRx();
     void kenwoodVoipModes();
     void kenwoodJitterBuffer();
+    void radioCodecsHaveKeys();
+    void unknownKeys();
+    void channels();
 };
 
 void LanCodecsTest::oemCodecsComeFirst()
@@ -100,6 +103,40 @@ void LanCodecsTest::kenwoodJitterBuffer()
     QCOMPARE(kenwoodJitterBufferForLatency(500), quint8(25));
     QCOMPARE(kenwoodJitterBufferForLatency(501), quint8(40));
     QCOMPARE(kenwoodJitterBufferForLatency(1000), quint8(40));
+}
+
+// Every format an Icom offers can be named in wfserver's settings file.
+void LanCodecsTest::radioCodecsHaveKeys()
+{
+    for (bool tx : {false, true}) {
+        const QList<lanCodecInfo> codecs = lanRadioCodecs(manufIcom, tx);
+        QCOMPARE(codecs.size(), tx ? 3 : 6);
+        for (const lanCodecInfo &info : codecs) {
+            QVERIFY(info.oem);
+            QVERIFY(!lanCodecKey(info.codec).isEmpty());
+            QCOMPARE(lanCodecFromKey(lanCodecKey(info.codec)), info.codec);
+            QCOMPARE(lanCodecKey(info.codec).endsWith(QLatin1String("-2ch")), lanCodecChannels(info.codec) == 2);
+            if (tx)
+                QCOMPARE(lanCodecChannels(info.codec), 1);
+        }
+    }
+}
+
+void LanCodecsTest::unknownKeys()
+{
+    QCOMPARE(lanCodecFromKey(QStringLiteral(" PCM16-2CH ")), lanCodecPcm16Bit2ch);
+    QCOMPARE(lanCodecFromKey(QString()), quint8(0));
+    QCOMPARE(lanCodecFromKey(QStringLiteral("opus")), quint8(0));
+    QVERIFY(lanCodecKey(lanCodecOpus1ch).isEmpty());
+}
+
+void LanCodecsTest::channels()
+{
+    QCOMPARE(lanCodecChannels(lanCodecPcm16Bit1ch), 1);
+    QCOMPARE(lanCodecChannels(lanCodecAdpcm1ch), 1);
+    QCOMPARE(lanCodecChannels(lanCodecPcm16Bit2ch), 2);
+    QCOMPARE(lanCodecChannels(lanCodecULaw2ch), 2);
+    QCOMPARE(lanCodecChannels(lanCodecOpus2ch), 2);
 }
 
 int runLanCodecsTests(int argc, char **argv)

@@ -69,6 +69,9 @@ struct RIGCONFIG {
     bool lan = false;
     udpPreferences lanPrefs;
     quint16 lanLatency = 0; // ms, 0 when LanLatency is not set
+    // The audio formats asked of the radio (LanRxAudioFormat, LanTxAudioFormat).
+    quint8 lanRxCodec = 0x04; // LPCM 16-bit, 1 channel
+    quint8 lanTxCodec = 0x04;
 };
 
 

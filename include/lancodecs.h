@@ -3,6 +3,7 @@
 #include "wfviewtypes.h"
 
 #include <QList>
+#include <QString>
 #include <QtGlobal>
 
 // Audio codecs for LAN connections, using Icom's codec byte values, which
@@ -36,6 +37,18 @@ struct lanCodecInfo
 
 QList<lanCodecInfo> lanCodecs(manufacturersType_t manufacturer, bool tx);
 bool lanCodecSupported(manufacturersType_t manufacturer, quint8 codec, bool tx);
+
+// The formats the manufacturer's own radios offer, without those only a wfview
+// or wfserver server adds.
+QList<lanCodecInfo> lanRadioCodecs(manufacturersType_t manufacturer, bool tx);
+
+// Receive audio channels in a codec: 1 or 2.
+int lanCodecChannels(quint8 codec);
+
+// Names for the PCM and uLaw formats in wfserver's settings file: "pcm16",
+// "pcm8" and "ulaw", with "-2ch" added for 2 channels. Empty or 0 if unknown.
+QString lanCodecKey(quint8 codec);
+quint8 lanCodecFromKey(const QString &key);
 
 // Replaces unsupported codecs with lanCodecDefault. Kenwood sets both
 // directions with one command, so its TX codec follows the RX codec.

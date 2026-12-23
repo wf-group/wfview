@@ -62,6 +62,8 @@ or set these per radio under `[Radios]`:
 1\LanPassword=radiopassword
 1\LanAdminLogin=false
 1\LanLatency=150
+1\LanRxAudioFormat=pcm16-2ch
+1\LanTxAudioFormat=pcm16
 ```
 
 `LanAdminLogin` (Kenwood only, default `false`) says whether `LanUsername` is
@@ -84,9 +86,17 @@ radio. What it does depends on the make:
 
 It does not change the client's own receive buffer, which is set in wfview.
 
+`LanRxAudioFormat` and `LanTxAudioFormat` (Icom only, default `pcm16`) set the
+audio formats asked of the radio, always at 16 kHz. Receive can be `pcm16`,
+`pcm8`, `ulaw`, `pcm16-2ch`, `pcm8-2ch` or `ulaw-2ch`; transmit is always one
+channel: `pcm16`, `pcm8` or `ulaw`. With a 2-channel format a radio with two
+receivers (IC-7610, IC-9700) sends main on the left and sub on the right, so a
+wfshare client can choose between them (see "wfshare audio"). They are read at
+startup: restart wfserver after a change.
+
 Control, scope and audio are passed on, to native wfview clients and to
-wfshare. wfserver asks the radio for 16-bit PCM, 1 channel, 16 kHz audio
-(for a Kenwood, VOIP mode 1, asked for once the radio is identified), and
+wfshare. Unless the formats above say otherwise, wfserver asks the radio for
+16-bit PCM, 1 channel, 16 kHz audio (for a Kenwood, VOIP mode 1, asked for once the radio is identified), and
 plays nothing on the server. Its servers and wfshare treat that stream as the
 radio's sound device (audio type `radioStreamAudio`,
 `include/audiohandlerradiostream.h`): each converts it to the format its
@@ -101,8 +111,9 @@ drops a session that sends no commands (a TS-890 after about 21 s); clients
 poll constantly, and between clients wfserver sends a power status read
 (`PS;`) after 10 s without a command.
 
-Limits: the stream is mono, so both receivers of a dual-watch radio are not
-available separately (wfshare's `audioMix` has nothing to choose from).
+Limits: Kenwood and Yaesu network streams are mono, as is Icom's by default, so
+there wfshare's `audioMix` has nothing to choose from. A native client that
+asks for a 1-channel format hears the left channel of a 2-channel stream.
 Tried so far: Icom control, and a TS-890 over wfshare (control, scope and
 audio). Kenwood through the native server, Yaesu network radios, and Icom
 network audio are untested.
@@ -146,14 +157,16 @@ Which formats are offered is a setting on each end, kept in the order above:
   `WfShareAudioFormats=slin,ulaw`. Empty or missing means all four. The
   station logs the list at startup ("wfshare station audio formats").
 
-wfshare audio is mono end to end. A station radio with 2-channel USB audio
-(for example an IC-7610 in dual watch, main left and sub right) is mixed to
-mono at the station, both receivers at half level; other wfview audio paths
+wfshare audio is mono end to end. A station radio with 2-channel audio, over
+USB or the network (`LanRxAudioFormat`), is mixed to mono at the station, both
+receivers at half level (for example an IC-7610 in dual watch, main left and
+sub right); other wfview audio paths
 still keep the left channel when they need mono. The client can ask for one
 side instead: the Channel setting of wfview's RX audio processing (Left, Right,
 Auto or Sum to Mono) is sent to the station during a call (`audioMix`, below),
 and the station changes its mix without restarting the audio. Each call starts
-with both. The setting does nothing on a mono radio.
+with both. On a mono radio the setting does nothing; the station logs a warning
+when the client asks for Left or Right.
 
 The PBX's `allow=` lists still decide what each leg may use; the setting is
 for leaving out a format that the PBX accepts but cannot carry (see below).
@@ -275,7 +288,8 @@ station that sends no `radioLink` as serial.
 
 `audioMix` (client to station): `channel` is `left`, `right` or `sum`. The
 client sends it after the station's hello and whenever the setting changes. A
-station that does not know the message, or the channel, ignores it.
+station that does not know the message, or the channel, ignores it. A station
+whose audio input has one channel logs a warning for `left` and `right`.
 
 ### Extending the protocol
 

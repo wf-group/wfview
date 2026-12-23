@@ -268,13 +268,13 @@ void servermain::openRig()
                 audioSetup rx = radio->rxAudioSetup;
                 rx.playLocally = false;
                 rx.isinput = false;
-                rx.codec = networkRadioCodec;
+                rx.codec = radio->lanRxCodec;
                 rx.sampleRate = networkRadioSampleRate;
                 rx.latency = latency;
                 memcpy(rx.guid, radio->guid, GUIDLEN);
                 audioSetup tx = radio->txAudioSetup;
                 tx.isinput = true;
-                tx.codec = networkRadioCodec;
+                tx.codec = radio->lanTxCodec;
                 tx.sampleRate = networkRadioSampleRate;
                 tx.latency = latency;
                 memcpy(tx.guid, radio->guid, GUIDLEN);
@@ -509,7 +509,7 @@ void servermain::receiveRigCaps(rigCapabilities* rigCaps)
             // A network Kenwood sends audio only once asked (wfview's
             // MainController does the same for its own connection).
             if (radio->lan && rigCaps->commands.contains(funcVOIP)) {
-                const uchar mode = kenwoodVoipModeForCodec(networkRadioCodec);
+                const uchar mode = kenwoodVoipModeForCodec(radio->lanRxCodec);
                 qInfo(logSystem()) << "Asking the network radio for its audio stream, VOIP mode" << mode;
                 rigCommander *rig = radio->rig;
                 QMetaObject::invokeMethod(rig, [rig, mode]() {
@@ -555,7 +555,8 @@ void servermain::connectNetworkRadioAudio(RIGCONFIG *radio)
     memcpy(radio->rxAudioSetup.guid, radio->guid, GUIDLEN);
     memcpy(radio->txAudioSetup.guid, radio->guid, GUIDLEN);
     radioAudioStream *stream = radioAudioStream::instance();
-    stream->setFormat(radio->guid, networkRadioCodec, networkRadioSampleRate);
+    stream->setFormats(radio->guid, {radio->lanRxCodec, networkRadioSampleRate},
+                       {radio->lanTxCodec, networkRadioSampleRate});
 
     const QByteArray guid = radioAudioStream::key(radio->guid);
     rigCommander *rig = radio->rig;
@@ -1270,7 +1271,7 @@ void servermain::sendWfShareScopeBlock(const QByteArray &block)
 void servermain::applyWfShareRxMix()
 {
     // Changed on the running input, so the call's audio does not stop. A
-    // mono radio is unaffected.
+    // mono input has nothing to choose from; say so if the client asked.
     for (RIGCONFIG *radio : serverConfig.rigs) {
         if (radio == Q_NULLPTR || radio->rxaudio == Q_NULLPTR) {
             continue;
@@ -1278,8 +1279,25 @@ void servermain::applyWfShareRxMix()
         radio->rxAudioSetup.stereoToMono = wfShareRxMix;
         audioHandlerBase *handler = radio->rxaudio;
         const stereoToMonoMode mode = wfShareRxMix;
-        QMetaObject::invokeMethod(handler, [handler, mode]() {
+        QString mono;   // empty for radios the call does not use
+        if (radio == serverConfig.rigs.first()) {
+            mono = radio->lan
+                ? QStringLiteral("the network radio's receive audio has one channel")
+                : QStringLiteral("the audio input \"%1\" has one channel").arg(radio->rxAudioSetup.name);
+            if (radio->lan && prefs.manufacturer == manufIcom) {
+                mono += QStringLiteral(" (LanRxAudioFormat=%1). For a radio with two receivers, set "
+                                       "LanRxAudioFormat=%2 and restart wfserver")
+                            .arg(lanCodecKey(radio->lanRxCodec), lanCodecKey(lanCodecPcm16Bit2ch));
+            }
+        }
+        QMetaObject::invokeMethod(handler, [handler, mode, mono]() {
             handler->setStereoToMono(mode);
+            // Known only here: the device is opened in the handler's thread.
+            if (mode != stereoToMonoMode::Sum && !mono.isEmpty() && handler->deviceChannels() == 1) {
+                qWarning(logSystem()).noquote()
+                    << QStringLiteral("wfshare client asked for the %1 receive channel, which is not possible: %2")
+                           .arg(stereoToMonoName(mode), mono);
+            }
         }, Qt::QueuedConnection);
     }
 }
@@ -1561,6 +1579,7 @@ void servermain::loadSettings()
                                           << "is outside 30-1000 ms, using" << tempPrefs->lanLatency;
                 }
             }
+            loadLanAudioFormats(tempPrefs, i);
             lan.connectionType = normalizeConnectionType(
                 settings->value("LanConnectionType", int(udpDefPrefs.connectionType)).toInt());
             if (lan.ipAddress.isEmpty()) {
@@ -1746,6 +1765,38 @@ void servermain::loadSettings()
     delete audio;
 #endif
 
+}
+
+void servermain::loadLanAudioFormats(RIGCONFIG *radio, int index)
+{
+    // Called with the radio's settings group open.
+    const auto read = [&](const QString &setting, bool tx, quint8 *codec) {
+        const QString key = settings->value(setting).toString().trimmed();
+        if (key.isEmpty()) {
+            return; // keep the default
+        }
+        if (prefs.manufacturer != manufIcom) {
+            qWarning(logSystem()).noquote() << QStringLiteral("Radio %1: %2 is only used for Icom radios").arg(index).arg(setting);
+            return;
+        }
+        QStringList names;
+        const quint8 wanted = lanCodecFromKey(key);
+        for (const lanCodecInfo &info : lanRadioCodecs(prefs.manufacturer, tx)) {
+            if (info.codec == wanted) {
+                *codec = wanted;
+                return;
+            }
+            names.append(lanCodecKey(info.codec));
+        }
+        qWarning(logSystem()).noquote()
+            << QStringLiteral("Radio %1: %2=%3 is not valid, using %4; use one of %5")
+                   .arg(QString::number(index), setting, key, lanCodecKey(*codec), names.join(QStringLiteral(", ")));
+    };
+    read(QStringLiteral("LanRxAudioFormat"), false, &radio->lanRxCodec);
+    read(QStringLiteral("LanTxAudioFormat"), true, &radio->lanTxCodec);
+    qInfo(logSystem()).noquote() << QStringLiteral("Radio %1 network audio formats: receive %2, transmit %3")
+                                        .arg(QString::number(index), lanCodecKey(radio->lanRxCodec),
+                                             lanCodecKey(radio->lanTxCodec));
 }
 
 void servermain::updateAudioDevices()

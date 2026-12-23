@@ -26,6 +26,7 @@
 #include "audiodevices.h"
 #include "wfviewtypes.h"
 #include "icomudpbase.h" // passcode()
+#include "lancodecs.h"
 #include "serverlisten.h"
 
 namespace {
@@ -127,6 +128,26 @@ int promptPort(const QString& label, int def)
         int v = s.toInt(&ok);
         if (ok && v > 0 && v < 65536) return v;
         std::cout << "Enter a valid port number (1-65535).\n";
+    }
+}
+
+// One of the audio formats the radio itself offers on its network port.
+quint8 promptLanAudioFormat(const QString& header, manufacturersType_t manufacturer, bool tx, quint8 def)
+{
+    const QList<lanCodecInfo> codecs = lanRadioCodecs(manufacturer, tx);
+    int defaultIndex = 0;
+    std::cout << header.toStdString() << "\n";
+    for (int i = 0; i < codecs.size(); ++i) {
+        std::cout << "  [" << i << "] " << codecs[i].label << "\n";
+        if (codecs[i].codec == def) defaultIndex = i;
+    }
+    while (true) {
+        const QString s = prompt(QString("Enter selection [%1]: ").arg(defaultIndex));
+        if (s.isEmpty()) return codecs[defaultIndex].codec;
+        bool ok = false;
+        const int v = s.toInt(&ok);
+        if (ok && v >= 0 && v < codecs.size()) return codecs[v].codec;
+        std::cout << "Invalid selection.\n";
     }
 }
 
@@ -463,6 +484,8 @@ int run(const QString& settingsFile)
     const QString existingLanUsername = existing->value("LanUsername", QString()).toString();
     const QString existingLanPassword = existing->value("LanPassword", QString()).toString();
     const bool existingLanAdmin = existing->value("LanAdminLogin", false).toBool();
+    const quint8 existingLanRxCodec = lanCodecFromKey(existing->value("LanRxAudioFormat").toString());
+    const quint8 existingLanTxCodec = lanCodecFromKey(existing->value("LanTxAudioFormat").toString());
     existing->endArray();
     Q_UNUSED(existingNumRadios)
     existing->beginGroup("Server");
@@ -515,6 +538,8 @@ int run(const QString& settingsFile)
     QString lanUsername = replaceAll ? QString() : existingLanUsername;
     QString lanPassword = replaceAll ? QString() : existingLanPassword;
     bool lanAdmin = replaceAll ? false : existingLanAdmin;
+    quint8 lanRxCodec = replaceAll ? lanCodecDefault : existingLanRxCodec;
+    quint8 lanTxCodec = replaceAll ? lanCodecDefault : existingLanTxCodec;
     if (lanRadio) {
         std::cout << "\nNetwork radio connection (the radio's own network settings):\n";
         while (true) {
@@ -543,6 +568,14 @@ int run(const QString& settingsFile)
         } else if (lanPassword.isEmpty()) {
             std::cout << "Value required.\n";
             lanPassword = promptConstrained("Radio network password: ", 64, false);
+        }
+        if (manufacturer == manufIcom) {
+            std::cout << "\nReceive audio format from the radio. With a 2ch format, a radio with two\n";
+            std::cout << "receivers (IC-7610, IC-9700) sends main on the left and sub on the right, and\n";
+            std::cout << "a wfshare client can choose to hear either one or both. 2ch uses twice the\n";
+            std::cout << "bandwidth between the radio and this computer.\n";
+            lanRxCodec = promptLanAudioFormat("Receive audio format:", manufacturer, false, lanRxCodec);
+            lanTxCodec = promptLanAudioFormat("\nTransmit audio format to the radio:", manufacturer, true, lanTxCodec);
         }
         if (manufacturer == manufKenwood) {
             // The login names the account type; the radio refuses a wrong one.
@@ -913,6 +946,10 @@ int run(const QString& settingsFile)
             std::cout << "  LanScopePort     = " << lanScopePort << "\n";
         }
         std::cout << "  LanUsername      = " << lanUsername.toStdString() << "\n";
+        if (manufacturer == manufIcom) {
+            std::cout << "  LanRxAudioFormat = " << lanCodecKey(lanRxCodec).toStdString() << "\n";
+            std::cout << "  LanTxAudioFormat = " << lanCodecKey(lanTxCodec).toStdString() << "\n";
+        }
         if (manufacturer == manufKenwood) {
             std::cout << "  LanAdminLogin    = " << (lanAdmin ? "true" : "false") << "\n";
         }
@@ -1004,6 +1041,13 @@ int run(const QString& settingsFile)
             s->setValue(prefix + "LanUsername", lanUsername);
             s->setValue(prefix + "LanPassword", lanPassword);
             s->setValue(prefix + "LanAdminLogin", lanAdmin);
+            if (manufacturer == manufIcom) {
+                s->setValue(prefix + "LanRxAudioFormat", lanCodecKey(lanRxCodec));
+                s->setValue(prefix + "LanTxAudioFormat", lanCodecKey(lanTxCodec));
+            } else {
+                s->remove(prefix + "LanRxAudioFormat");
+                s->remove(prefix + "LanTxAudioFormat");
+            }
         }
     };
 

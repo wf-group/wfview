@@ -1,14 +1,21 @@
 #include "audiohandlerradiostream.h"
 
+#include "txaudiopacer.h"
+
 #include <QMutexLocker>
 
 namespace {
 
-// The stream is passed through the standard converter as LPCM, so only 16-bit
-// PCM streams are accepted (wfserver opens network radios with 0x04).
-bool isPcm16Codec(quint8 codec)
+// Only formats with a fixed number of bytes per frame, PCM and uLaw, can be cut
+// into blocks of any length; 0 for the others.
+int bytesPerFrame(quint8 codec)
 {
-    return codec == 0x04 || codec == 0x10;
+    return txAudioPacer::bytesPerFrame(codec);
+}
+
+codecType converterCodec(quint8 codec)
+{
+    return codec == 0x01 || codec == 0x20 ? codecType::PCMU : codecType::LPCM;
 }
 
 bool sameFormat(const QAudioFormat &a, const QAudioFormat &b)
@@ -21,10 +28,9 @@ bool sameFormat(const QAudioFormat &a, const QAudioFormat &b)
 #endif
 }
 
-QAudioFormat streamFormat(const quint8 *guid)
+QAudioFormat streamFormat(const radioAudioStream::Format &f)
 {
-    const radioAudioStream::Format f = radioAudioStream::instance()->format(guid);
-    if (!isPcm16Codec(f.codec) || f.sampleRate == 0) {
+    if (bytesPerFrame(f.codec) == 0 || f.sampleRate == 0) {
         return QAudioFormat();
     }
     return toQAudioFormat(f.codec, f.sampleRate);
@@ -38,38 +44,46 @@ radioAudioStream *radioAudioStream::instance()
     return stream;
 }
 
-void radioAudioStream::setFormat(const quint8 *guid, quint8 codec, quint32 sampleRate)
+void radioAudioStream::setFormats(const quint8 *guid, const Format &receive, const Format &transmit)
 {
     QMutexLocker locker(&mutex);
-    formats.insert(key(guid), Format{codec, sampleRate});
+    receiveFormats.insert(key(guid), receive);
+    transmitFormats.insert(key(guid), transmit);
 }
 
-radioAudioStream::Format radioAudioStream::format(const quint8 *guid) const
+radioAudioStream::Format radioAudioStream::receiveFormat(const quint8 *guid) const
 {
     QMutexLocker locker(&mutex);
-    return formats.value(key(guid));
+    return receiveFormats.value(key(guid));
+}
+
+radioAudioStream::Format radioAudioStream::transmitFormat(const quint8 *guid) const
+{
+    QMutexLocker locker(&mutex);
+    return transmitFormats.value(key(guid));
 }
 
 // ---- Input: the radio's receive audio ---------------------------------------
 
 QAudioFormat audioHandlerRadioStreamInput::getNativeFormat()
 {
-    return streamFormat(setupData.guid);
+    return streamFormat(radioAudioStream::instance()->receiveFormat(setupData.guid));
 }
 
 bool audioHandlerRadioStreamInput::isFormatSupported(QAudioFormat f)
 {
-    return sameFormat(f, streamFormat(setupData.guid));
+    return sameFormat(f, streamFormat(radioAudioStream::instance()->receiveFormat(setupData.guid)));
 }
 
 bool audioHandlerRadioStreamInput::openDevice() noexcept
 {
     if (nativeFormat.sampleRate() <= 0) {
-        lastError = QStringLiteral("the network radio's audio stream is not 16-bit PCM");
+        lastError = QStringLiteral("the network radio's audio stream is not PCM or uLaw");
         return false;
     }
 
-    emit setupConverter(nativeFormat, codecType::LPCM,
+    const quint8 streamCodec = radioAudioStream::instance()->receiveFormat(setupData.guid).codec;
+    emit setupConverter(nativeFormat, converterCodec(streamCodec),
                         radioFormat, codec,
                         7, setupData.resampleQuality);
     connect(this, &audioHandlerBase::sendToConverter, converter, &audioConverter::convert);
@@ -97,7 +111,9 @@ void audioHandlerRadioStreamInput::radioAudio(QByteArray guid, audioPacket packe
     // Like a sound card input: pass on whole blocks (a codec such as Opus
     // needs 20 ms frames), whatever size the radio's packets are.
     tempBuf.data.append(packet.data);
-    const int bytesPerBlock = nativeFormat.bytesForDuration(qint64(setupData.blockSize) * 1000);
+    // Counted from the codec: nativeFormat describes uLaw as decoded.
+    const radioAudioStream::Format f = radioAudioStream::instance()->receiveFormat(setupData.guid);
+    const int bytesPerBlock = int(f.sampleRate * setupData.blockSize / 1000) * bytesPerFrame(f.codec);
     if (bytesPerBlock <= 0) {
         return;
     }
@@ -128,23 +144,24 @@ void audioHandlerRadioStreamInput::onConverted(audioPacket packet)
 
 QAudioFormat audioHandlerRadioStreamOutput::getNativeFormat()
 {
-    return streamFormat(setupData.guid);
+    return streamFormat(radioAudioStream::instance()->transmitFormat(setupData.guid));
 }
 
 bool audioHandlerRadioStreamOutput::isFormatSupported(QAudioFormat f)
 {
-    return sameFormat(f, streamFormat(setupData.guid));
+    return sameFormat(f, streamFormat(radioAudioStream::instance()->transmitFormat(setupData.guid)));
 }
 
 bool audioHandlerRadioStreamOutput::openDevice() noexcept
 {
     if (nativeFormat.sampleRate() <= 0) {
-        lastError = QStringLiteral("the network radio's audio stream is not 16-bit PCM");
+        lastError = QStringLiteral("the network radio's audio stream is not PCM or uLaw");
         return false;
     }
 
+    const quint8 streamCodec = radioAudioStream::instance()->transmitFormat(setupData.guid).codec;
     emit setupConverter(radioFormat, codec,
-                        nativeFormat, codecType::LPCM,
+                        nativeFormat, converterCodec(streamCodec),
                         7, setupData.resampleQuality);
     connect(this, &audioHandlerBase::sendToConverter, converter, &audioConverter::convert);
     connect(converter, SIGNAL(converted(audioPacket)), this, SLOT(onConverted(audioPacket)));
@@ -172,7 +189,7 @@ void audioHandlerRadioStreamOutput::onConverted(audioPacket packet)
     if (!open || packet.data.isEmpty()) {
         return;
     }
-    const radioAudioStream::Format f = radioAudioStream::instance()->format(setupData.guid);
+    const radioAudioStream::Format f = radioAudioStream::instance()->transmitFormat(setupData.guid);
     packet.codec = f.codec;
     packet.sampleRate = f.sampleRate;
     packet.channels = quint8(nativeFormat.channelCount());
