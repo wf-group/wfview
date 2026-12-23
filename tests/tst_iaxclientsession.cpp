@@ -27,6 +27,7 @@ private slots:
     void directModeNeedsLoginBeforeAnything();
     void directStrangerDoesNotDisturbCall();
     void directSecondCallerIsBusy();
+    void hangupOnAnswerFreesStation();
     void stationSecondCallerIsBusy();
     void stationDropsDeadCall();
     void callerHearsBusyFromPbx();
@@ -739,6 +740,34 @@ void IaxClientSessionTest::directSecondCallerIsBusy()
     callDirect(second, port);
     QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(secondConnected), 2000);
     second.disconnectFromServer();
+    server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::hangupOnAnswerFreesStation()
+{
+    // The GUI's Test Connection hangs up as soon as the call is answered; a
+    // real call placed right after it must not find the station busy.
+    const quint16 port = freeUdpPort();
+    IaxClientSession server;
+    IaxClientSession testCall;
+    IaxClientSession realCall;
+    listenDirect(server, port);
+    QSignalSpy realConnected(&realCall, &IaxClientSession::connectedChanged);
+    QSignalSpy realErrors(&realCall, &IaxClientSession::errorOccurred);
+    bool tested = false;
+    connect(&testCall, &IaxClientSession::connectedChanged, this, [&](bool connected) {
+        if (!connected || tested)
+            return;
+        tested = true;
+        QTimer::singleShot(0, &testCall, [&]() {
+            testCall.disconnectFromServer();
+            callDirect(realCall, port);
+        });
+    });
+    callDirect(testCall, port);
+    QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(realConnected), 2000);
+    QCOMPARE(realErrors.count(), 0);
+    realCall.disconnectFromServer();
     server.disconnectFromServer();
 }
 

@@ -4568,12 +4568,11 @@ void MainController::testWfShareConnection()
         if (!connected)
             return;
 
-        qInfo(logSystem()) << "wfshare test: authentication accepted; holding call briefly for routing test";
+        // The answer proves both the account and the route. Hang up at once:
+        // the station takes one call, so holding this one keeps the user out.
+        qInfo(logSystem()) << "wfshare test: call answered; hanging up";
+        finishSession();
         setWfShareTestStatus(tr("Test passed: the call was answered."));
-        QTimer::singleShot(5000, qApp, [finishSession]() {
-            qInfo(logSystem()) << "wfshare test: ending routing test call";
-            finishSession();
-        });
     });
 
     QTimer::singleShot(15000, this, [this, guard, finished, finishSession]() {
