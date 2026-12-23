@@ -326,6 +326,17 @@ ApplicationWindow {
     function lanSelected() {
         return optBool("LAN.EnableLAN", false) && !wfShareSelected()
     }
+    function serialSelected() {
+        return !optBool("LAN.EnableLAN", false) && !wfShareSelected()
+    }
+    // Radio Access only shows the groups for the selected connection type, so
+    // its height changes with the type (also when a radio profile sets it).
+    // Fit again even if the user has resized the window, as for a page change.
+    readonly property string connectionType: wfShareSelected() ? "wfshare" : lanSelected() ? "lan" : "serial"
+    onConnectionTypeChanged: {
+        if (visible && settingsStack.currentIndex === 0)
+            Qt.callLater(sizeToContent)
+    }
     function setConnectionType(lan, wfShare) {
         if (!controller)
             return
@@ -1011,6 +1022,7 @@ ApplicationWindow {
                         // Top row: Connection / CIV+Model / Info
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.fillHeight: false
                             spacing: 8
 
                             GroupBox {
@@ -1045,7 +1057,7 @@ ApplicationWindow {
                                         id: serialEnableBtn
                                         text: qsTr("Serial (USB)")
                                         ButtonGroup.group: connGroup
-                                        checked: controller ? (!optBool("LAN.EnableLAN", false) && !wfShareSelected()) : true
+                                        checked: serialSelected()
                                         onToggled: if (checked) setConnectionType(false, false)
                                     }
 
@@ -1251,10 +1263,8 @@ ApplicationWindow {
                             id: groupSerial
                             title: qsTr("Serial Connected Radios")
                             Layout.fillWidth: true
-                            enabled: controller
-                                     && connStatus === 0
-                                     && !optBool("LAN.EnableLAN", false)
-                                     && !wfShareSelected()
+                            visible: serialSelected()
+                            enabled: controller && connStatus === 0
                             ColumnLayout {
                                 anchors.fill: parent
                                 spacing: 8
@@ -1428,8 +1438,8 @@ ApplicationWindow {
                             id: groupWfShare
                             title: qsTr("wfshare Remote Station")
                             Layout.fillWidth: true
-                            visible: MainController.wfShareAvailable
-                            enabled: controller && connStatus === 0 && wfShareSelected()
+                            visible: wfShareSelected()
+                            enabled: controller && connStatus === 0
 
                             GridLayout {
                                 anchors.fill: parent
@@ -1562,9 +1572,8 @@ ApplicationWindow {
                         // Network Connected Radios
                         GroupBox {
                             id: groupLan
-                            enabled: controller
-                                     && connStatus === 0
-                                     && lanSelected()
+                            visible: lanSelected()
+                            enabled: controller && connStatus === 0
 
                             title: qsTr("Network Connected Radios")
                             Layout.fillWidth: true
@@ -1814,8 +1823,8 @@ ApplicationWindow {
                         }
                         GroupBox {
                             id: groupLatency
+                            visible: lanSelected()
                             enabled: controller
-                                     && lanSelected()
 
                             title: qsTr("Network latency settings")
                             Layout.fillWidth: true
@@ -1859,6 +1868,13 @@ ApplicationWindow {
                             }
 
 
+                        }
+
+                        // The network groups fill any spare height; without
+                        // them, keep the other groups at the top.
+                        Item {
+                            visible: !lanSelected()
+                            Layout.fillHeight: true
                         }
                     }
                 }
