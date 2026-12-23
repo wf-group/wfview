@@ -10,6 +10,7 @@
 #endif
 #include "rigidentities.h"
 #include "logcategories.h"
+#include "icomptt.h"
 #include "printhex.h"
 #include "mcphooks.h"
 
@@ -126,6 +127,9 @@ void icomCommander::serialCommSetup(QHash<quint16,rigInfo> rigList, quint16 rigC
     connect(comm, SIGNAL(haveDataFromPort(QByteArray)), this, SLOT(handleNewData(QByteArray)));
     // data from the program to the comm port:
     connect(this, SIGNAL(dataForComm(QByteArray)), comm, SLOT(receiveDataFromUserToRig(QByteArray)));
+    // PTT state that the radio itself does not report:
+    connect(comm, &commHandler::pttStateChanged, this, &icomCommander::handlePttState);
+    comm->setPTTType(pttType);
     // Whether radio is half duplex only
     connect(this, SIGNAL(setHalfDuplex(bool)), comm, SLOT(setHalfDuplex(bool)));
     connect(comm, SIGNAL(havePortError(errorType)), this, SLOT(handlePortError(errorType)));
@@ -191,6 +195,7 @@ void icomCommander::networkCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
     connect(udp, SIGNAL(haveDataFromPort(QByteArray)), this, SLOT(handleNewData(QByteArray)));
     // data from the program to the rig:
     connect(this, SIGNAL(dataForComm(QByteArray)), udp, SLOT(receiveDataFromUserToRig(QByteArray)));
+    connect(this, &rigCommander::dataForComm, this, &icomCommander::handlePttSent, Qt::UniqueConnection);
     // Audio from UDP
     connect(udp, SIGNAL(haveAudioData(audioPacket)), this, SLOT(receiveAudioData(audioPacket)));
 
@@ -350,6 +355,7 @@ void icomCommander::wfShareCommSetup(QHash<quint16,rigInfo> rigList, quint16 rig
     connect(wfShareTransport, &RadioTransport::errorOccurred, this, [this](const QString &message) {
         handlePortError(errorType(true, QStringLiteral("wfshare"), message));
     });
+    connect(this, &rigCommander::dataForComm, this, &icomCommander::handlePttSent, Qt::UniqueConnection);
     connect(this, &icomCommander::dataForComm, wfShareTransport, [this](const QByteArray &data) {
         if (wfShareTransport != nullptr) {
             wfShareTransport->sendStream(RadioTransportChannel::Civ, data);
@@ -522,11 +528,77 @@ void icomCommander::receiveBaudRate(quint32 baudrate) {
 void icomCommander::setPTTType(pttType_t ptt)
 {
     qDebug(logRig()) << "Received request to set PTT Type to:" << ptt;
-    if(!usingNativeLAN)
-    {
-        if(comm != nullptr)
-        {
-            comm->setPTTType(ptt);
+    pttType = ptt; // used by serialCommSetup() when there is no port yet
+    if (comm != nullptr)
+        comm->setPTTType(ptt);
+}
+
+void icomCommander::adjustRigCaps()
+{
+    pttReplySeen = false;
+    pttQueriesRefused = 0;
+    pttRefusalShown = false;
+
+    // RTS or DTR can key any transmitter, so offer PTT even when the rig file
+    // has no PTT command.
+    if (comm != nullptr && rigCaps.hasTransmit && !rigCaps.commands.contains(funcTransceiverStatus)) {
+        const QByteArray command("\x1c\x00", 2);
+        rigCaps.commands.insert(funcTransceiverStatus,
+                                funcType(funcTransceiverStatus, funcString[funcTransceiverStatus], command,
+                                         0, 1, false, false, false, true, 0, false));
+        rigCaps.commandsReverse.insert(command, funcTransceiverStatus);
+    }
+    setPttFromRadio(rigCaps.commands.value(funcTransceiverStatus).getCmd);
+}
+
+void icomCommander::setPttFromRadio(bool fromRadio)
+{
+    pttFromRadio = fromRadio;
+    if (comm != nullptr)
+        comm->setRadioReportsPtt(fromRadio);
+}
+
+void icomCommander::handlePttState(bool on)
+{
+    // The GUI, rigctld, TCI and waiting pseudo-terminal reads all follow this.
+    if (queue != nullptr)
+        queue->reportPtt(on);
+}
+
+void icomCommander::handlePttSent(const QByteArray &frame)
+{
+    // Network connections only; commHandler does this for the serial port.
+    if (comm != nullptr || pttFromRadio)
+        return;
+    const icomPtt::Kind kind = icomPtt::parseFrame(frame);
+    if (kind == icomPtt::Kind::On || kind == icomPtt::Kind::Off)
+        handlePttState(kind == icomPtt::Kind::On);
+}
+
+void icomCommander::handlePttRefused()
+{
+    // The radio answered NG (FA) and the last command sent was for PTT. NG does
+    // not say which command it is for, so a radio that has reported its PTT
+    // state is never doubted.
+    if (pttReplySeen)
+        return;
+
+    const icomPtt::Kind kind = icomPtt::parseCommand(lastCommand.data);
+    if (kind == icomPtt::Kind::Query) {
+        if (pttFromRadio && ++pttQueriesRefused >= 3) {
+            qInfo(logRig()) << "The radio does not report its PTT state; using the state set by wfview";
+            setPttFromRadio(false);
+        }
+    } else if (kind == icomPtt::Kind::On && (comm == nullptr || pttType == pttCIV)) {
+        if (comm != nullptr)
+            comm->setPttState(false);
+        handlePttState(false);
+        if (!pttRefusalShown) {
+            pttRefusalShown = true;
+            qWarning(logRig()) << "The radio refused the CI-V PTT command";
+            if (comm != nullptr)
+                emit havePortError(errorType(false, rigSerialPort,
+                    tr("The radio did not accept the CI-V PTT command. If it has none, set PTT Type to RTS or DTR.")));
         }
     }
 }
@@ -754,6 +826,11 @@ bool icomCommander::queueExternalCommand(QByteArray data)
             }
             default:
                 break;
+            }
+            if (func == funcTransceiverStatus && !pttFromRadio && comm != nullptr) {
+                // commHandler knows the state and answers at once.
+                emit dataForComm(frame);
+                continue;
             }
             const cacheItem cache = queue->getCache(cacheFunc, cacheReceiver);
             PendingExternalRead pending;
@@ -2374,7 +2451,11 @@ void icomCommander::parseCommand()
     // 0x1c register (bool)
     case funcRitStatus:
     case funcXitStatus:
+        value.setValue(static_cast<bool>(payloadIn.at(0)));
+        break;
     case funcTransceiverStatus:
+        if (pttFromRadio)
+            pttReplySeen = true;
         value.setValue(static_cast<bool>(payloadIn.at(0)));
         break;
     // tuner is 0-2
@@ -2515,6 +2596,8 @@ void icomCommander::parseCommand()
         break;
     case funcFA:
     {
+        if (lastCommand.func == funcTransceiverStatus)
+            handlePttRefused();
         if (!lastCommand.data.isEmpty()) {
             if (!warnedAboutFA) {
                 qInfo(logRig()) << "Occasional error response (FA) from rig can safely be ignored";
