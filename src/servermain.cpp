@@ -389,10 +389,21 @@ void servermain::removeRig()
 
 void servermain::receiveStatusUpdate(networkStatus status)
 {
-    if (status.message != lastMessage) {
-        std::cout << status.message.toLocal8Bit().toStdString() << "\n";
-        lastMessage = status.message;
+    if (status.message == lastMessage) {
+        return;
     }
+    lastMessage = status.message;
+
+    // The link statistics change with every ping, so print only a sample.
+    // Anything else, such as a lost radio, is printed at once.
+    static constexpr qint64 statisticsIntervalMs = 30000;
+    if (status.message.contains(QStringLiteral("rx latency:"))) {
+        if (statisticsPrintClock.isValid() && statisticsPrintClock.elapsed() < statisticsIntervalMs) {
+            return;
+        }
+        statisticsPrintClock.start();
+    }
+    std::cout << status.message.toLocal8Bit().toStdString() << std::endl;
 }
 
 void servermain::receiveCommReady()

@@ -205,6 +205,7 @@ private:
     uint16_t loopTickCounter;
     uint16_t slowCmdNum;
     QString lastMessage="";
+    QElapsedTimer statisticsPrintClock;   // paces the link statistics on stdout
 
     void makeRig();
     void removeRig();
