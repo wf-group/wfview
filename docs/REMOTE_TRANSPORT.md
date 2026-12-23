@@ -290,12 +290,47 @@ under the `Server` group:
 
 ```ini
 [Server]
-WfShareEnabled=true
+ServeProtocol=wfshare
 WfShareHost=pbx.wfshare.org
 WfSharePort=4569
 WfShareUsername=50001
 WfSharePassword=secret
 ```
+
+### Choosing how wfserver's clients connect
+
+wfserver serves one protocol at a time, because the services share the radio's
+audio devices and each needs its own format. `ServeProtocol` selects it, and
+`wfserver --setup` asks for it:
+
+| `ServeProtocol` | Clients connect by |
+|---|---|
+| `native` | The radio maker's network protocol, on the `Server...Port` ports. |
+| `wfshare` | wfshare calls through a PBX (`WfShareHost` and so on). The native ports stay closed. |
+| `wfshare-direct` | wfshare calls straight to UDP `WfShareDirectPort` (4569), with the `Users` accounts. The native ports stay closed. |
+
+A settings file without `ServeProtocol` keeps working: wfserver uses
+`wfshare-direct` if `WfShareDirectEnabled=true`, else `wfshare` if
+`WfShareEnabled=true`, else `native`, and logs its choice. `ServerEnabled` has
+no effect in wfserver.
+
+### One caller at a time
+
+A station takes one call. Another caller is refused as busy (IAX REJECT with
+cause 17) and the call in progress is not affected; wfview reports "The
+wfshare station is busy". If a caller stops answering, the station ends the
+call after about 6 s and is free again. Through a PBX, the station only sees
+the PBX, so the PBX has to notice the lost caller first.
+
+This is a policy, not a protocol limit: `IaxClientSession::isStationBusy()` is
+the only place that decides it. Sharing a station between several listeners
+would need a call object per caller (call numbers, sequence numbers, frames
+waiting for an ACK, voice format), chosen in `isOurFrame()`, one audio encoder
+per format in use, and a rule for who may tune and transmit.
+
+A direct listener ignores everything except new calls until the caller has
+sent its password, and then only accepts packets from that caller's address
+and call number.
 
 wfserver relays the radio's data to and from the client, and audio as
 described in "wfshare audio" above:

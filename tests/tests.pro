@@ -45,6 +45,7 @@ SOURCES += \
     $$PWD/tst_lancodecs.cpp \
     $$PWD/tst_g711.cpp \
     $$PWD/tst_iaxclientsession.cpp \
+    $$PWD/tst_serveprotocol.cpp \
     $$PWD/tst_modsource.cpp \
     $$PWD/tst_periodicmode.cpp \
     $$PWD/tst_pingdelaytracker.cpp \
@@ -74,6 +75,7 @@ SOURCES += \
 
 HEADERS += \
     $$PWD/../include/g711.h \
+    $$PWD/../include/serveprotocol.h \
     $$PWD/../include/cluster.h \
     $$PWD/../include/ControllerController.h \
     $$PWD/../include/audiorouting.h \

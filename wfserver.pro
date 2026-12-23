@@ -283,6 +283,7 @@ HEADERS  += \
     include/mcphooks.h \
     include/rigserver.h \
     include/serverlisten.h \
+    include/serveprotocol.h \
     include/packettypes.h \
     include/repeaterattributes.h \
     include/tcpserver.h \

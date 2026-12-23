@@ -103,6 +103,7 @@ QJsonObject McpHostServer::connectionInfo()
     const auto &p = m_server->prefs;
     QJsonObject d;
     d["manufacturer"] = Mcp::manufacturerName(p.manufacturer);
+    d["serveProtocol"] = serveProtocol::key(p.serveProtocol);
     d["server"] = QJsonObject{{"enabled", config.enabled},
                               {"lan", config.lan},
                               {"listenAddress", config.listenAddress},
@@ -112,12 +113,12 @@ QJsonObject McpHostServer::connectionInfo()
                               {"scopePort", int(config.scopePort)},
                               {"users", users}};
     d["radios"] = radios;
-    d["wfshare"] = QJsonObject{{"enabled", p.wfShareEnabled},
+    d["wfshare"] = QJsonObject{{"enabled", p.serveProtocol == ServeProtocol::WfShare},
                                {"host", p.wfShareHost},
                                {"port", int(p.wfSharePort)},
                                {"username", p.wfShareUsername},
                                {"password", Mcp::maskSecret(p.wfSharePassword)},
-                               {"directEnabled", p.wfShareDirectEnabled},
+                               {"directEnabled", p.serveProtocol == ServeProtocol::WfShareDirect},
                                {"directPort", int(p.wfShareDirectPort)},
                                {"clientConnected", m_server->wfShareClientConnected},
                                {"audioFormats", iax::voiceFormatListToString(p.wfShareAudioFormats)},
@@ -150,7 +151,7 @@ QJsonObject McpHostServer::audioConfig()
     d["resampleQuality"] = int(config.resampleQuality);
     d["radios"] = radios;
     const auto &p = m_server->prefs;
-    if (p.wfShareEnabled || p.wfShareDirectEnabled) {
+    if (m_server->servesWfShare()) {
         // During a wfshare call the radio's audio devices run in the call's
         // agreed format (rx/tx above), not the native server's codec.
         d["wfshare"] = QJsonObject{{"formatsOffered", iax::voiceFormatListToString(p.wfShareAudioFormats)},

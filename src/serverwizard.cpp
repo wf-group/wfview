@@ -1,6 +1,7 @@
 #ifdef BUILD_WFSERVER
 
 #include "serverwizard.h"
+#include "serveprotocol.h"
 
 #include <iostream>
 #include <memory>
@@ -470,12 +471,11 @@ int run(const QString& settingsFile)
     const int existingAudioPort = existing->value("ServerAudioPort", 50003).toInt();
     const int existingScopePort = existing->value("ServerScopePort", 50004).toInt();
     const QString existingListenAddress = existing->value("ServerListenAddress", QString()).toString();
-    const bool existingWfShareEnabled = existing->value("WfShareEnabled", false).toBool();
+    const ServeProtocol existingProtocol = serveProtocol::read(*existing);
     const QString existingWfShareHost = existing->value("WfShareHost", "pbx.wfshare.org").toString();
     const int existingWfSharePort = existing->value("WfSharePort", 4569).toInt();
     const QString existingWfShareUsername = existing->value("WfShareUsername", "").toString();
     const QString existingWfSharePassword = existing->value("WfSharePassword", "").toString();
-    const bool existingWfShareDirectEnabled = existing->value("WfShareDirectEnabled", false).toBool();
     const int existingWfShareDirectPort = existing->value("WfShareDirectPort", 4569).toInt();
     existing->beginReadArray("Users");
     existing->setArrayIndex(0);
@@ -786,49 +786,51 @@ int run(const QString& settingsFile)
         std::cout << "Enter 0 or 1.\n";
     }
 
-    // --- Network ports ---
-    std::cout << "\nNetwork ports (UDP, press Enter to accept defaults):\n";
-    int controlPort = promptPort("Control port", baseControlPort);
-    int civPort = baseCivPort;
-    if (manufacturer == manufIcom) {
-        civPort = promptPort("CI-V port", baseCivPort);
-    } else if (manufacturer == manufYaesu) {
-        civPort = promptPort("CAT port", baseCivPort);
-    }
-    int audioPort = promptPort("Audio port", baseAudioPort);
-    int scopePort = baseScopePort;
-    if (manufacturer == manufYaesu) {
-        scopePort = promptPort("Scope port", baseScopePort);
-    }
-    const QString listenAddress = selectListenAddress(existingListenAddress, replaceAll);
-
-    // --- wfshare ---
-    std::cout << "\nwfshare remote access:\n";
-    std::cout << "  [0] disabled\n";
-    std::cout << "  [1] PBX relay registration (pbx.wfshare.org / Asterisk)\n";
-    std::cout << "  [2] direct point-to-point listener\n";
-    int wfShareMode = 0;
-    if (!replaceAll) {
-        wfShareMode = existingWfShareDirectEnabled ? 2 : (existingWfShareEnabled ? 1 : 0);
-    }
+    // --- How clients connect ---
+    std::cout << "\nHow will clients connect to this server? (one at a time)\n";
+    std::cout << "  [0] " << manufacturerLabel.toStdString() << " network protocol (wfview and other software)\n";
+    std::cout << "  [1] wfshare through a PBX (pbx.wfshare.org or your own Asterisk)\n";
+    std::cout << "  [2] wfshare direct to this computer\n";
+    int protocolChoice = replaceAll ? 0 : int(existingProtocol);
     while (true) {
-        QString s = prompt(QString("Enter selection [%1]: ").arg(wfShareMode));
+        QString s = prompt(QString("Enter selection [%1]: ").arg(protocolChoice));
         if (s.isEmpty()) {
             break;
         }
         bool ok = false;
         int v = s.toInt(&ok);
         if (ok && v >= 0 && v <= 2) {
-            wfShareMode = v;
+            protocolChoice = v;
             break;
         }
         std::cout << "Enter 0, 1, or 2.\n";
     }
+    const auto protocol = static_cast<ServeProtocol>(protocolChoice);
 
-    bool wfShareEnabled = wfShareMode == 1;
-    bool wfShareDirectEnabled = wfShareMode == 2;
+    // --- Network ports ---
+    int controlPort = baseControlPort;
+    int civPort = baseCivPort;
+    int audioPort = baseAudioPort;
+    int scopePort = baseScopePort;
+    QString listenAddress = replaceAll ? QString() : existingListenAddress;
+    if (protocol == ServeProtocol::Native) {
+        std::cout << "\nNetwork ports (UDP, press Enter to accept defaults):\n";
+        controlPort = promptPort("Control port", baseControlPort);
+        if (manufacturer == manufIcom) {
+            civPort = promptPort("CI-V port", baseCivPort);
+        } else if (manufacturer == manufYaesu) {
+            civPort = promptPort("CAT port", baseCivPort);
+        }
+        audioPort = promptPort("Audio port", baseAudioPort);
+        if (manufacturer == manufYaesu) {
+            scopePort = promptPort("Scope port", baseScopePort);
+        }
+        listenAddress = selectListenAddress(existingListenAddress, replaceAll);
+    }
+
+    // --- wfshare ---
     int wfShareDirectPort = replaceAll ? 4569 : existingWfShareDirectPort;
-    if (wfShareDirectEnabled) {
+    if (protocol == ServeProtocol::WfShareDirect) {
         wfShareDirectPort = promptPort("wfshare direct listen port", wfShareDirectPort);
         std::cout << "Direct mode uses the server user accounts configured below for authentication.\n";
     }
@@ -836,7 +838,7 @@ int run(const QString& settingsFile)
     int wfSharePort = replaceAll ? 4569 : existingWfSharePort;
     QString wfShareUsername = replaceAll ? QString() : existingWfShareUsername;
     QString wfSharePassword = replaceAll ? QString() : existingWfSharePassword;
-    if (wfShareEnabled) {
+    if (protocol == ServeProtocol::WfShare) {
         QString host = prompt(QString("wfshare host [%1]: ").arg(wfShareHost));
         if (!host.isEmpty()) {
             wfShareHost = host;
@@ -856,29 +858,34 @@ int run(const QString& settingsFile)
     }
 
     // --- Admin user ---
-    std::cout << "\nCreate the initial admin user account.\n";
-    std::cout << "(Additional users can be added later by editing the settings file.)\n";
-    std::cout << "Printable ASCII only, 16 character max for each field.\n";
-    QString username = replaceAll
-                           ? promptConstrained("Username: ", 16, false)
-                           : promptConstrainedDefault("Username", existingUsername, 16, false);
+    // A PBX checks its callers itself; wfserver's accounts are not used then.
+    const bool needsUser = protocol != ServeProtocol::WfShare;
+    QString username;
     QString password;
     QString encodedPassword = existingEncodedPassword;
-    if (!replaceAll && !encodedPassword.isEmpty()) {
-        QString p = prompt("Password [keep current]: ");
-        if (p.isEmpty()) {
-            password = QStringLiteral("<unchanged>");
+    if (needsUser) {
+        std::cout << "\nCreate the initial admin user account.\n";
+        std::cout << "(Additional users can be added later by editing the settings file.)\n";
+        std::cout << "Printable ASCII only, 16 character max for each field.\n";
+        username = replaceAll
+                       ? promptConstrained("Username: ", 16, false)
+                       : promptConstrainedDefault("Username", existingUsername, 16, false);
+        if (!replaceAll && !encodedPassword.isEmpty()) {
+            QString p = prompt("Password [keep current]: ");
+            if (p.isEmpty()) {
+                password = QStringLiteral("<unchanged>");
+            } else {
+                password = p;
+                QByteArray encoded;
+                passcode(password, encoded);
+                encodedPassword = QString(encoded);
+            }
         } else {
-            password = p;
+            password = promptConstrained("Password: ", 16, false);
             QByteArray encoded;
             passcode(password, encoded);
             encodedPassword = QString(encoded);
         }
-    } else {
-        password = promptConstrained("Password: ", 16, false);
-        QByteArray encoded;
-        passcode(password, encoded);
-        encodedPassword = QString(encoded);
     }
 
     // --- Review ---
@@ -924,37 +931,37 @@ int run(const QString& settingsFile)
     }
     std::cout << "  WaterfallFormat  = " << waterfallFormat << "\n";
     std::cout << "\n[Server]\n";
-    std::cout << "  ServerEnabled    = true\n";
-    std::cout << "  ServerControlPort= " << controlPort << "\n";
-    if (manufacturer == manufIcom) {
-        std::cout << "  ServerCivPort    = " << civPort << "\n";
-    } else if (manufacturer == manufYaesu) {
-        std::cout << "  ServerCatPort    = " << civPort << "\n";
-    }
-    std::cout << "  ServerAudioPort  = " << audioPort << "\n";
-    if (manufacturer == manufYaesu) {
-        std::cout << "  ServerScopePort  = " << scopePort << "\n";
-    }
-    std::cout << "  ServerListenAddr = "
-              << (listenAddress.trimmed().isEmpty() ? "automatic"
-                  : serverListen::isWildcard(listenAddress) ? serverListen::wildcardDescription(listenAddress).toStdString()
-                  : listenAddress.toStdString()) << "\n";
-    std::cout << "  WfShareEnabled   = " << (wfShareEnabled ? "true" : "false") << "\n";
-    std::cout << "  WfShareDirect    = " << (wfShareDirectEnabled ? "true" : "false") << "\n";
-    if (wfShareEnabled) {
+    std::cout << "  ServeProtocol    = " << serveProtocol::key(protocol).toStdString() << "\n";
+    if (protocol == ServeProtocol::Native) {
+        std::cout << "  ServerControlPort= " << controlPort << "\n";
+        if (manufacturer == manufIcom) {
+            std::cout << "  ServerCivPort    = " << civPort << "\n";
+        } else if (manufacturer == manufYaesu) {
+            std::cout << "  ServerCatPort    = " << civPort << "\n";
+        }
+        std::cout << "  ServerAudioPort  = " << audioPort << "\n";
+        if (manufacturer == manufYaesu) {
+            std::cout << "  ServerScopePort  = " << scopePort << "\n";
+        }
+        std::cout << "  ServerListenAddr = "
+                  << (listenAddress.trimmed().isEmpty() ? "automatic"
+                      : serverListen::isWildcard(listenAddress) ? serverListen::wildcardDescription(listenAddress).toStdString()
+                      : listenAddress.toStdString()) << "\n";
+    } else if (protocol == ServeProtocol::WfShare) {
         std::cout << "  WfShareHost      = " << wfShareHost.toStdString() << "\n";
         std::cout << "  WfSharePort      = " << wfSharePort << "\n";
         std::cout << "  WfShareUsername  = " << wfShareUsername.toStdString() << "\n";
-    }
-    if (wfShareDirectEnabled) {
+    } else {
         std::cout << "  WfShareDirectPort= " << wfShareDirectPort << "\n";
     }
-    std::cout << "  Users\\1\\Username = " << username.toStdString() << "  (UserType=0)\n";
-    std::cout << "  Users\\1\\Password = " << encodedPassword.toStdString();
-    if (password == QStringLiteral("<unchanged>")) {
-        std::cout << "  (unchanged)\n";
-    } else {
-        std::cout << "  (decodes as " << password.toStdString() << ")\n";
+    if (needsUser) {
+        std::cout << "  Users\\1\\Username = " << username.toStdString() << "  (UserType=0)\n";
+        std::cout << "  Users\\1\\Password = " << encodedPassword.toStdString();
+        if (password == QStringLiteral("<unchanged>")) {
+            std::cout << "  (unchanged)\n";
+        } else {
+            std::cout << "  (decodes as " << password.toStdString() << ")\n";
+        }
     }
 
     QString confirm = prompt("\nSave these settings? (y/N): ");
@@ -1011,17 +1018,18 @@ int run(const QString& settingsFile)
 
     s->beginGroup("Server");
     s->setValue("ServerEnabled", true);
+    s->setValue("ServeProtocol", serveProtocol::key(protocol));
     s->setValue("ServerControlPort", controlPort);
     s->setValue("ServerCivPort", civPort);
     s->setValue("ServerAudioPort", audioPort);
     s->setValue("ServerScopePort", scopePort);
     s->setValue("ServerListenAddress", listenAddress);
-    s->setValue("WfShareEnabled", wfShareEnabled);
+    s->remove("WfShareEnabled");         // replaced by ServeProtocol
+    s->remove("WfShareDirectEnabled");
     s->setValue("WfShareHost", wfShareHost);
     s->setValue("WfSharePort", wfSharePort);
     s->setValue("WfShareUsername", wfShareUsername);
     s->setValue("WfSharePassword", wfSharePassword);
-    s->setValue("WfShareDirectEnabled", wfShareDirectEnabled);
     s->setValue("WfShareDirectPort", wfShareDirectPort);
     s->remove("WfShareStationId");
     if (!s->contains("WfShareAudioFormats")) {
@@ -1029,7 +1037,9 @@ int run(const QString& settingsFile)
         s->setValue("WfShareAudioFormats", QStringLiteral("opus,slin16,slin,ulaw"));
     }
 
-    if (replaceAll) {
+    if (!needsUser) {
+        // Accounts already in the file stay as they are.
+    } else if (replaceAll) {
         s->beginWriteArray("Users");
         s->setArrayIndex(0);
         s->setValue("Username", username);

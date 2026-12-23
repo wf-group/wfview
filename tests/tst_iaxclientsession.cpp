@@ -24,6 +24,12 @@ private slots:
     void parsesVoiceFormatList();
     void slinTravelsBigEndian();
     void directCallNegotiatesSlinWithDefaultPreference();
+    void directModeNeedsLoginBeforeAnything();
+    void directStrangerDoesNotDisturbCall();
+    void directSecondCallerIsBusy();
+    void stationSecondCallerIsBusy();
+    void stationDropsDeadCall();
+    void callerHearsBusyFromPbx();
 };
 
 namespace {
@@ -89,6 +95,38 @@ QByteArray wfsharePayload(const QByteArray &data)
 {
     return QByteArrayLiteral("WFVIEW-DATA:") +
            data.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+}
+
+quint16 freeUdpPort()
+{
+    QUdpSocket probe;
+    return probe.bind(QHostAddress::LocalHost, 0) ? probe.localPort() : quint16(0);
+}
+
+// A direct listener that accepts wfuser/wfpass.
+void listenDirect(IaxClientSession &server, quint16 port)
+{
+    server.listenForDirectCalls(port, [](const QString &username) {
+        return username == QStringLiteral("wfuser") ? QStringList{QStringLiteral("wfpass")} : QStringList();
+    });
+}
+
+void callDirect(IaxClientSession &client, quint16 port)
+{
+    client.connectToServer(QStringLiteral("127.0.0.1"), port, QStringLiteral("wfuser"),
+                           QStringLiteral("wfpass"), QString());
+}
+
+QByteArray newCallElements(const QString &username)
+{
+    return iax::encodeInformationElementString(iax::InformationElement::Username, username) +
+           iax::encodeInformationElementUInt(iax::InformationElement::Format, quint32(iax::FormatUlaw)) +
+           iax::encodeInformationElementUInt(iax::InformationElement::Capability, quint32(iax::FormatUlaw));
+}
+
+bool lastIsTrue(const QSignalSpy &spy)
+{
+    return !spy.isEmpty() && spy.last().at(0).toBool();
 }
 
 } // namespace
@@ -595,6 +633,210 @@ void IaxClientSessionTest::directCallNegotiatesSlinWithDefaultPreference()
     QCOMPARE(serverVoice.at(0).at(0).toByteArray(), samples);
     call.client.disconnectFromServer();
     call.server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::directModeNeedsLoginBeforeAnything()
+{
+    const quint16 port = freeUdpPort();
+    IaxClientSession server;
+    listenDirect(server, port);
+    QSignalSpy connected(&server, &IaxClientSession::connectedChanged);
+    QSignalSpy payloads(&server, &IaxClientSession::payloadReceived);
+
+    constexpr quint8 answer = 4;
+    // Someone who never called at all.
+    RawPeer stranger;
+    stranger.serverPort = port;
+    QVERIFY(stranger.socket.bind(QHostAddress::LocalHost, 0));
+    stranger.theirCall = 5;
+    stranger.send(iax::FrameType::Control, answer, QByteArray(), 0);
+    stranger.send(iax::FrameType::Text, 0, wfsharePayload("radio command"), 1);
+    QTest::qWait(100);
+    QCOMPARE(connected.count(), 0);
+    QCOMPARE(payloads.count(), 0);
+
+    // Someone who knows a user name, and skips the password.
+    RawPeer caller;
+    caller.serverPort = port;
+    QVERIFY(caller.socket.bind(QHostAddress::LocalHost, 0));
+    caller.send(iax::FrameType::Iax, quint8(iax::IaxSubclass::New), newCallElements(QStringLiteral("wfuser")), 0);
+    QVERIFY(caller.waitFor(iax::FrameType::Iax, quint8(iax::IaxSubclass::AuthReq), nullptr));
+    caller.send(iax::FrameType::Control, answer, QByteArray(), 1);
+    caller.send(iax::FrameType::Text, 0, wfsharePayload("radio command"), 2);
+    QTest::qWait(100);
+    QCOMPARE(connected.count(), 0);
+    QCOMPARE(payloads.count(), 0);
+    server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::directStrangerDoesNotDisturbCall()
+{
+    const quint16 port = freeUdpPort();
+    IaxClientSession server;
+    IaxClientSession client;
+    listenDirect(server, port);
+    QSignalSpy serverConnected(&server, &IaxClientSession::connectedChanged);
+    QSignalSpy clientConnected(&client, &IaxClientSession::connectedChanged);
+    QSignalSpy serverPayloads(&server, &IaxClientSession::payloadReceived);
+    QSignalSpy clientPayloads(&client, &IaxClientSession::payloadReceived);
+    callDirect(client, port);
+    QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(clientConnected), 2000);
+    serverConnected.clear();
+    clientConnected.clear();
+
+    RawPeer stranger;
+    stranger.serverPort = port;
+    QVERIFY(stranger.socket.bind(QHostAddress::LocalHost, 0));
+    stranger.send(iax::FrameType::Iax, quint8(iax::IaxSubclass::New), newCallElements(QStringLiteral("nobody")), 0);
+    QVERIFY(stranger.waitFor(iax::FrameType::Iax, quint8(iax::IaxSubclass::Reject), nullptr));
+    // Guess at the call number: a hangup and a radio command must not count.
+    for (quint16 call = 1; call < 200; ++call) {
+        stranger.theirCall = call;
+        stranger.send(iax::FrameType::Iax, quint8(iax::IaxSubclass::Hangup), QByteArray(), 0);
+        stranger.send(iax::FrameType::Text, 0, wfsharePayload("stranger"), 0);
+    }
+    QTest::qWait(200);
+
+    server.sendPayload("to client");
+    client.sendPayload("to server");
+    QTRY_COMPARE_WITH_TIMEOUT(clientPayloads.count(), 1, 1000);
+    QTRY_COMPARE_WITH_TIMEOUT(serverPayloads.count(), 1, 1000);
+    QCOMPARE(serverPayloads.first().at(0).toByteArray(), QByteArray("to server"));
+    QCOMPARE(serverConnected.count(), 0);
+    QCOMPARE(clientConnected.count(), 0);
+    client.disconnectFromServer();
+    server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::directSecondCallerIsBusy()
+{
+    const quint16 port = freeUdpPort();
+    IaxClientSession server;
+    IaxClientSession first;
+    IaxClientSession second;
+    listenDirect(server, port);
+    QSignalSpy firstConnected(&first, &IaxClientSession::connectedChanged);
+    QSignalSpy secondConnected(&second, &IaxClientSession::connectedChanged);
+    QSignalSpy secondErrors(&second, &IaxClientSession::errorOccurred);
+    QSignalSpy firstPayloads(&first, &IaxClientSession::payloadReceived);
+    callDirect(first, port);
+    QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(firstConnected), 2000);
+    firstConnected.clear();
+
+    callDirect(second, port);
+    QTRY_COMPARE_WITH_TIMEOUT(secondErrors.count(), 1, 2000);
+    QVERIFY(secondErrors.first().at(0).toString().contains(QStringLiteral("busy")));
+    QVERIFY(!lastIsTrue(secondConnected));
+
+    // The first call goes on as before.
+    server.sendPayload("still here");
+    QTRY_COMPARE_WITH_TIMEOUT(firstPayloads.count(), 1, 1000);
+    QCOMPARE(firstConnected.count(), 0);
+
+    // Once it ends, the second caller gets in.
+    first.disconnectFromServer();
+    QTest::qWait(100);
+    callDirect(second, port);
+    QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(secondConnected), 2000);
+    second.disconnectFromServer();
+    server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::stationSecondCallerIsBusy()
+{
+    // A fake PBX rings the station twice, as for two callers.
+    RawPeer pbx;
+    QVERIFY(pbx.socket.bind(QHostAddress::LocalHost, 0));
+    IaxClientSession station;
+    QSignalSpy connected(&station, &IaxClientSession::connectedChanged);
+    QSignalSpy payloads(&station, &IaxClientSession::payloadReceived);
+    station.registerWithServer(QStringLiteral("127.0.0.1"), pbx.socket.localPort(),
+                               QStringLiteral("station"), QStringLiteral("secret"), 60);
+    QTRY_VERIFY_WITH_TIMEOUT(pbx.socket.hasPendingDatagrams(), 1000);
+    QByteArray request(int(pbx.socket.pendingDatagramSize()), Qt::Uninitialized);
+    pbx.socket.readDatagram(request.data(), request.size(), nullptr, &pbx.serverPort);
+
+    const QByteArray elements = newCallElements(QStringLiteral("station"));
+    pbx.myCall = 0x201;
+    pbx.theirCall = 0;
+    pbx.iseq = 0;
+    pbx.send(iax::FrameType::Iax, quint8(iax::IaxSubclass::New), elements, 0);
+    QVERIFY(pbx.waitFor(iax::FrameType::Iax, quint8(iax::IaxSubclass::Accept), nullptr));
+    QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(connected), 1000);
+    const quint16 firstCall = pbx.theirCall;
+    connected.clear();
+
+    pbx.myCall = 0x202;
+    pbx.theirCall = 0;
+    pbx.iseq = 0;
+    pbx.send(iax::FrameType::Iax, quint8(iax::IaxSubclass::New), elements, 0);
+    iax::Frame reject;
+    QVERIFY(pbx.waitFor(iax::FrameType::Iax, quint8(iax::IaxSubclass::Reject), &reject));
+    QCOMPARE(reject.destCall, quint16(0x202));
+    const QByteArray cause = iax::decodeInformationElements(reject.payload).value(iax::InformationElement::CauseCode);
+    QCOMPARE(cause, QByteArray(1, char(17)));
+    QCOMPARE(connected.count(), 0);
+
+    // The first call still carries data.
+    pbx.myCall = 0x201;
+    pbx.theirCall = firstCall;
+    pbx.send(iax::FrameType::Text, 0, wfsharePayload("first caller"), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(payloads.count(), 1, 1000);
+    station.disconnectFromServer();
+}
+
+void IaxClientSessionTest::stationDropsDeadCall()
+{
+    const quint16 port = freeUdpPort();
+    IaxClientSession server;
+    listenDirect(server, port);
+    QSignalSpy connected(&server, &IaxClientSession::connectedChanged);
+
+    // Logs in, then goes silent, as a crashed client does.
+    RawPeer ghost;
+    ghost.serverPort = port;
+    QVERIFY(ghost.socket.bind(QHostAddress::LocalHost, 0));
+    ghost.send(iax::FrameType::Iax, quint8(iax::IaxSubclass::New), newCallElements(QStringLiteral("wfuser")), 0);
+    iax::Frame authRequest;
+    QVERIFY(ghost.waitFor(iax::FrameType::Iax, quint8(iax::IaxSubclass::AuthReq), &authRequest));
+    const QByteArray challenge =
+        iax::decodeInformationElements(authRequest.payload).value(iax::InformationElement::Challenge);
+    const QByteArray digest = QCryptographicHash::hash(challenge + "wfpass", QCryptographicHash::Md5).toHex();
+    ghost.send(iax::FrameType::Iax, quint8(iax::IaxSubclass::AuthRep),
+               iax::encodeInformationElement(iax::InformationElement::Md5Result, digest), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(connected), 1000);
+
+    QTRY_VERIFY_WITH_TIMEOUT(!lastIsTrue(connected), 8000);
+
+    // The station is free again, for calls that work in both directions.
+    IaxClientSession client;
+    QSignalSpy clientConnected(&client, &IaxClientSession::connectedChanged);
+    callDirect(client, port);
+    QTRY_VERIFY_WITH_TIMEOUT(lastIsTrue(clientConnected), 2000);
+    client.disconnectFromServer();
+    server.disconnectFromServer();
+}
+
+void IaxClientSessionTest::callerHearsBusyFromPbx()
+{
+    // Asterisk reports a busy station as a BUSY control frame, not a REJECT.
+    RawPeer pbx;
+    QVERIFY(pbx.socket.bind(QHostAddress::LocalHost, 0));
+    IaxClientSession client;
+    QSignalSpy errors(&client, &IaxClientSession::errorOccurred);
+    callDirect(client, pbx.socket.localPort());
+    QTRY_VERIFY_WITH_TIMEOUT(pbx.socket.hasPendingDatagrams(), 1000);
+    QByteArray packet(int(pbx.socket.pendingDatagramSize()), Qt::Uninitialized);
+    pbx.socket.readDatagram(packet.data(), packet.size(), nullptr, &pbx.serverPort);
+    iax::Frame request;
+    QVERIFY(iax::decodeFrame(packet, &request));
+    pbx.theirCall = request.sourceCall;
+    pbx.iseq = 1;
+    constexpr quint8 busy = 5;
+    pbx.send(iax::FrameType::Control, busy, QByteArray(), 0);
+    QTRY_COMPARE_WITH_TIMEOUT(errors.count(), 1, 1000);
+    QVERIFY(errors.first().at(0).toString().contains(QStringLiteral("busy")));
+    QVERIFY(!client.isActive());
 }
 
 int runIaxClientSessionTests(int argc, char **argv)

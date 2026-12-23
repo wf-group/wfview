@@ -223,8 +223,20 @@ private:
     void acceptIncomingCall(const iax::Frame &request);
     void acceptAuthenticatedDirectCall(const iax::Frame &request);
     void sendDirectAuthRequest(const iax::Frame &request);
-    void sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode = 21,
-                    quint16 sourceCallOverride = 0);
+    // Whether a packet belongs to this session. Packets that do not are
+    // answered here if need be, and never affect a call in progress.
+    bool isOurFrame(const iax::Frame &frame, const QHostAddress &sender, quint16 senderPort);
+    bool isStationBusy() const;
+    void handleDirectNew(const iax::Frame &request, const QHostAddress &sender, quint16 senderPort);
+    void answerUnknownCall(const iax::Frame &frame, const QHostAddress &address, quint16 port);
+    void noteIgnoredPacket(const QHostAddress &sender, quint16 senderPort);
+    void sendStatelessReply(const iax::Frame &request, iax::IaxSubclass subclass, const QByteArray &payload,
+                            const QHostAddress &address, quint16 port);
+    void sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode,
+                    const QHostAddress &address, quint16 port);
+    void rejectBusy(const iax::Frame &request, const QHostAddress &address, quint16 port);
+    void endDeadCall();
+    void dropPendingFrames(quint16 callNumber);
     QByteArray acceptInformationElements() const;
     void setVoiceFormat(quint64 format);
     void resetVoiceState();
@@ -295,6 +307,8 @@ private:
     quint64 currentVoiceFormat = 0;
     quint64 directOfferedFormat = 0;      // from a direct caller's NEW
     quint64 directOfferedCapability = 0;
+    QElapsedTimer loginClock;             // since a direct caller's NEW
+    QElapsedTimer ignoredClock;           // paces the log about other senders
     bool voiceTxStarted = false;
     quint32 lastVoiceTxTs = 0;
     quint32 lastFullVoiceTxTs = 0;

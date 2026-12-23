@@ -15,8 +15,20 @@ constexpr int retransmitMs = 500;
 constexpr int maxRetries = 6;
 constexpr int vnakIntervalMs = 100;
 constexpr int maxDatagramsPerReadPass = 64;
+constexpr int registrationRetryMs = 20000;   // until the PBX confirms
+constexpr int loginTimeoutMs = 5000;         // for a direct caller to send its password
 constexpr quint8 controlAnswer = 4;
+constexpr quint8 controlBusy = 5;
+constexpr quint8 controlCongestion = 8;
+constexpr quint8 causeUserBusy = 17;
+constexpr quint8 causeRejected = 21;
+constexpr quint8 causeNoCommonFormat = 58;
 constexpr auto applicationPayloadPrefix = "WFVIEW-DATA:";
+
+QString stationBusyMessage()
+{
+    return QStringLiteral("The wfshare station is busy: another user is connected");
+}
 }
 
 QByteArray iax::encodeFullFrame(const Frame &frame)
@@ -468,6 +480,7 @@ void IaxClientSession::registerWithServer(const QString &host, quint16 port, con
     resetStats();
     active = true;
 
+    registrationTimer.start(registrationRetryMs);
     sendRegisterRequest();
     retransmitTimer.start();
     statsTimer.start();
@@ -705,6 +718,9 @@ void IaxClientSession::readPendingDatagrams()
             emit debugMessage(QStringLiteral("Invalid IAX frame received"));
             continue;
         }
+        if (!isOurFrame(frame, sender, senderPort)) {
+            continue;
+        }
 
         if (frame.kind == iax::FrameKind::Mini) {
             // Mini frames are voice in the format of the last full voice
@@ -767,40 +783,22 @@ void IaxClientSession::readPendingDatagrams()
             continue;
         }
 
-        if (purpose == SessionPurpose::DirectServer) {
-            remoteAddress = sender;
-            remotePort = senderPort;
-
-            if (frame.type == iax::FrameType::Iax &&
-                frame.subclass == quint8(iax::IaxSubclass::New)) {
-                const auto elements = iax::decodeInformationElements(frame.payload);
-                username = iax::informationElementString(elements, iax::InformationElement::Username).trimmed();
-                directPasswords = directPasswordLookup ? directPasswordLookup(username) : QStringList();
-                directPasswords.removeAll(QString());
-                directPasswords.removeDuplicates();
-                if (username.isEmpty() || directPasswords.isEmpty()) {
-                    sendReject(frame, QStringLiteral("Authentication failed"), 21);
-                    emit debugMessage(QStringLiteral("IAX direct rejected unknown user %1").arg(username));
-                    continue;
+        // INVAL: the peer no longer has this call.
+        if (frame.type == iax::FrameType::Iax &&
+            frame.subclass == quint8(iax::IaxSubclass::Inval)) {
+            if (purpose == SessionPurpose::OutboundCall) {
+                if (activeCallConnected && frame.destCall == sourceCall) {
+                    emit errorOccurred(QStringLiteral("The wfshare station ended the call"));
+                    disconnectFromServer();
+                    return;
                 }
-
-                directOfferedFormat = iax::informationElementFormat(elements, iax::InformationElement::Format2,
-                                                                    iax::InformationElement::Format);
-                directOfferedCapability = iax::informationElementFormat(elements, iax::InformationElement::Capability2,
-                                                                        iax::InformationElement::Capability);
-                sourceCall = nextSourceCall();
-                activeCallSourceCall = sourceCall;
-                destCall = frame.sourceCall;
-                outgoingSeq = 0;
-                incomingSeq = quint8(frame.outgoingSeq + 1);
-                expectedIncomingSeq = incomingSeq;
-                haveExpectedIncomingSeq = true;
-                startedAt = QDateTime::currentDateTimeUtc();
-                sendAck(frame);
-                sendDirectAuthRequest(frame);
-                continue;
+            } else if (activeCallSourceCall != 0 && frame.destCall == activeCallSourceCall) {
+                endDeadCall();
             }
+            continue;
+        }
 
+        if (purpose == SessionPurpose::DirectServer) {
             if (frame.type == iax::FrameType::Iax &&
                 frame.subclass == quint8(iax::IaxSubclass::AuthRep)) {
                 const auto elements = iax::decodeInformationElements(frame.payload);
@@ -817,12 +815,19 @@ void IaxClientSession::readPendingDatagrams()
                     }
                 }
                 if (!authenticated) {
-                    sendReject(frame, QStringLiteral("Authentication failed"), 21);
+                    sendReject(frame, QStringLiteral("Authentication failed"), causeRejected, sender, senderPort);
                     emit debugMessage(QStringLiteral("IAX direct authentication failed for %1").arg(username));
+                    clearActiveCallState();
                     continue;
                 }
 
                 acceptAuthenticatedDirectCall(frame);
+                continue;
+            }
+
+            // Before the password is checked, a caller may only hang up.
+            if (!activeCallConnected && !(frame.type == iax::FrameType::Iax &&
+                                          frame.subclass == quint8(iax::IaxSubclass::Hangup))) {
                 continue;
             }
         }
@@ -831,12 +836,12 @@ void IaxClientSession::readPendingDatagrams()
             frame.type == iax::FrameType::Iax &&
             frame.subclass == quint8(iax::IaxSubclass::New)) {
             emit debugMessage(QStringLiteral("IAX incoming NEW received during station registration"));
-            if (activeCallSourceCall != 0 || activeCallConnected) {
-                if (activeCallConnected) {
-                    emit connectedChanged(false);
-                }
-                clearActiveCallState();
-                emit debugMessage(QStringLiteral("IAX cleared stale wfshare call state before accepting new call"));
+            if (activeCallSourceCall != 0 && frame.sourceCall == destCall) {
+                continue; // a late copy of the current call's NEW
+            }
+            if (isStationBusy()) {
+                rejectBusy(frame, sender, senderPort);
+                continue;
             }
             acceptIncomingCall(frame);
             continue;
@@ -932,6 +937,7 @@ void IaxClientSession::readPendingDatagrams()
             if (frame.subclass == quint8(iax::IaxSubclass::CallToken)) {
                 const auto elements = iax::decodeInformationElements(frame.payload);
                 callToken = elements.value(iax::InformationElement::CallToken);
+                dropPendingFrames(registrationSourceCall);
                 registrationSourceCall = nextSourceCall();
                 registrationDestCall = 0;
                 registrationOutgoingSeq = 0;
@@ -946,7 +952,8 @@ void IaxClientSession::readPendingDatagrams()
                 emit debugMessage(QStringLiteral("IAX REGAUTH received"));
                 sendRegisterRequest(&frame);
             } else if (frame.subclass == quint8(iax::IaxSubclass::RegAck)) {
-                pendingFrames.clear();
+                // Not the current call's frames: they may still need resending.
+                dropPendingFrames(registrationSourceCall);
                 registered = true;
                 const quint16 refresh = iax::informationElementUShort(iax::decodeInformationElements(frame.payload),
                                                                        iax::InformationElement::Refresh);
@@ -986,8 +993,7 @@ void IaxClientSession::readPendingDatagrams()
             }
 
             if (!isRegistrationHangup) {
-                incomingSeq = quint8(frame.outgoingSeq + 1);
-                sendAck(frame, isQualifyHangup ? qualifySourceCall : registrationSourceCall);
+                sendStatelessReply(frame, iax::IaxSubclass::Ack, QByteArray(), sender, senderPort);
                 if (isQualifyHangup) {
                     qualifySourceCall = 0;
                     qualifyDestCall = 0;
@@ -997,6 +1003,12 @@ void IaxClientSession::readPendingDatagrams()
                 emit debugMessage(QStringLiteral("IAX ignored stale wfshare call hangup"));
                 return;
             }
+        }
+
+        // From here on, a registered station only handles its current call.
+        if (purpose == SessionPurpose::Registration &&
+            (activeCallSourceCall == 0 || frame.destCall != activeCallSourceCall)) {
+            continue;
         }
 
         const quint16 replySourceCall =
@@ -1071,6 +1083,14 @@ void IaxClientSession::readPendingDatagrams()
             markConnectedCall();
             emit connectedChanged(true);
             emit debugMessage(QStringLiteral("IAX ANSWER received"));
+        } else if (frame.type == iax::FrameType::Control && !activeCallConnected &&
+                   (frame.subclass == controlBusy || frame.subclass == controlCongestion)) {
+            // How Asterisk reports a call it could not put through.
+            emit errorOccurred(frame.subclass == controlBusy ?
+                                   stationBusyMessage() :
+                                   QStringLiteral("The wfshare station could not be reached"));
+            disconnectFromServer();
+            return;
         } else if (frame.type == iax::FrameType::Iax &&
                    (frame.subclass == quint8(iax::IaxSubclass::Reject) ||
                     frame.subclass == quint8(iax::IaxSubclass::Hangup) ||
@@ -1119,9 +1139,22 @@ void IaxClientSession::retransmitDueFrames()
             continue;
         }
         if (it.value().retries >= maxRetries) {
-            retransmitTimer.stop();
-            pendingFrames.clear();
-            emit errorOccurred(QStringLiteral("IAX frame retransmit limit reached"));
+            const quint16 callNumber = quint16((it.key() >> 8) & 0x7fff);
+            if (purpose == SessionPurpose::OutboundCall) {
+                retransmitTimer.stop();
+                pendingFrames.clear();
+                emit errorOccurred(QStringLiteral("IAX frame retransmit limit reached"));
+            } else if (activeCallSourceCall != 0 && callNumber == activeCallSourceCall) {
+                // A station goes on serving: free it for the next caller.
+                endDeadCall();
+            } else {
+                dropPendingFrames(callNumber);
+                if (registered) {
+                    registered = false;
+                    emit registrationChanged(false);
+                }
+                emit errorOccurred(QStringLiteral("The wfshare server is not answering; trying again shortly"));
+            }
             return;
         }
         socket.writeDatagram(it.value().packet, remoteAddress, remotePort);
@@ -1334,7 +1367,7 @@ void IaxClientSession::acceptAuthenticatedDirectCall(const iax::Frame &request)
 {
     const quint64 format = iax::chooseVoiceFormat(directOfferedFormat, directOfferedCapability, voicePreference);
     if (format == 0) {
-        sendReject(request, QStringLiteral("No common audio format"), 58);
+        sendReject(request, QStringLiteral("No common audio format"), causeNoCommonFormat, remoteAddress, remotePort);
         emit debugMessage(QStringLiteral("IAX direct call rejected: no common audio format (offered 0x%1)")
                               .arg(directOfferedCapability, 0, 16));
         clearActiveCallState();
@@ -1369,21 +1402,199 @@ void IaxClientSession::acceptAuthenticatedDirectCall(const iax::Frame &request)
     emit debugMessage(QStringLiteral("IAX direct wfshare call accepted for %1").arg(username));
 }
 
-void IaxClientSession::sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode,
-                                  quint16 sourceCallOverride)
+void IaxClientSession::sendStatelessReply(const iax::Frame &request, iax::IaxSubclass subclass,
+                                          const QByteArray &payload, const QHostAddress &address, quint16 port)
 {
-    iax::Frame reject;
-    reject.sourceCall = sourceCallOverride != 0 ? sourceCallOverride
-                                                : (sourceCall == 0 ? nextSourceCall() : sourceCall);
-    reject.destCall = request.sourceCall;
-    reject.timestamp = timestamp();
-    reject.outgoingSeq = outgoingSeq++;
-    reject.incomingSeq = quint8(request.outgoingSeq + 1);
-    reject.type = iax::FrameType::Iax;
-    reject.subclass = quint8(iax::IaxSubclass::Reject);
-    reject.payload = iax::encodeInformationElementString(iax::InformationElement::Cause, cause) +
-                     iax::encodeInformationElement(iax::InformationElement::CauseCode, QByteArray(1, char(causeCode)));
-    sendFullFrame(reject, false);
+    // Everything comes from the request, so a call in progress is not touched.
+    iax::Frame reply;
+    reply.sourceCall = request.destCall != 0 ? request.destCall : nextSourceCall();
+    reply.destCall = request.sourceCall;
+    reply.timestamp = request.timestamp;
+    reply.outgoingSeq = request.incomingSeq;
+    reply.incomingSeq = quint8(request.outgoingSeq + 1);
+    reply.type = iax::FrameType::Iax;
+    reply.subclass = quint8(subclass);
+    reply.payload = payload;
+    socket.writeDatagram(iax::encodeFullFrame(reply), address, port);
+    stats.fullFramesTx++;
+}
+
+void IaxClientSession::sendReject(const iax::Frame &request, const QString &cause, quint8 causeCode,
+                                  const QHostAddress &address, quint16 port)
+{
+    sendStatelessReply(request, iax::IaxSubclass::Reject,
+                       iax::encodeInformationElementString(iax::InformationElement::Cause, cause) +
+                       iax::encodeInformationElement(iax::InformationElement::CauseCode,
+                                                     QByteArray(1, char(causeCode))),
+                       address, port);
+}
+
+void IaxClientSession::rejectBusy(const iax::Frame &request, const QHostAddress &address, quint16 port)
+{
+    sendReject(request, QStringLiteral("Station is busy"), causeUserBusy, address, port);
+    emit debugMessage(QStringLiteral("IAX second caller refused, the station is busy"));
+}
+
+bool IaxClientSession::isStationBusy() const
+{
+    // One call at a time for now. This is the only place that decides it:
+    // serving several listeners at once needs per-call state (numbers,
+    // sequences, pending frames, voice) and a caller lookup in isOurFrame().
+    if (activeCallSourceCall == 0) {
+        return false;
+    }
+    // A caller that never finishes logging in does not hold the station.
+    return activeCallConnected || loginClock.elapsed() < loginTimeoutMs;
+}
+
+bool IaxClientSession::isOurFrame(const iax::Frame &frame, const QHostAddress &sender, quint16 senderPort)
+{
+    const bool full = frame.kind == iax::FrameKind::Full;
+    const bool fromRemote = senderPort == remotePort &&
+                            sender.isEqual(remoteAddress, QHostAddress::TolerantConversion);
+
+    if (purpose != SessionPurpose::DirectServer) {
+        if (!fromRemote) {
+            noteIgnoredPacket(sender, senderPort);
+            return false;
+        }
+        // The PBX's calls all come from one address: tell them apart by number.
+        if (purpose == SessionPurpose::Registration && full && frame.destCall != 0 &&
+            frame.destCall != activeCallSourceCall && frame.destCall != registrationSourceCall &&
+            frame.destCall != qualifySourceCall) {
+            answerUnknownCall(frame, sender, senderPort);
+            return false;
+        }
+        return true;
+    }
+
+    // A direct listener hears from anyone. Only the caller being served gets
+    // through; new calls and pings are answered without touching that call.
+    if (activeCallSourceCall != 0 && fromRemote && frame.sourceCall == destCall &&
+        (!full || frame.destCall == activeCallSourceCall)) {
+        return true;
+    }
+    if (full && frame.type == iax::FrameType::Iax && frame.destCall == 0) {
+        if (frame.subclass == quint8(iax::IaxSubclass::New)) {
+            handleDirectNew(frame, sender, senderPort);
+            return false;
+        }
+        if (frame.subclass == quint8(iax::IaxSubclass::Poke)) {
+            sendStatelessReply(frame, iax::IaxSubclass::Pong, QByteArray(), sender, senderPort);
+            return false;
+        }
+    }
+    noteIgnoredPacket(sender, senderPort);
+    if (full && frame.destCall != 0) {
+        answerUnknownCall(frame, sender, senderPort);
+    }
+    return false;
+}
+
+void IaxClientSession::answerUnknownCall(const iax::Frame &frame, const QHostAddress &address, quint16 port)
+{
+    if (frame.type == iax::FrameType::Iax) {
+        switch (iax::IaxSubclass(frame.subclass)) {
+        case iax::IaxSubclass::Ack:
+        case iax::IaxSubclass::Vnak:
+        case iax::IaxSubclass::Inval:
+            return; // never answered, or two peers could go on forever
+        case iax::IaxSubclass::Hangup:
+            sendStatelessReply(frame, iax::IaxSubclass::Ack, QByteArray(), address, port);
+            return;
+        default:
+            break;
+        }
+    }
+    // INVAL tells the peer that its call no longer exists here.
+    sendStatelessReply(frame, iax::IaxSubclass::Inval, QByteArray(), address, port);
+}
+
+void IaxClientSession::noteIgnoredPacket(const QHostAddress &sender, quint16 senderPort)
+{
+    static constexpr qint64 intervalMs = 10000;
+    if (ignoredClock.isValid() && ignoredClock.elapsed() < intervalMs) {
+        return;
+    }
+    ignoredClock.start();
+    emit debugMessage(QStringLiteral("IAX ignoring packets from %1:%2, which is not in this call")
+                          .arg(sender.toString()).arg(senderPort));
+}
+
+void IaxClientSession::handleDirectNew(const iax::Frame &request, const QHostAddress &sender, quint16 senderPort)
+{
+    if (activeCallConnected && request.sourceCall == destCall && senderPort == remotePort &&
+        sender.isEqual(remoteAddress, QHostAddress::TolerantConversion)) {
+        return; // a late copy of this call's own NEW
+    }
+
+    const auto elements = iax::decodeInformationElements(request.payload);
+    const QString caller = iax::informationElementString(elements, iax::InformationElement::Username).trimmed();
+    QStringList passwords = directPasswordLookup ? directPasswordLookup(caller) : QStringList();
+    passwords.removeAll(QString());
+    passwords.removeDuplicates();
+    if (caller.isEmpty() || passwords.isEmpty()) {
+        sendReject(request, QStringLiteral("Authentication failed"), causeRejected, sender, senderPort);
+        emit debugMessage(QStringLiteral("IAX direct rejected unknown user %1").arg(caller));
+        return;
+    }
+
+    // The same caller asking again, because our challenge was lost, starts over.
+    const bool sameCaller = senderPort == remotePort && request.sourceCall == destCall &&
+                            sender.isEqual(remoteAddress, QHostAddress::TolerantConversion);
+    if (isStationBusy() && !sameCaller) {
+        rejectBusy(request, sender, senderPort);
+        return;
+    }
+
+    clearActiveCallState();
+    remoteAddress = sender;
+    remotePort = senderPort;
+    username = caller;
+    directPasswords = passwords;
+    directOfferedFormat = iax::informationElementFormat(elements, iax::InformationElement::Format2,
+                                                        iax::InformationElement::Format);
+    directOfferedCapability = iax::informationElementFormat(elements, iax::InformationElement::Capability2,
+                                                            iax::InformationElement::Capability);
+    sourceCall = nextSourceCall();
+    activeCallSourceCall = sourceCall;
+    destCall = request.sourceCall;
+    incomingSeq = quint8(request.outgoingSeq + 1);
+    expectedIncomingSeq = incomingSeq;
+    haveExpectedIncomingSeq = true;
+    startedAt = QDateTime::currentDateTimeUtc();
+    loginClock.start();
+    sendAck(request);
+    sendDirectAuthRequest(request);
+}
+
+void IaxClientSession::endDeadCall()
+{
+    emit debugMessage(QStringLiteral("IAX wfshare call ended: the caller stopped answering"));
+    iax::Frame hangup;
+    hangup.sourceCall = activeCallSourceCall;
+    hangup.destCall = destCall;
+    hangup.timestamp = timestamp();
+    hangup.outgoingSeq = outgoingSeq++;
+    hangup.incomingSeq = incomingSeq;
+    hangup.type = iax::FrameType::Iax;
+    hangup.subclass = quint8(iax::IaxSubclass::Hangup);
+    sendFullFrame(hangup, false);
+    if (activeCallConnected) {
+        emit connectedChanged(false);
+    }
+    clearActiveCallState();
+}
+
+void IaxClientSession::dropPendingFrames(quint16 callNumber)
+{
+    for (auto it = pendingFrames.begin(); it != pendingFrames.end();) {
+        if (quint16((it.key() >> 8) & 0x7fff) == callNumber) {
+            it = pendingFrames.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void IaxClientSession::acceptIncomingCall(const iax::Frame &request)
@@ -1397,7 +1608,7 @@ void IaxClientSession::acceptIncomingCall(const iax::Frame &request)
     if (format == 0) {
         // Check the station's allow= list in the PBX: it must include one of
         // Opus, slin16 or µ-law.
-        sendReject(request, QStringLiteral("No common audio format"), 58, nextSourceCall());
+        sendReject(request, QStringLiteral("No common audio format"), causeNoCommonFormat, remoteAddress, remotePort);
         emit debugMessage(QStringLiteral("IAX call rejected: no common audio format (offered 0x%1)")
                               .arg(offeredCapability, 0, 16));
         return;
@@ -1486,6 +1697,9 @@ QString IaxClientSession::rejectReason(const iax::Frame &frame) const
     const QString cause = iax::informationElementString(elements, iax::InformationElement::Cause);
     const QByteArray causeCodeData = elements.value(iax::InformationElement::CauseCode);
     const int causeCode = causeCodeData.isEmpty() ? -1 : quint8(causeCodeData.constData()[0]);
+    if (purpose == SessionPurpose::OutboundCall && causeCode == causeUserBusy) {
+        return stationBusyMessage();
+    }
     const QString action = (frame.subclass == quint8(iax::IaxSubclass::Reject) ||
                             frame.subclass == quint8(iax::IaxSubclass::RegRej)) ?
                                QStringLiteral("rejected") :
@@ -1666,7 +1880,10 @@ void IaxClientSession::refreshRegistration()
         return;
     }
 
+    // Try again if this gets no answer; a REGACK sets the normal interval.
+    registrationTimer.start(registrationRetryMs);
     callToken.clear();
+    dropPendingFrames(registrationSourceCall);
     registrationSourceCall = nextSourceCall();
     registrationDestCall = 0;
     registrationOutgoingSeq = 0;

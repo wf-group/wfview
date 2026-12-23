@@ -27,6 +27,7 @@
 #include "cachingqueue.h"
 
 #include "rigserver.h"
+#include "serveprotocol.h"
 #include "icomserver.h"
 #include "kenwoodserver.h"
 #include "yaesuserver.h"
@@ -210,6 +211,7 @@ private:
 
     void setServerToPrefs();
     void startWfShareStation();
+    bool servesWfShare() const { return prefs.serveProtocol != ServeProtocol::Native; }
     void handleWfSharePayload(const QByteArray &payload);
     void handleWfShareSessionMessage(const QByteArray &payload);
     void sendWfShareMessage(RadioTransportChannel channel, const QByteArray &data, bool reliable);
@@ -281,12 +283,11 @@ private:
         bool haveRigCaps = false;
         quint16 tcpPort;
         audioType audioSystem;
-        bool wfShareEnabled;
+        ServeProtocol serveProtocol = ServeProtocol::Native;
         QString wfShareHost;
         quint16 wfSharePort;
         QString wfShareUsername;
         QString wfSharePassword;
-        bool wfShareDirectEnabled;
         quint16 wfShareDirectPort;
         QList<quint64> wfShareAudioFormats; // IAX formats offered, best first
     } prefs;

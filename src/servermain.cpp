@@ -576,13 +576,15 @@ void servermain::setInitialTiming()
 
 void servermain::setServerToPrefs()
 {
-	
-    // Start server if enabled in config
     if (serverThread != Q_NULLPTR) {
         serverThread->quit();
         serverThread->wait();
         serverThread = Q_NULLPTR;
         server = Q_NULLPTR;
+    }
+
+    if (servesWfShare()) {
+        return; // the native ports stay closed (see startWfShareStation)
     }
 
     serverThread = new QThread(this);
@@ -836,7 +838,7 @@ void servermain::stopNativeServerTxAudio(RIGCONFIG *radio)
 
 void servermain::ensureWfShareRxAudio(RIGCONFIG *radio)
 {
-    if ((!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) || radio == Q_NULLPTR) {
+    if (!servesWfShare() || radio == Q_NULLPTR) {
         return;
     }
 
@@ -970,7 +972,7 @@ void servermain::receiveWfShareVoice(const QByteArray &payload, quint64 format)
 
 void servermain::ensureWfShareTxAudio(RIGCONFIG *radio)
 {
-    if ((!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) || radio == Q_NULLPTR) {
+    if (!servesWfShare() || radio == Q_NULLPTR) {
         return;
     }
 
@@ -1030,7 +1032,7 @@ void servermain::startWfShareStation()
     wfSharePendingToClient.clear();
     wfShareClientHasSentCiv = false;
 
-    if (!prefs.wfShareEnabled && !prefs.wfShareDirectEnabled) {
+    if (!servesWfShare()) {
         return;
     }
 
@@ -1050,7 +1052,11 @@ void servermain::startWfShareStation()
 
     connect(wfShareStation, &IaxClientSession::debugMessage, this, [](const QString &message) {
         if (message.contains(QStringLiteral("incoming wfshare call accepted")) ||
+            message.contains(QStringLiteral("direct wfshare call accepted")) ||
             message.contains(QStringLiteral("direct listener bound")) ||
+            message.contains(QStringLiteral("the station is busy")) ||
+            message.contains(QStringLiteral("the caller stopped answering")) ||
+            message.contains(QStringLiteral("authentication failed")) ||
             message.startsWith(QStringLiteral("IAX stats:"))) {
             qInfo(logSystem()).noquote() << QStringLiteral("wfshare station: %1").arg(message);
         } else {
@@ -1108,10 +1114,7 @@ void servermain::startWfShareStation()
         ensureWfShareRxAudio(radio);
     }
 
-    if (prefs.wfShareDirectEnabled) {
-        if (prefs.wfShareEnabled) {
-            qInfo(logSystem()) << "wfshare direct enabled; using direct listener instead of PBX registration for this initial implementation";
-        }
+    if (prefs.serveProtocol == ServeProtocol::WfShareDirect) {
         const quint16 directPort = prefs.wfShareDirectPort == 0 ? quint16(4569) : prefs.wfShareDirectPort;
         qInfo(logSystem()).noquote()
             << QStringLiteral("wfshare direct: listening on UDP %1").arg(directPort);
@@ -1391,12 +1394,10 @@ void servermain::setDefPrefs()
     defPrefs.audioSystem = qtAudio;
     defPrefs.rxAudio.name = QString("default");
     defPrefs.txAudio.name = QString("default");
-    defPrefs.wfShareEnabled = false;
     defPrefs.wfShareHost = QStringLiteral("pbx.wfshare.org");
     defPrefs.wfSharePort = 4569;
     defPrefs.wfShareUsername.clear();
     defPrefs.wfSharePassword.clear();
-    defPrefs.wfShareDirectEnabled = false;
     defPrefs.wfShareDirectPort = 4569;
 
     udpDefPrefs.ipAddress = QString("");
@@ -1447,6 +1448,7 @@ void servermain::loadSettings()
 
         settings->beginGroup("Server");
         settings->setValue("ServerEnabled", true);
+        settings->setValue("ServeProtocol", serveProtocol::key(ServeProtocol::Native));
         settings->setValue("ServerControlPort", udpDefPrefs.controlLANPort);
         settings->setValue("ServerCivPort", udpDefPrefs.serialLANPort);
         settings->setValue("ServerAudioPort", udpDefPrefs.audioLANPort);
@@ -1641,18 +1643,28 @@ void servermain::loadSettings()
     }
 
     settings->beginGroup("Server");
-    serverConfig.enabled = settings->value("ServerEnabled", false).toBool();
+    bool protocolKnown = false;
+    prefs.serveProtocol = serveProtocol::read(*settings, &protocolKnown);
+    if (!protocolKnown && settings->contains("ServeProtocol")) {
+        qWarning(logSystem()).noquote()
+            << QStringLiteral("ServeProtocol=%1 is not valid; use native, wfshare or wfshare-direct")
+                   .arg(settings->value("ServeProtocol").toString());
+    }
+    qInfo(logSystem()).noquote() << QStringLiteral("Clients connect by: %1%2")
+                                        .arg(serveProtocol::key(prefs.serveProtocol),
+                                             protocolKnown ? QString()
+                                                           : QStringLiteral(" (set ServeProtocol to choose)"));
+    // wfserver never honoured ServerEnabled=false; ServeProtocol decides.
+    serverConfig.enabled = !servesWfShare();
     serverConfig.controlPort = settings->value("ServerControlPort", 50001).toInt();
     serverConfig.civPort = settings->value("ServerCivPort", 50002).toInt();
     serverConfig.audioPort = settings->value("ServerAudioPort", 50003).toInt();
     serverConfig.scopePort = settings->value("ServerScopePort", 50004).toInt();
     serverConfig.listenAddress = settings->value("ServerListenAddress", QString()).toString();
-    prefs.wfShareEnabled = settings->value("WfShareEnabled", defPrefs.wfShareEnabled).toBool();
     prefs.wfShareHost = settings->value("WfShareHost", defPrefs.wfShareHost).toString();
     prefs.wfSharePort = settings->value("WfSharePort", defPrefs.wfSharePort).toUInt();
     prefs.wfShareUsername = settings->value("WfShareUsername", defPrefs.wfShareUsername).toString();
     prefs.wfSharePassword = settings->value("WfSharePassword", defPrefs.wfSharePassword).toString();
-    prefs.wfShareDirectEnabled = settings->value("WfShareDirectEnabled", defPrefs.wfShareDirectEnabled).toBool();
     prefs.wfShareDirectPort = settings->value("WfShareDirectPort", defPrefs.wfShareDirectPort).toUInt();
     // Which audio formats the station accepts, best first, e.g.
     // "opus,slin16,slin,ulaw". Empty or unrecognised means all of them.
