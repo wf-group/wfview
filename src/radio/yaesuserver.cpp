@@ -404,6 +404,7 @@ void yaesuServer::processControl(const PendingDatagram& datagram)
             if (client != nullptr) {
                 if (header->device == UsbCat) {
                     client->catPort = 0;
+                    clientGone(client); // It can no longer unkey the radio itself.
                 } else if (header->device == UsbAudio) {
                     releaseAudioForClient(client);
                 } else if (header->device == Scope) {
@@ -449,8 +450,10 @@ void yaesuServer::processControl(const PendingDatagram& datagram)
     case C2R_HealthCheck:
         if (decoded.size() >= int(sizeof(yaesuC2R_HeartbeatFrame))) {
             const auto* beat = reinterpret_cast<const yaesuC2R_HeartbeatFrame*>(decoded.constData());
-            if (CLIENT* client = clientForSession(beat->session, datagram.address))
+            if (CLIENT* client = clientForSession(beat->session, datagram.address)) {
                 client->lastHeard = QDateTime::currentDateTime();
+                clientHeard(client);
+            }
         }
         sendHealth(controlSocket, datagram.address, datagram.port, ScuLan);
         break;
@@ -488,6 +491,7 @@ void yaesuServer::processCat(const PendingDatagram& datagram)
         CLIENT* client = clientForEndpoint(datagram.address, datagram.port, &CLIENT::catPort);
         if (client != nullptr) {
             client->catPort = 0;
+            clientGone(client);
         }
         sendResult(catSocket, datagram.address, datagram.port, UsbCat, R2C_CloseReply, 1);
         break;
@@ -504,6 +508,7 @@ void yaesuServer::processCat(const PendingDatagram& datagram)
             }
             if (client != nullptr) {
                 client->catPort = datagram.port;
+                clientHeard(client);
                 const qsizetype dataLen = decoded.size() - qsizetype(sizeof(frame->hdr)) - qsizetype(sizeof(frame->session)) -
                                           qsizetype(sizeof(frame->data.packet_id)) - qsizetype(sizeof(frame->data.reserved));
                 if (dataLen > 0) {
@@ -513,6 +518,7 @@ void yaesuServer::processCat(const PendingDatagram& datagram)
                             continue;
                         }
                         if (!memcmp(radio->guid, client->guid, sizeof(radio->guid)) || config->rigs.size() == 1) {
+                            trackClientPtt(manufYaesu, client, radio, catData);
 #if (QT_VERSION >= QT_VERSION_CHECK(5,10,0))
                             QMetaObject::invokeMethod(radio->rig, [radio, catData]() {
                                 radio->rig->dataFromServer(catData);
@@ -788,6 +794,7 @@ void yaesuServer::removeClient(quint32 session, const char* reason)
         return;
 
     qInfo(logRigServer()) << "Yaesu server session" << session << "from" << client->ipAddress.toString() << reason;
+    clientGone(client);
     releaseAudioForClient(client);
     if (client->authenticated)
         emit userLoggedOut(client->user, client->ipAddress.toString());

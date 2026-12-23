@@ -36,6 +36,7 @@ SOURCES += \
     $$PWD/tst_main.cpp \
     $$PWD/tst_audiorouting.cpp \
     $$PWD/tst_cachingqueue.cpp \
+    $$PWD/tst_clientptt.cpp \
     $$PWD/tst_cluster.cpp \
     $$PWD/tst_controllercontroller.cpp \
     $$PWD/tst_icomptt.cpp \
@@ -76,6 +77,7 @@ HEADERS += \
     $$PWD/../include/ControllerController.h \
     $$PWD/../include/audiorouting.h \
     $$PWD/../include/iaxclientsession.h \
+    $$PWD/../include/clientptt.h \
     $$PWD/../include/icomptt.h \
     $$PWD/../include/icomscopeframeassembler.h \
     $$PWD/../include/icomudpbase.h \
