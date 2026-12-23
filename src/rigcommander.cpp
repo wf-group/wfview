@@ -824,6 +824,7 @@ void rigCommander::determineRigCaps()
     // Copy received guid so we can recognise this radio.
     memcpy(rigCaps.guid, this->guid, GUIDLEN);
 
+    adjustRigCaps();
     haveRigCaps = true;
     queue->setRigCaps(&rigCaps);
 

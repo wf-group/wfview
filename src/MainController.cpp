@@ -3795,6 +3795,9 @@ void MainController::raChanged(prefRaItems items)
         }
     }
 
+    if (items.testFlag(prefRaItem::ra_pttType))
+        emit setPTTType(prefs->pttType);
+
     if (items.testFlag(prefRaItem::ra_audioSystem)) {
         prefs->rxSetup.type = prefs->audioSystem;
         prefs->txSetup.type = prefs->audioSystem;
@@ -5015,6 +5018,7 @@ void MainController::openRigConnection()
         }
         // Connect even when a problem was found: the port handler keeps
         // retrying, so a radio that is switched on later is picked up.
+        emit setPTTType(prefs->pttType); // before the port is opened
         emit sendSerialCommSetup(rigList, prefs->radioCIVAddr, serial.port, prefs->serialPortBaud,
                                  prefs->virtualSerialPort, prefs->virtualSerialPortUseQueue, prefs->tcpPort,prefs->waterfallFormat);
     }

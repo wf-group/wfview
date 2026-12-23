@@ -34,6 +34,11 @@ public slots:
     void setPTTType(pttType_t ptt);
     void handleError(QSerialPort::SerialPortError error);
     void init();
+    // False when the radio cannot report its PTT state over CI-V. PTT queries
+    // are then answered here, from the state last set.
+    void setRadioReportsPtt(bool reports);
+    // The radio refused a PTT command, so correct the state without a signal.
+    void setPttState(bool on) { pttAsserted = on; }
 
 private slots:
     void receiveDataIn(); // from physical port
@@ -48,6 +53,10 @@ signals:
     void haveDataFromPort(QByteArray data); // emit this when we have data, connect to rigcommander
     void havePortError(errorType err);
     void haveStatusUpdate(const QString text);
+    // The PTT state changed by what was done here rather than by a report from
+    // the radio: an RTS/DTR line was set or dropped, or a CI-V PTT command went
+    // to a radio that cannot report its state.
+    void pttStateChanged(bool on);
 
 private:
     void setupComm();
@@ -83,8 +92,14 @@ private:
     QString ptDevSlave;
 
     pttType_t pttType = pttCIV;
+    bool pttAsserted = false; // the PTT state last set
+    bool radioReportsPtt = true;
+    QByteArray civUnkeyFrame; // set while keyed over CI-V
+    bool handlePtt(const QByteArray &frame); // true if the frame must not go to the radio
+    bool setPttLine(bool on);
+    void dropPttLine();
 
-    bool isConnected; // port opened
+    bool isConnected = false; // port opened
     mutable QMutex mutex;
     void printHex(const QByteArray &pdata, bool printVert, bool printHoriz);
     bool combineWf = false;

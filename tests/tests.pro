@@ -38,6 +38,7 @@ SOURCES += \
     $$PWD/tst_cachingqueue.cpp \
     $$PWD/tst_cluster.cpp \
     $$PWD/tst_controllercontroller.cpp \
+    $$PWD/tst_icomptt.cpp \
     $$PWD/tst_icomscopeframeassembler.cpp \
     $$PWD/tst_icomudpbase.cpp \
     $$PWD/tst_lancodecs.cpp \
@@ -75,6 +76,7 @@ HEADERS += \
     $$PWD/../include/ControllerController.h \
     $$PWD/../include/audiorouting.h \
     $$PWD/../include/iaxclientsession.h \
+    $$PWD/../include/icomptt.h \
     $$PWD/../include/icomscopeframeassembler.h \
     $$PWD/../include/icomudpbase.h \
     $$PWD/../include/lancodecs.h \

@@ -671,6 +671,22 @@ void cachingQueue::receiveValue(funcs func, QVariant value, uchar receiver)
     }
 }
 
+void cachingQueue::reportPtt(bool on)
+{
+    QMutexLocker locker(&mutex);
+    const QVariant value = QVariant::fromValue<bool>(on);
+    QList<uchar> receivers{0};
+    for (auto it = cache.constFind(funcTransceiverStatus); it != cache.constEnd() && it.key() == funcTransceiverStatus; ++it) {
+        if (!receivers.contains(it->receiver))
+            receivers.append(it->receiver);
+    }
+    for (const uchar receiver : std::as_const(receivers))
+        updateCache(true, funcTransceiverStatus, value, receiver);
+    items.enqueue(cacheItem(funcTransceiverStatus, value, 0));
+#ifndef Q_OS_MACOS
+    waiting.wakeOne();
+#endif
+}
 
 void cachingQueue::updateCache(bool reply, queueItem item)
 {
@@ -749,6 +765,11 @@ void cachingQueue::updateCache(bool reply, queueItem item)
     }
 
     cache.insert(item.command,c);
+
+    // Values are otherwise announced only when they change, so a PTT set made
+    // before the state was ever read would be missed.
+    if (item.command == funcTransceiverStatus && c.value.isValid())
+        emit cacheUpdated(c);
 
 }
 
