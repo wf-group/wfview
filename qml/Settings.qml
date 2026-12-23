@@ -348,6 +348,22 @@ ApplicationWindow {
             Qt.callLater(sizeToContent)
     }
 
+    // The height the window was shown with, or -1 once that no longer matters.
+    // A Wayland compositor's first configure can arrive after the layout has
+    // settled and put the window back to this height. That is not the user
+    // resizing, so fit again, once.
+    property real _shownHeight: -1
+    onHeightChanged: {
+        if (_shownHeight < 0 || !visible || Math.abs(height - _appliedFitHeight) < 1)
+            return
+        const reverted = Math.abs(height - _shownHeight) < 1
+        _shownHeight = -1
+        if (reverted) {
+            Qt.callLater(sizeToContent)
+            Qt.callLater(fitWidthToContent)
+        }
+    }
+
     function sizeToContent() {
         var fit = contentFitHeight()
         if (fit <= 0)
@@ -355,8 +371,9 @@ ApplicationWindow {
         const area = _fitArea
         if (area.height > 0)
             fit = Math.min(fit, Math.max(240, area.height - 48))
+        // Before the assignment, which runs onHeightChanged.
+        _appliedFitHeight = fit
         height = fit
-        _appliedFitHeight = height
 
         // Keep the bottom edge on screen when the window grows (X11 only;
         // Wayland clients cannot position their windows).
@@ -393,6 +410,9 @@ ApplicationWindow {
         _fitAreaWayland = wayland
         if (rect)
             _fitArea = Qt.rect(rect.x, rect.y, rect.width, rect.height)
+        // Until its rows exist, the category list guesses 100 pixels for each,
+        // which would make the window far too tall.
+        settingsList.forceLayout()
         sizeToContent()
         fitWidthToContent()
 
@@ -406,6 +426,7 @@ ApplicationWindow {
             y = rect.y + Math.max(margin, Math.round((rect.height - height) / 2))
         }
 
+        _shownHeight = wayland && !visible ? height : -1
         show()
         raise()
         requestActivate()
