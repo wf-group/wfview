@@ -1,5 +1,6 @@
 #include "commhandler.h"
 #include "logcategories.h"
+#include "icomptt.h"
 
 #include <QDebug>
 
@@ -75,6 +76,7 @@ commHandler::commHandler(QString portName, quint32 baudRate, quint8 wfFormat, QO
 void commHandler::init()
 {
     if (port != nullptr) {
+        dropPttLine();
         delete port;
         port = nullptr;
         isConnected = false;
@@ -136,6 +138,11 @@ void commHandler::sendDataOut(const QByteArray &writeData)
         QMutexLocker locker(&duplexMutex);
     }
 
+    // Before the reconnection below, which sends the command again later: a
+    // delayed PTT on could then follow the PTT off.
+    if (handlePtt(writeData))
+        return;
+
     // Recycle port to attempt reconnection.
     if (lastDataReceived.msecsTo(QTime::currentTime()) > 10000) {
         qDebug(logSerial()) << "Serial port error? Attempting reconnect...";
@@ -150,63 +157,6 @@ void commHandler::sendDataOut(const QByteArray &writeData)
     previousSent = writeData;
 
     qint64 bytesWritten;
-
-    if(pttType != pttCIV)
-    {
-        // Size:    1  2  3    4    5    6    7    8
-        //index:    0  1  2    3    4    5    6    7
-        //Query:   FE FE TO FROM 0x1C 0x00 0xFD
-        //PTT On:  FE FE TO FROM 0x1C 0x00 0x01 0xFD
-        //PTT Off: FE FE TO FROM 0x1C 0x00 0x00 0xFD
-
-        if(writeData.endsWith(QByteArrayLiteral("\x1C\x00\xFD")))
-        {
-            // Query
-            bool ptt = false;
-
-            if (pttType == pttRTS)
-                ptt = port->isRequestToSend();
-            else if (pttType == pttDTR)
-                ptt = port->isDataTerminalReady();
-
-            //qDebug(logSerial()) << "Looks like PTT Query, ptt is:"<<ptt;
-
-            QByteArray pttreturncmd = QByteArray("\xFE\xFE");
-            pttreturncmd.append(writeData.at(3));
-            pttreturncmd.append(writeData.at(2));
-            pttreturncmd.append(QByteArray("\x1C\x00", 2));
-            pttreturncmd.append((char)ptt);
-            pttreturncmd.append("\xFD");
-
-            emit haveDataFromPort(pttreturncmd);
-            
-            mutex.unlock();
-            return;
-        } else if(writeData.endsWith(QByteArrayLiteral("\x1C\x00\x01\xFD")))
-        {
-            // PTT ON
-            if (pttType == pttRTS) {
-                port->setRequestToSend(true);
-            }
-            else if (pttType == pttDTR) {
-                port->setDataTerminalReady(true);
-            }
-            mutex.unlock();
-            return;
-        } else if(writeData.endsWith(QByteArrayLiteral("\x1C\x00\x00\xFD")))
-        {
-            // PTT OFF
-            if (pttType == pttRTS) {
-                port->setRequestToSend(false);
-            }
-            else if (pttType == pttDTR) {
-                port->setDataTerminalReady(false);
-            }
-
-            mutex.unlock();
-            return;
-        }
-    }
 
     bytesWritten = port->write(writeData);
     
@@ -361,7 +311,94 @@ void commHandler::receiveDataIn()
 
 void commHandler::setPTTType(pttType_t ptt)
 {
-    this->pttType = ptt;
+    if (ptt == pttType)
+        return;
+
+    // Never leave the radio keyed by the method that is being replaced.
+    dropPttLine();
+    if (!civUnkeyFrame.isEmpty()) {
+        port->write(civUnkeyFrame);
+        civUnkeyFrame.clear();
+        pttAsserted = false;
+        emit pttStateChanged(false);
+    }
+
+    pttType = ptt;
+    qInfo(logSerial()) << "PTT type is now" << (ptt == pttRTS ? "RTS" : ptt == pttDTR ? "DTR" : "CI-V");
+}
+
+void commHandler::setRadioReportsPtt(bool reports)
+{
+    radioReportsPtt = reports;
+}
+
+bool commHandler::handlePtt(const QByteArray &frame)
+{
+    // Everything that keys the radio comes through here: the GUI, rigctld and
+    // TCI by way of the queue, and the pseudo-terminal, TCP and server clients.
+    const icomPtt::Kind kind = icomPtt::parseFrame(frame);
+    if (kind == icomPtt::Kind::None)
+        return false;
+
+    if (kind == icomPtt::Kind::Query) {
+        if (radioReportsPtt)
+            return false; // its answer also covers the mic button and VOX
+        emit haveDataFromPort(icomPtt::statusReply(frame, pttAsserted));
+        return true;
+    }
+
+    const bool on = kind == icomPtt::Kind::On;
+    if (pttType == pttCIV) {
+        civUnkeyFrame.clear();
+        if (on) {
+            civUnkeyFrame = frame;
+            civUnkeyFrame[civUnkeyFrame.size() - 2] = 0;
+        }
+        if (!radioReportsPtt) {
+            pttAsserted = on;
+            emit pttStateChanged(on);
+        }
+        return false;
+    }
+
+    const bool ok = setPttLine(on);
+    pttAsserted = on && ok;
+    emit pttStateChanged(pttAsserted);
+    // The client that sent this is waiting for the radio's OK (FB) or NG (FA).
+    emit haveDataFromPort(icomPtt::reply(frame, QByteArray(1, char(ok ? 0xfb : 0xfa))));
+    return true;
+}
+
+bool commHandler::setPttLine(bool on)
+{
+    const char *line = pttType == pttRTS ? "RTS" : "DTR";
+    if (!isConnected || !port->isOpen()) {
+        qWarning(logSerial()) << "Cannot set" << line << "for PTT:" << portName << "is not open";
+        return false;
+    }
+
+    port->clearError();
+    if (pttType == pttRTS ? port->setRequestToSend(on) : port->setDataTerminalReady(on))
+        return true;
+
+    // Some drivers report a failure and switch the line anyway, so only treat
+    // this as not keyed when the port has gone.
+    qWarning(logSerial()) << "Could not set" << line << (on ? "on" : "off") << "for PTT on"
+                          << portName << ":" << port->errorString();
+    const QSerialPort::SerialPortError err = port->error();
+    return err != QSerialPort::ResourceError && err != QSerialPort::DeviceNotFoundError
+           && err != QSerialPort::NotOpenError;
+}
+
+void commHandler::dropPttLine()
+{
+    if (pttType == pttCIV || !pttAsserted)
+        return;
+
+    pttAsserted = false; // first: a port error in setPttLine() comes back here
+    if (port->isOpen())
+        setPttLine(false);
+    emit pttStateChanged(false);
 }
 
 void commHandler::openPort()
@@ -390,6 +427,7 @@ void commHandler::closePort()
 {
     if(port)
     {
+        dropPttLine();
         port->close();
         //delete port;
     }
@@ -443,6 +481,9 @@ void commHandler::handleError(QSerialPort::SerialPortError err)
         case QSerialPort::NoError:
             break;
         default:
+            // The port has gone, and the PTT line with it.
+            if (err == QSerialPort::ResourceError)
+                dropPttLine();
             if (lastDataReceived.msecsTo(QTime::currentTime()) > 2000) {
                 qDebug(logSerial()) << "Serial port" << port->portName() << "Error, attempting disconnect/reconnect";
                 lastDataReceived = QTime::currentTime();

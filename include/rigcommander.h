@@ -165,6 +165,8 @@ protected:
 
     double getMeterCal(meter_t meter,int value);
     void determineRigCaps();
+    // Called once the rig file is loaded, before anything else sees rigCaps.
+    virtual void adjustRigCaps() {}
     queuePriority externalCommandPriority(funcs func) const;
 
     void printHex(const QByteArray &pdata);

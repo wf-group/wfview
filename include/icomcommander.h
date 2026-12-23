@@ -37,6 +37,8 @@ public slots:
     void receiveTxAudioData(const audioPacket &packet) override;
     void closeComm() override;
     void setPTTType(pttType_t) override;
+    void handlePttState(bool on);
+    void handlePttSent(const QByteArray &frame);
 
     // Power:
     void powerOn() override;
@@ -173,6 +175,14 @@ private:
     quint16 civAddr;
     quint16 incomingCIVAddr; // place to store the incoming CIV.
     bool pttAllowed;
+    pttType_t pttType = pttCIV;
+    bool pttFromRadio = true;     // the radio reports its PTT state over CI-V
+    bool pttReplySeen = false;    // ... and has done so on this connection
+    int pttQueriesRefused = 0;
+    bool pttRefusalShown = false;
+    void adjustRigCaps() override;
+    void setPttFromRadio(bool fromRadio);
+    void handlePttRefused();
     bool vspQueueEnabled = false;
     bool vspTransceiveDisabled = false;
 

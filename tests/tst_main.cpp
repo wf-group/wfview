@@ -8,6 +8,7 @@ int runClusterTests(int argc, char **argv);
 int runG711Tests(int argc, char **argv);
 int runIaxClientSessionTests(int argc, char **argv);
 int runServeProtocolTests(int argc, char **argv);
+int runIcomPttTests(int argc, char **argv);
 int runIcomScopeFrameAssemblerTests(int argc, char **argv);
 int runIcomUdpBaseTests(int argc, char **argv);
 int runLanCodecsTests(int argc, char **argv);
@@ -34,6 +35,7 @@ int main(int argc, char **argv)
     status |= runG711Tests(argc, argv);
     status |= runIaxClientSessionTests(argc, argv);
     status |= runServeProtocolTests(argc, argv);
+    status |= runIcomPttTests(argc, argv);
     status |= runIcomScopeFrameAssemblerTests(argc, argv);
     status |= runIcomUdpBaseTests(argc, argv);
     status |= runLanCodecsTests(argc, argv);

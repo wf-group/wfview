@@ -285,6 +285,7 @@ void servermain::openRig()
                 }, Qt::QueuedConnection);
             } else {
                 QMetaObject::invokeMethod(radio->rig, [=]() {
+                    radio->rig->setPTTType(radio->pttType); // before the port is opened
                     radio->rig->serialCommSetup(rigList, radio->civAddr, radio->serialPort, radio->baudRate, QString("none"), false, 0, waterfallFormat);
                 }, Qt::QueuedConnection);
             }

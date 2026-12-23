@@ -113,6 +113,10 @@ signals:
 public slots:
     // Can be called directly or via emit.
     void receiveValue(funcs func, QVariant value, uchar receiver);
+    // The PTT state as known by wfview itself, for radios keyed with RTS/DTR or
+    // that cannot report it. Treated like a reply from the radio, but never
+    // dropped, and for all receivers as the radio has one transmitter.
+    void reportPtt(bool on);
 
 private:
 

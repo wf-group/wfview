@@ -25,6 +25,7 @@ private slots:
     void warnsAboutBacklog();
     void startupReadsBacklogIsQuiet();
     void transmitPollIntervalRules();
+    void reportedPttReachesEveryone();
 
 private:
     int waiting(queuePriority prio, funcs func, bool reads = true);
@@ -265,6 +266,52 @@ void CachingQueueTest::transmitPollIntervalRules()
     // A stopped queue stays stopped.
     QCOMPARE(transmitPollInterval(-1, true, true, true, 4), qint64(-1));
     QCOMPARE(transmitPollInterval(0, true, true, true, 4), qint64(0));
+}
+
+void CachingQueueTest::reportedPttReachesEveryone()
+{
+    // Keyed with RTS/DTR: what commHandler reports has to reach the GUI
+    // (sendValue), TCI (cacheUpdated) and rigctld (the cache).
+    qRegisterMetaType<cacheItem>();
+    queue->clearCache();
+    caps.commands.insert(funcTransceiverStatus, makeCmd(funcTransceiverStatus, false, true));
+
+    QList<cacheItem> values;
+    QList<cacheItem> updates;
+    QObject receiver;
+    connect(queue, &cachingQueue::sendValue, &receiver,
+            [&values](cacheItem item) { values.append(item); }, Qt::QueuedConnection);
+    connect(queue, &cachingQueue::cacheUpdated, &receiver,
+            [&updates](cacheItem item) { updates.append(item); }, Qt::QueuedConnection);
+    queue->interval(20); // macOS passes values on only at a tick
+
+    // The first set is announced although nothing was cached, but the GUI
+    // only follows what is reported.
+    queue->add(priorityImmediate, queueItem(funcTransceiverStatus, QVariant::fromValue<bool>(true), false, 0));
+    QTRY_COMPARE(updates.size(), 1);
+    QCOMPARE(updates.at(0).value.toBool(), true);
+    QTest::qWait(60);
+    QCOMPARE(values.size(), 0);
+
+    queue->reportPtt(true);
+    QTRY_COMPARE(values.size(), 1);
+    QCOMPARE(values.at(0).value.toBool(), true);
+    QVERIFY(queue->getCache(funcTransceiverStatus, 0).reply.isValid());
+
+    // Another program unkeyed, or the line could not be set.
+    queue->reportPtt(false);
+    QTRY_COMPARE(values.size(), 2);
+    QCOMPARE(values.at(1).value.toBool(), false);
+    QTRY_COMPARE(updates.size(), 2);
+    QCOMPARE(updates.at(1).value.toBool(), false);
+    QCOMPARE(queue->getCache(funcTransceiverStatus, 0).value.toBool(), false);
+
+    // rigctld can key by way of the other receiver; there is one transmitter.
+    queue->add(priorityImmediate, queueItem(funcTransceiverStatus, QVariant::fromValue<bool>(true), false, 1));
+    queue->reportPtt(false);
+    QCOMPARE(queue->getCache(funcTransceiverStatus, 1).value.toBool(), false);
+
+    caps.commands.remove(funcTransceiverStatus);
 }
 
 int runCachingQueueTests(int argc, char **argv)
