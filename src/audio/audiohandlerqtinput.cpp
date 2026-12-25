@@ -39,12 +39,20 @@ bool audioHandlerQtInput::openDevice() noexcept
 
 void audioHandlerQtInput::closeDevice() noexcept
 {
+    if (audioDevice) disconnect(audioDevice, nullptr, this, nullptr);
+    audioDevice = nullptr;
     if (audioInput) {
+        disconnect(audioInput, nullptr, this, nullptr);
         if (audioInput->state() != QAudio::StoppedState) audioInput->stop();
+        // Take it out of this handler's children before deleting it later.
+        // The PulseAudio ~QAudioSource() runs processEvents(). When this
+        // thread is finishing, that can carry out this handler's own pending
+        // deleteLater(), and ~QObject() would then delete the half-destroyed
+        // source a second time (crash in ~QAudioSource, freed m_timer).
+        audioInput->setParent(nullptr);
         audioInput->deleteLater();
         audioInput = nullptr;
     }
-    audioDevice = nullptr;
 }
 
 void audioHandlerQtInput::onReadyRead()
