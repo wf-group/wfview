@@ -3,6 +3,42 @@
 #include "kenwoodserver.h"
 #include "logcategories.h"
 
+#if defined(Q_OS_UNIX)
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <sys/socket.h>
+#endif
+
+namespace {
+// Without this, a client whose network or power fails can stay connected for
+// many minutes. Ends such a connection after about 15 seconds. On Windows only
+// the system's own, much longer, keepalive times apply.
+void detectDeadConnection(QTcpSocket* socket)
+{
+    socket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
+#if defined(Q_OS_UNIX)
+    const int fd = int(socket->socketDescriptor());
+    const auto set = [fd](int option, int value) {
+        if (setsockopt(fd, IPPROTO_TCP, option, &value, sizeof(value)) != 0)
+            qDebug(logRigServer()) << "Could not set TCP option" << option;
+    };
+#if defined(TCP_KEEPIDLE)
+    set(TCP_KEEPIDLE, 6);
+#elif defined(TCP_KEEPALIVE)
+    set(TCP_KEEPALIVE, 6);
+#endif
+#if defined(TCP_KEEPINTVL) && defined(TCP_KEEPCNT)
+    set(TCP_KEEPINTVL, 3);
+    set(TCP_KEEPCNT, 3);
+#endif
+#if defined(TCP_USER_TIMEOUT)
+    // Keepalive does not run while data we sent is still unacknowledged.
+    set(TCP_USER_TIMEOUT, 15000);
+#endif
+#endif
+}
+}
+
 kenwoodServer::kenwoodServer(SERVERCONFIG* config, rigServer* parent) :
     rigServer(config,parent)
 {
@@ -129,6 +165,7 @@ void kenwoodServer::newConnection()
     connect(socket, &QTcpSocket::disconnected, socket, [this,socket] { disconnected(socket);});
     connect(socket, &QTcpSocket::readyRead, socket, [this,socket] { readyRead(socket);});
 
+    detectDeadConnection(socket);
     current->ipAddress = socket->peerAddress();
 
     clients.insert(socket,current);
@@ -141,6 +178,7 @@ void kenwoodServer::disconnected(QTcpSocket* socket)
     qInfo(logRigServer()) << "Client disconnected!" << socket->peerAddress() << ":" << socket->peerPort();
     CLIENT* client = clients.take(socket);
     if (client != nullptr) {
+        clientGone(client);
         stopAudioForClient(client);
         if (client->authenticated)
             emit userLoggedOut(client->user, client->ipAddress.toString());
@@ -475,6 +513,7 @@ void kenwoodServer::readyRead(QTcpSocket* socket)
     c->buffer.append(socket->readAll());
 
     c->lastHeard = QDateTime::currentDateTime();
+    clientHeard(c);
 
     int commandEnd = c->buffer.indexOf(';');
     while (commandEnd >= 0)
@@ -585,6 +624,7 @@ void kenwoodServer::readyRead(QTcpSocket* socket)
                 }
                 d.append(QString(";").toLatin1());
                 //qInfo(logRigServer()) << "Sending:" << d;
+                trackClientPtt(manufKenwood, c, radioForClient(c), d);
                 emit haveDataFromServer(d);
             }
     }

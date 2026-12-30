@@ -412,6 +412,7 @@ HEADERS  += \
     include/freqmemory.h \
     include/ft4222handler.h \
     include/icomcommander.h \
+    include/clientptt.h \
     include/icomptt.h \
     include/icomcivradiotransport.h \
     include/icomscopeframeassembler.h \

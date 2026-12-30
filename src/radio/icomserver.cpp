@@ -207,6 +207,7 @@ void icomServer::controlReceived()
         }
 
         current->lastHeard = QDateTime::currentDateTime();
+        clientHeard(current);
 
         switch (r.length())
         {
@@ -622,6 +623,7 @@ void icomServer::civReceived()
                             {
                                 // Only send to the rig that it belongs to!
                                 //qDebug(logRigServer()) << "Sending data" << r.mid(0x15);
+                                trackClientPtt(manufIcom, current->controlClient, radio, r.mid(0x15));
 #if (QT_VERSION >= QT_VERSION_CHECK(5,10,0))
                                 QMetaObject::invokeMethod(radio->rig, [=]() {
                                     radio->rig->dataFromServer(r.mid(0x15));;
@@ -645,6 +647,7 @@ void icomServer::civReceived()
         }
         }
         if (current != nullptr) {
+            clientHeard(current->controlClient);
             icomServer::commonReceived(&civClients, current, r);
         }
 
@@ -1915,6 +1918,12 @@ void icomServer::deleteConnection(QList<CLIENT*>* l, CLIENT* c)
     memcpy(guid, c->guid, GUIDLEN);
 
     qInfo(logRigServer()) << "Deleting" << c->type << "connection to: " << c->ipAddress.toString() << ":" << QString::number(c->port);
+    // The control connection stands for the client. Without the CI-V one it
+    // could no longer unkey the radio itself.
+    if (l == &controlClients)
+        clientGone(c);
+    else if (l == &civClients)
+        clientGone(c->controlClient);
     if (l == &controlClients && c->isAuthenticated)
         emit userLoggedOut(c->user.username, c->ipAddress.toString());
     if (c->idleTimer != nullptr) {

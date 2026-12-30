@@ -7,6 +7,7 @@
 #include <QAbstractSocket>
 #include <QHostInfo>
 #include <QNetworkInterface>
+#include <QTimer>
 
 rigServer::rigServer(SERVERCONFIG* config, QObject* parent) :
     QObject(parent), config(config)
@@ -15,11 +16,60 @@ rigServer::rigServer(SERVERCONFIG* config, QObject* parent) :
     queue=cachingQueue::getInstance();
     // Constructed on the owner's thread, before the move to the server thread.
     users = config->users;
+    pttClock.start();
 }
 
 rigServer::~rigServer()
 {
+    sendUnkey(ptt.takeAll(), "the server stopped");
     qInfo(logRigServer()) << "Closing instance of rigServer";
+}
+
+void rigServer::trackClientPtt(manufacturersType_t manufacturer, const void* client, RIGCONFIG* radio, const QByteArray& data)
+{
+    ptt.command(manufacturer, client, radio, data, pttClock.elapsed());
+    if (ptt.isEmpty())
+        return;
+
+    // Created here so that it belongs to the server's thread.
+    if (pttTimer == nullptr) {
+        pttTimer = new QTimer(this);
+        connect(pttTimer, &QTimer::timeout, this, &rigServer::checkLostClients);
+    }
+    if (!pttTimer->isActive())
+        pttTimer->start(500);
+}
+
+void rigServer::clientHeard(const void* client)
+{
+    if (!ptt.isEmpty())
+        ptt.heard(client, pttClock.elapsed());
+}
+
+void rigServer::clientGone(const void* client)
+{
+    sendUnkey(ptt.takeClient(client), "the client that keyed it disconnected");
+}
+
+void rigServer::checkLostClients()
+{
+    sendUnkey(ptt.takeLost(pttClock.elapsed()), "nothing is arriving from the client that keyed it");
+    if (ptt.isEmpty())
+        pttTimer->stop();
+}
+
+void rigServer::sendUnkey(const QList<clientPtt::Unkey>& unkeys, const char* reason)
+{
+    for (const clientPtt::Unkey& unkey : unkeys) {
+        for (RIGCONFIG* radio : std::as_const(config->rigs)) {
+            if (radio == nullptr || radio->rig == nullptr || (unkey.radio != nullptr && unkey.radio != radio))
+                continue;
+            qWarning(logRigServer()) << "Returning" << radio->rigName << "to receive:" << reason;
+            rigCommander* rig = radio->rig;
+            const QByteArray command = unkey.command;
+            QMetaObject::invokeMethod(rig, [rig, command]() { rig->dataFromServer(command); }, Qt::QueuedConnection);
+        }
+    }
 }
 
 void rigServer::init()

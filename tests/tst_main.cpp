@@ -4,6 +4,7 @@
 int runControllerControllerTests(int argc, char **argv);
 int runAudioRoutingTests(int argc, char **argv);
 int runCachingQueueTests(int argc, char **argv);
+int runClientPttTests(int argc, char **argv);
 int runClusterTests(int argc, char **argv);
 int runG711Tests(int argc, char **argv);
 int runIaxClientSessionTests(int argc, char **argv);
@@ -30,6 +31,7 @@ int main(int argc, char **argv)
     status |= runAudioRoutingTests(argc, argv);
     status |= runCachingQueueTests(argc, argv);
     status |= runControllerControllerTests(argc, argv);
+    status |= runClientPttTests(argc, argv);
     status |= runClusterTests(argc, argv);
     status |= runG711Tests(argc, argv);
     status |= runIaxClientSessionTests(argc, argv);

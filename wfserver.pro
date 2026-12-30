@@ -267,6 +267,7 @@ HEADERS  += \
     include/radiotransport.h \
     include/rigcommander.h \
     include/icomcommander.h \
+    include/clientptt.h \
     include/icomptt.h \
     include/icomcivradiotransport.h \
     include/icomscopeframeassembler.h \
