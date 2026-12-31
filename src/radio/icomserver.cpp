@@ -359,7 +359,7 @@ void icomServer::controlReceived()
             audioSetup setup;
             setup.resampleQuality = config->resampleQuality;
             foreach (RIGCONFIG* radio, config->rigs) {
-                if ((!memcmp(radio->guid, current->guid, GUIDLEN) || config->rigs.size()==1) && radio->txaudio == nullptr)
+                if ((!memcmp(radio->guid, current->guid, GUIDLEN) || config->rigs.size()==1) && radio->txaudio == nullptr && current->txCodec != 0 && current->txSampleRate != 0)
                 {
                     radio->txAudioSetup.codec = current->txCodec;
                     radio->txAudioSetup.sampleRate=current->txSampleRate;
