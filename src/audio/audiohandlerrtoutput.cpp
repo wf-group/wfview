@@ -26,6 +26,7 @@ void audioHandlerRtOutput::handleCallbackOutput(void* out, unsigned nFrames, RtA
 
 bool audioHandlerRtOutput::openDevice() noexcept
 {
+    QMutexLocker rtLock(&rtAudioDeviceMutex());
     qDebug(logAudio()) << "Creating output RT Audio device:" << setupData.name;
 
 #if RTAUDIO_VERSION_MAJOR < 6
@@ -111,6 +112,7 @@ bool audioHandlerRtOutput::openDevice() noexcept
 
 void audioHandlerRtOutput::closeDevice() noexcept
 {
+    QMutexLocker rtLock(&rtAudioDeviceMutex());
     qDebug(logAudio()) << "[SHUTDOWN] RtOutput::closeDevice() enter, streamOpen=" << rtaudio.isStreamOpen();
 #ifdef RT_EXCEPTION
     try {
@@ -186,6 +188,7 @@ void audioHandlerRtOutput::prefillRingBuffer()
 
 bool audioHandlerRtOutput::isFormatSupported(QAudioFormat f)
 {
+    QMutexLocker rtLock(&rtAudioDeviceMutex());
     bool ret=true;
 #if RTAUDIO_VERSION_MAJOR < 6
     RtAudio::DeviceInfo info;
@@ -234,6 +237,7 @@ bool audioHandlerRtOutput::isFormatSupported(QAudioFormat f)
 
 QAudioFormat audioHandlerRtOutput::getNativeFormat()
     {
+        QMutexLocker rtLock(&rtAudioDeviceMutex());
 
         QAudioFormat native;
 #if RTAUDIO_VERSION_MAJOR < 6
