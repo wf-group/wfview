@@ -44,8 +44,13 @@ bool audioHandlerRtOutput::openDevice() noexcept
         bytesPerSample = (fmt==RTAUDIO_SINT16?2:4);
         bytesPerFrame = bytesPerSample * nativeFormat.channelCount();
         const unsigned sr = nativeFormat.sampleRate();
-        unsigned frames = qMax(64u, static_cast<unsigned>((setupData.latency * sr)/1000));
-        outRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(setupData.latency*2000));
+        const unsigned periodMs = (setupData.blockSize > 0 && setupData.blockSize <= 20)
+                                      ? static_cast<unsigned>(setupData.blockSize)
+                                      : 20u;
+        unsigned frames = qMax(64u, (periodMs * sr) / 1000u);
+        const qint64 ringDurationUs = qMax<qint64>(qint64(setupData.latency) * 2000,
+                                                   qint64(periodMs) * 4000);
+        outRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(ringDurationUs));
 
 
         rtaudio.openStream(&outParams, nullptr, fmt, sr, &frames, &audioHandlerRtOutput::rtCallback, this, &opts);
@@ -79,8 +84,13 @@ bool audioHandlerRtOutput::openDevice() noexcept
     bytesPerSample = useInt16 ? 2 : 4;
     bytesPerFrame  = bytesPerSample * nativeFormat.channelCount();
     const unsigned sr = nativeFormat.sampleRate();
-    unsigned frames = qMax(64u, static_cast<unsigned>((setupData.latency * sr)/1000));
-    outRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(setupData.latency*2000));
+    const unsigned periodMs = (setupData.blockSize > 0 && setupData.blockSize <= 20)
+                                  ? static_cast<unsigned>(setupData.blockSize)
+                                  : 20u;
+    unsigned frames = qMax(64u, (periodMs * sr) / 1000u);
+    const qint64 ringDurationUs = qMax<qint64>(qint64(setupData.latency) * 2000,
+                                               qint64(periodMs) * 4000);
+    outRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(ringDurationUs));
 
     rtaudio.openStream(&outParams, nullptr, fmt, sr, &frames, &audioHandlerRtOutput::rtCallback, this, &opts);
     if (rtaudio.isStreamOpen()) rtaudio.startStream();
