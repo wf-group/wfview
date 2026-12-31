@@ -955,7 +955,9 @@ Control {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.rightMargin: 6
-                    icon.name: "window-close"
+                    text: "\u00D7"
+                    font.bold: true
+                    font.pixelSize: 22
                     onClicked: {
                         bandPanel.locked = false
                         bandPanel.open = false
@@ -1219,7 +1221,9 @@ Control {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.rightMargin: 6
-                    icon.name: "window-close"
+                    text: "\u00D7"
+                    font.bold: true
+                    font.pixelSize: 22
                     onClicked: {
                         sidePanel.locked = false
                         sidePanel.open = false
