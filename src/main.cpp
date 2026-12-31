@@ -1,5 +1,8 @@
 #ifdef BUILD_WFSERVER
 #include <QtCore/QCoreApplication>
+#ifndef Q_OS_WIN
+#include <QtCore/QSocketNotifier>
+#endif
 #include "keyboard.h"
 #include "servermain.h"
 #include "serverwizard.h"
@@ -737,16 +740,8 @@ static int runWindowsService(int argc, char* argv[])
 }
 
 bool __stdcall cleanup(DWORD sig)
- #else
-static void cleanup(int sig)
- #endif
 {
     switch(sig) {
-#ifndef Q_OS_WIN
-    case SIGHUP:
-        qInfo() << "hangup signal";
-        break;
-#endif
     case SIGTERM:
         qInfo() << "terminate signal caught";
         QCoreApplication::quit();
@@ -754,13 +749,20 @@ static void cleanup(int sig)
     default:
         break;
     }
-
- #ifdef Q_OS_WIN
     return true;
- #else
-    return;
- #endif
 }
+ #else
+static int sigPipeFd[2] = { -1, -1 };
+
+static void cleanup(int sig)
+{
+    if (sigPipeFd[1] >= 0) {
+        const unsigned char b = static_cast<unsigned char>(sig);
+        const ssize_t ignored = ::write(sigPipeFd[1], &b, 1);
+        (void)ignored;
+    }
+}
+ #endif
 
 static int startWfserverRuntime(QCoreApplication* app, const QString& settingsFile, const QString& logFilename,
                                 const QString& version, bool serviceMode)
@@ -790,16 +792,42 @@ static int startWfserverRuntime(QCoreApplication* app, const QString& settingsFi
     }
 #else
     Q_UNUSED(serviceMode)
+    QSocketNotifier* sigNotifier = Q_NULLPTR;
+    if (::pipe(sigPipeFd) == 0) {
+        ::fcntl(sigPipeFd[0], F_SETFL, O_NONBLOCK);
+        ::fcntl(sigPipeFd[1], F_SETFL, O_NONBLOCK);
+        sigNotifier = new QSocketNotifier(sigPipeFd[0], QSocketNotifier::Read, app);
+        QObject::connect(sigNotifier, &QSocketNotifier::activated, app, [sigNotifier]() {
+            unsigned char sig = 0;
+            while (::read(sigPipeFd[0], &sig, 1) > 0) {
+                if (sig == SIGINT || sig == SIGTERM) {
+                    sigNotifier->setEnabled(false);
+                    qInfo(logSystem()) << "Signal" << int(sig) << "caught, shutting down cleanly";
+                    QCoreApplication::quit();
+                    break;
+                } else if (sig == SIGHUP) {
+                    qInfo(logSystem()) << "hangup signal";
+                }
+            }
+        });
+    }
     signal(SIGINT, cleanup);
     signal(SIGTERM, cleanup);
-    signal(SIGKILL, cleanup);
+    signal(SIGHUP, cleanup);
 #endif
 
     keyboard* kb = Q_NULLPTR;
+#ifdef Q_OS_WIN
     if (!serviceMode) {
         kb = new keyboard();
         kb->start();
     }
+#else
+    if (!serviceMode && ::isatty(STDIN_FILENO)) {
+        kb = new keyboard();
+        kb->start();
+    }
+#endif
 
     w = new servermain(settingsFile);
 
@@ -827,10 +855,23 @@ static int startWfserverRuntime(QCoreApplication* app, const QString& settingsFi
     const int result = app->exec();
 
     if (kb != Q_NULLPTR) {
+        kb->requestInterruption();
         kb->quit();
-        kb->wait();
+        kb->wait(1000);
         delete kb;
     }
+
+#ifndef Q_OS_WIN
+    signal(SIGINT, SIG_DFL);
+    signal(SIGTERM, SIG_DFL);
+    signal(SIGHUP, SIG_DFL);
+    if (sigNotifier != Q_NULLPTR) {
+        delete sigNotifier;
+        sigNotifier = Q_NULLPTR;
+    }
+    if (sigPipeFd[0] >= 0) { ::close(sigPipeFd[0]); sigPipeFd[0] = -1; }
+    if (sigPipeFd[1] >= 0) { ::close(sigPipeFd[1]); sigPipeFd[1] = -1; }
+#endif
 
 #ifdef WFVIEW_MCP
     mcpServer.reset();
