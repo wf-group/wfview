@@ -23,6 +23,7 @@ void audioHandlerRtInput::handleCallbackInput(const void* in, unsigned nFrames, 
 
 bool audioHandlerRtInput::openDevice() noexcept
 {
+    QMutexLocker rtLock(&rtAudioDeviceMutex());
 
     qDebug(logAudio()) << "Creating input RT Audio device:" << setupData.name;
 #if RTAUDIO_VERSION_MAJOR < 6
@@ -41,8 +42,13 @@ bool audioHandlerRtInput::openDevice() noexcept
         bytesPerSample = (fmt==RTAUDIO_SINT16?2:4);
         bytesPerFrame = bytesPerSample * nativeFormat.channelCount();
         const unsigned sr = nativeFormat.sampleRate();
-        unsigned frames = qMax(64u, static_cast<unsigned>((setupData.latency * sr)/1000));
-        inRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(setupData.latency*2000));
+        const unsigned periodMs = (setupData.blockSize > 0 && setupData.blockSize <= 20)
+                                      ? static_cast<unsigned>(setupData.blockSize)
+                                      : 20u;
+        unsigned frames = qMax(64u, (periodMs * sr) / 1000u);
+        const qint64 ringDurationUs = qMax<qint64>(qint64(setupData.latency) * 2000,
+                                                   qint64(periodMs) * 8000);
+        inRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(ringDurationUs));
 
 
         rtaudio.openStream(nullptr, &inParams, fmt, sr, &frames, &audioHandlerRtInput::rtCallback, this, &opts);
@@ -76,8 +82,13 @@ bool audioHandlerRtInput::openDevice() noexcept
     bytesPerFrame  = bytesPerSample * nativeFormat.channelCount();
 
     const unsigned sr = nativeFormat.sampleRate();
-    unsigned frames = qMax(64u, static_cast<unsigned>((setupData.latency * sr)/1000));
-    inRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(setupData.latency*2000));
+    const unsigned periodMs = (setupData.blockSize > 0 && setupData.blockSize <= 20)
+                                  ? static_cast<unsigned>(setupData.blockSize)
+                                  : 20u;
+    unsigned frames = qMax(64u, (periodMs * sr) / 1000u);
+    const qint64 ringDurationUs = qMax<qint64>(qint64(setupData.latency) * 2000,
+                                               qint64(periodMs) * 8000);
+    inRB = std::make_unique<ByteRing>(nativeFormat.bytesForDuration(ringDurationUs));
 
     rtaudio.openStream(nullptr, &inParams, fmt, sr, &frames, &audioHandlerRtInput::rtCallback, this, &opts);
     if (rtaudio.isStreamOpen()) rtaudio.startStream();
@@ -94,6 +105,7 @@ bool audioHandlerRtInput::openDevice() noexcept
 
 void audioHandlerRtInput::closeDevice() noexcept
 {
+    QMutexLocker rtLock(&rtAudioDeviceMutex());
     qDebug(logAudio()) << "[SHUTDOWN] RtInput::closeDevice() enter, streamOpen=" << rtaudio.isStreamOpen();
 #if RTAUDIO_VERSION_MAJOR < 6
     try {
@@ -170,6 +182,7 @@ void audioHandlerRtInput::onConverted(audioPacket audio)
 
 bool audioHandlerRtInput::isFormatSupported(QAudioFormat f)
 {
+    QMutexLocker rtLock(&rtAudioDeviceMutex());
     bool ret=true;
 #if RTAUDIO_VERSION_MAJOR < 6
     RtAudio::DeviceInfo info;
@@ -220,6 +233,7 @@ bool audioHandlerRtInput::isFormatSupported(QAudioFormat f)
 
 QAudioFormat audioHandlerRtInput::getNativeFormat()
 {
+    QMutexLocker rtLock(&rtAudioDeviceMutex());
 
     QAudioFormat native;
 #if RTAUDIO_VERSION_MAJOR < 6

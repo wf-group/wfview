@@ -73,6 +73,12 @@ audioDeviceNotifier* audioDeviceNotifier::instance()
     return notifier;
 }
 
+QMutex& audioHandlerBase::rtAudioDeviceMutex()
+{
+    static QMutex mutex;
+    return mutex;
+}
+
 void audioHandlerBase::reportError(const QString& msg)
 {
     qCritical(logAudio()).noquote() << role() << msg;

@@ -119,6 +119,11 @@ protected:
     void reportError(const QString& msg);
     void reportDeviceProblem(int problem);
 
+    // Serializes RtAudio device probing and open/close across concurrent RX/TX
+    // handler threads so ALSA getDeviceInfo() probes on full-duplex devices do
+    // not collide with -EBUSY.
+    static QMutex& rtAudioDeviceMutex();
+
 protected:
     QString          lastError;
     audioSetup       setupData{};
