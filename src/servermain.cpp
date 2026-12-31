@@ -135,8 +135,29 @@ servermain::servermain(const QString settingsFile)
 
 servermain::~servermain()
 {
+    // Stop serverThread first so ~icomServer() / ~rigServer() can cleanly close
+    // client audio threads while serverConfig.rigs entries are still valid.
+    if (serverThread != Q_NULLPTR) {
+        serverThread->quit();
+        serverThread->wait();
+        serverThread = Q_NULLPTR;
+        server = Q_NULLPTR;
+    }
+
     for (RIGCONFIG* radio : serverConfig.rigs)
     {
+        if (radio->rxAudioThread != Q_NULLPTR) {
+            radio->rxAudioThread->quit();
+            radio->rxAudioThread->wait();
+            radio->rxaudio = Q_NULLPTR;
+            radio->rxAudioThread = Q_NULLPTR;
+        }
+        if (radio->txAudioThread != Q_NULLPTR) {
+            radio->txAudioThread->quit();
+            radio->txAudioThread->wait();
+            radio->txaudio = Q_NULLPTR;
+            radio->txAudioThread = Q_NULLPTR;
+        }
         if (radio->rigThread != Q_NULLPTR)
         {
             radio->rigThread->quit();
@@ -145,10 +166,6 @@ servermain::~servermain()
         delete radio; // This has been created by new in loadSettings();
     }
     serverConfig.rigs.clear();
-    if (serverThread != Q_NULLPTR) {
-        serverThread->quit();
-        serverThread->wait();
-    }
 
     if (wfShareStation != Q_NULLPTR) {
         wfShareStation->disconnectFromServer();
