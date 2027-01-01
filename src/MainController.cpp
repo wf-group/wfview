@@ -5845,6 +5845,9 @@ void MainController::receiveRigCaps(rigCapabilities* caps)
         setRigModelName(QString());
         connStatus = connectionStatus_t::connDisconnected;
         updateAudioRouteState();
+        // The modulation source choices came from rigCaps.
+        ++m_modSourceRevision;
+        emit modSourcesChanged();
         emit repeaterStateChanged();
         emit repeaterModelsChanged();
     }

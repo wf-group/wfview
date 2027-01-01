@@ -49,6 +49,22 @@ void MeterItem::markScaleDirty()
     update();
 }
 
+// The cached scale is drawn for one size, so it must be redrawn when the meter
+// is resized. Otherwise it stays squashed (or too long for the bar) until
+// something else changes, such as the meter type on transmit.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+void MeterItem::geometryChange(const QRectF &newG, const QRectF &oldG)
+{
+    QQuickPaintedItem::geometryChange(newG, oldG);
+#else
+void MeterItem::geometryChanged(const QRectF &newG, const QRectF &oldG)
+{
+    QQuickPaintedItem::geometryChanged(newG, oldG);
+#endif
+    if (newG.size() != oldG.size())
+        markScaleDirty();
+}
+
 void MeterItem::mouseDoubleClickEvent(QMouseEvent *event)
 {
     event->accept();

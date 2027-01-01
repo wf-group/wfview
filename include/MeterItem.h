@@ -117,6 +117,11 @@ signals:
 
 protected:
     void mouseDoubleClickEvent(QMouseEvent *event) override;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    void geometryChange(const QRectF &newG, const QRectF &oldG) override;
+#else
+    void geometryChanged(const QRectF &newG, const QRectF &oldG) override;
+#endif
 
 private:
     // --- your existing drawing/caching state ---

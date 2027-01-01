@@ -186,6 +186,21 @@ ApplicationWindow {
         ToolTip.text: contentItem.truncated ? hint + "\n" + displayText : hint
     }
 
+    // ComboBox that fits its widest entry and the font. Fusion's own implicit
+    // size is a fixed 120x24, which clips longer entries and larger fonts.
+    component FitComboBox : ComboBox {
+        id: fitCombo
+        implicitContentWidthPolicy: ComboBox.WidestText
+        // displayText may be a placeholder that is not in the model.
+        implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                                Math.max(implicitContentWidth,
+                                         Math.ceil(fitMetrics.advanceWidth(displayText)) + 8)
+                                + leftPadding + rightPadding)
+        implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                                 Math.ceil(fitMetrics.height) + 6)
+        FontMetrics { id: fitMetrics; font: fitCombo.font }
+    }
+
     // LAN audio codec selector. SettingsController::lanCodecOptions() lists
     // the manufacturer's own codecs, a separator, then the codecs only a
     // wfview server offers. The separator cannot be chosen; stepping onto it
@@ -349,8 +364,8 @@ ApplicationWindow {
     }
 
     // The height the window was shown with, or -1 once that no longer matters.
-    // A Wayland compositor's first configure can arrive after the layout has
-    // settled and put the window back to this height. That is not the user
+    // The window system's first configure (Wayland or X11) can arrive after the
+    // layout has settled and put the window back to this height. That is not the user
     // resizing, so fit again, once.
     property real _shownHeight: -1
     onHeightChanged: {
@@ -426,7 +441,7 @@ ApplicationWindow {
             y = rect.y + Math.max(margin, Math.round((rect.height - height) / 2))
         }
 
-        _shownHeight = wayland && !visible ? height : -1
+        _shownHeight = visible ? -1 : height
         show()
         raise()
         requestActivate()
@@ -692,7 +707,7 @@ ApplicationWindow {
         visible: supported
         spacing: 8
         Label { text: modSourcePref.label; enabled: modSourcePref.active && window.connStatus === 2 }
-        ComboBox {
+        FitComboBox {
             id: modSourcePrefCombo
             Accessible.name: modSourcePref.label
             enabled: modSourcePref.active && window.connStatus === 2
@@ -733,10 +748,10 @@ ApplicationWindow {
                 controller.setOption(macroPref.enableKey, checked)
             }
         }
-        ComboBox {
+        FitComboBox {
             id: macroPrefCombo
             Accessible.name: macroPref.label
-            Layout.preferredWidth: 180
+            Layout.preferredWidth: Math.max(180, implicitWidth)
             enabled: macroPref.haveMacros && macroPrefChk.checked
             textRole: "text"
             valueRole: "value"
@@ -2499,7 +2514,7 @@ ApplicationWindow {
                                     visible: MainController.modSourceRevision >= 0 && MainController.modSourceSupported(0)
                                     enabled: window.connStatus === 2
                                 }
-                                ComboBox {
+                                FitComboBox {
                                     id: modInputCombo
                                     Accessible.name: "Modulation Input"
                                     Accessible.description: "Transmit modulation source"
@@ -2517,7 +2532,7 @@ ApplicationWindow {
                                     visible: MainController.modSourceRevision >= 0 && MainController.modSourceSupported(1)
                                     enabled: window.connStatus === 2
                                 }
-                                ComboBox {
+                                FitComboBox {
                                     id: modInputData1Combo
                                     visible: MainController.modSourceRevision >= 0 && MainController.modSourceSupported(1)
                                     enabled: visible && window.connStatus === 2
@@ -2533,7 +2548,7 @@ ApplicationWindow {
                                     visible: MainController.modSourceRevision >= 0 && MainController.modSourceSupported(2)
                                     enabled: window.connStatus === 2
                                 }
-                                ComboBox {
+                                FitComboBox {
                                     id: modInputData2Combo
                                     visible: MainController.modSourceRevision >= 0 && MainController.modSourceSupported(2)
                                     enabled: visible && window.connStatus === 2
@@ -2549,7 +2564,7 @@ ApplicationWindow {
                                     visible: MainController.modSourceRevision >= 0 && MainController.modSourceSupported(3)
                                     enabled: window.connStatus === 2
                                 }
-                                ComboBox {
+                                FitComboBox {
                                     id: modInputData3Combo
                                     visible: MainController.modSourceRevision >= 0 && MainController.modSourceSupported(3)
                                     enabled: visible && window.connStatus === 2
@@ -3279,8 +3294,7 @@ ApplicationWindow {
                                 // disabled control shows no tooltip, so the hover area is a sibling on top.
                                 implicitWidth: tciDataModeCombo.implicitWidth
                                 implicitHeight: tciDataModeCombo.implicitHeight
-                                Layout.preferredWidth: 110
-                                ComboBox {
+                                FitComboBox {
                                     id: tciDataModeCombo
                                     anchors.fill: parent
                                     Accessible.name: tciDataModeLabel.text
