@@ -2056,8 +2056,10 @@ ApplicationWindow {
                             function saveDetachedGeometry() {
                                 if (restoringGeometry || !row.detached || fullScreen)
                                     return
-                                MainController.settings.saveReceiverSetting(index, "DetachedX", Math.round(x))
-                                MainController.settings.saveReceiverSetting(index, "DetachedY", Math.round(y))
+                                // Wayland does not tell us the position, so keep any saved under X11
+                                if (!win.waylandPlatform)
+                                    MainController.settings.saveReceiverWindowPosition(index, Math.round(x), Math.round(y),
+                                                                                       Math.round(width), Math.round(height))
                                 MainController.settings.saveReceiverSetting(index, "DetachedWidth", Math.round(width))
                                 MainController.settings.saveReceiverSetting(index, "DetachedHeight", Math.round(height))
                             }
@@ -2157,8 +2159,9 @@ ApplicationWindow {
 
                             Component.onCompleted: {
                                 if (!win.waylandPlatform) {
-                                    x = Number(MainController.settings.receiverSetting(index, "DetachedX", x))
-                                    y = Number(MainController.settings.receiverSetting(index, "DetachedY", y))
+                                    const position = MainController.settings.restoredReceiverWindowPosition(index)
+                                    x = position.x
+                                    y = position.y
                                 }
                                 restoringGeometry = false
                                 applyDisabledPalette()

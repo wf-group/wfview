@@ -19,6 +19,7 @@ int runRigCtlCompatTests(int argc, char **argv);
 int runRigCtlDTests(int argc, char **argv);
 int runRigProtocolTests(int argc, char **argv);
 int runTxAudioPacerTests(int argc, char **argv);
+int runWindowPlacementTests(int argc, char **argv);
 int runYaesuValuesTests(int argc, char **argv);
 int runYaesuStatusBlockTests(int argc, char **argv);
 
@@ -45,6 +46,7 @@ int main(int argc, char **argv)
     status |= runRigCtlDTests(argc, argv);
     status |= runRigProtocolTests(argc, argv);
     status |= runTxAudioPacerTests(argc, argv);
+    status |= runWindowPlacementTests(argc, argv);
     status |= runYaesuValuesTests(argc, argv);
     status |= runYaesuStatusBlockTests(argc, argv);
     return status;

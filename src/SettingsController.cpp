@@ -2,6 +2,7 @@
 #include "lancodecs.h"
 #include "logcategories.h"
 #include "waterfallitem.h" // To get the theme
+#include "windowplacement.h"
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -19,6 +20,34 @@ QVersionNumber parseWfviewVersion(QString text)
     if (text.startsWith('v', Qt::CaseInsensitive))
         text.remove(0, 1);
     return QVersionNumber::fromString(text);
+}
+
+QList<WindowPlacement::Screen> connectedScreens()
+{
+    QList<WindowPlacement::Screen> result;
+    for (const QScreen *screen : QGuiApplication::screens())
+        result.append(WindowPlacement::Screen{screen->name(), screen->geometry(), screen->availableGeometry()});
+    return result;
+}
+
+QRect primaryAvailableGeometry()
+{
+    const QScreen *primary = QGuiApplication::primaryScreen();
+    return primary ? primary->availableGeometry() : QRect();
+}
+
+// An empty name if the window is not on any screen.
+WindowPlacement::SavedScreen screenToSave(const QRect& rect)
+{
+    WindowPlacement::SavedScreen result;
+    const QList<WindowPlacement::Screen> screens = connectedScreens();
+    result.number = WindowPlacement::screenForRect(screens, rect);
+    if (result.number >= 0)
+    {
+        result.name = screens.at(result.number).name;
+        result.origin = screens.at(result.number).geometry.topLeft();
+    }
+    return result;
 }
 }
 
@@ -407,42 +436,34 @@ QVariantMap SettingsController::restoredMainWindowGeometry() const
                settings->value("MainWindowWidth").toInt(),
                settings->value("MainWindowHeight").toInt());
     const bool maximized = settings->value("MainWindowMaximized", false).toBool();
+    // Missing in settings from older versions, leaving the name empty. Wayland
+    // windows can't be placed, so there only the size matters.
+    WindowPlacement::SavedScreen savedScreen;
+    if (!QGuiApplication::platformName().startsWith("wayland"))
+        savedScreen.name = settings->value("MainWindowScreenName").toString();
+    savedScreen.number = settings->value("MainWindowScreen", -1).toInt();
+    savedScreen.origin = QPoint(settings->value("MainWindowScreenX").toInt(),
+                                settings->value("MainWindowScreenY").toInt());
     settings->endGroup();
 
     if (!haveGeometry || rect.width() < 200 || rect.height() < 200)
         return result;
 
-    const QList<QScreen *> screens = QGuiApplication::screens();
+    const QList<WindowPlacement::Screen> screens = connectedScreens();
     if (screens.isEmpty())
         return result;
 
-    QScreen *primary = QGuiApplication::primaryScreen();
-    QRect available = primary ? primary->availableGeometry() : screens.first()->availableGeometry();
-    bool intersectsScreen = false;
-    for (QScreen *screen : screens) {
-        if (!screen)
-            continue;
-
-        const QRect screenAvailable = screen->availableGeometry();
-        if (screenAvailable.intersects(rect)) {
-            available = screenAvailable;
-            intersectsScreen = true;
-            break;
-        }
-    }
+    const WindowPlacement::Placement placement = WindowPlacement::place(screens, savedScreen, rect);
+    const QRect available = placement.screen >= 0 ? screens.at(placement.screen).available
+                                                  : primaryAvailableGeometry();
 
     QSize size(qMin(rect.width(), available.width()), qMin(rect.height(), available.height()));
     size.setWidth(qMax(size.width(), 400));
     size.setHeight(qMax(size.height(), 300));
 
-    QPoint topLeft = rect.topLeft();
-    if (!intersectsScreen) {
-        topLeft = QPoint(available.x() + (available.width() - size.width()) / 2,
-                         available.y() + (available.height() - size.height()) / 2);
-    }
-
-    topLeft.setX(qBound(available.left(), topLeft.x(), available.right() - size.width() + 1));
-    topLeft.setY(qBound(available.top(), topLeft.y(), available.bottom() - size.height() + 1));
+    const QRect wanted = placement.screen >= 0 ? QRect(placement.rect.topLeft(), size)
+                                               : WindowPlacement::centredIn(size, available);
+    const QPoint topLeft = WindowPlacement::movedInside(wanted, available).topLeft();
 
     result["valid"] = true;
     result["x"] = topLeft.x();
@@ -464,6 +485,12 @@ void SettingsController::saveMainWindowGeometry(int x, int y, int width, int hei
     settings->setValue("MainWindowWidth", width);
     settings->setValue("MainWindowHeight", height);
     settings->setValue("MainWindowMaximized", maximized);
+    // Found from the position, so that the two always agree
+    const WindowPlacement::SavedScreen screen = screenToSave(QRect(x, y, width, height));
+    settings->setValue("MainWindowScreen", screen.number);
+    settings->setValue("MainWindowScreenName", screen.name);
+    settings->setValue("MainWindowScreenX", screen.origin.x());
+    settings->setValue("MainWindowScreenY", screen.origin.y());
     settings->endGroup();
     settings->sync();
 }
@@ -790,6 +817,43 @@ void SettingsController::saveReceiverSetting(int index, const QString& key, cons
 
     m_receiverSettings[index].insert(key, value);
     markDirty();
+}
+
+QPoint SettingsController::restoredReceiverWindowPosition(int index) const
+{
+    const QVariantMap values = receiverSettings(index);
+    const QRect rect(values.value("DetachedX").toInt(), values.value("DetachedY").toInt(),
+                     values.value("DetachedWidth").toInt(), values.value("DetachedHeight").toInt());
+    WindowPlacement::SavedScreen savedScreen;
+    savedScreen.name = values.value("DetachedScreenName").toString();
+    savedScreen.number = values.value("DetachedScreen", -1).toInt();
+    savedScreen.origin = QPoint(values.value("DetachedScreenX").toInt(), values.value("DetachedScreenY").toInt());
+
+    const QList<WindowPlacement::Screen> screens = connectedScreens();
+    const WindowPlacement::Placement placement = WindowPlacement::place(screens, savedScreen, rect);
+    if (placement.screen < 0)
+    {
+        const QRect available = primaryAvailableGeometry();
+        return WindowPlacement::movedInside(WindowPlacement::centredIn(rect.size(), available), available).topLeft();
+    }
+
+    // Left exactly where it was if possible, as it may be meant to span two screens
+    const QRect available = screens.at(placement.screen).available;
+    if (!placement.moved && available.intersects(placement.rect))
+        return placement.rect.topLeft();
+    return WindowPlacement::movedInside(placement.rect, available).topLeft();
+}
+
+void SettingsController::saveReceiverWindowPosition(int index, int x, int y, int width, int height)
+{
+    saveReceiverSetting(index, "DetachedX", x);
+    saveReceiverSetting(index, "DetachedY", y);
+
+    const WindowPlacement::SavedScreen screen = screenToSave(QRect(x, y, width, height));
+    saveReceiverSetting(index, "DetachedScreen", screen.number);
+    saveReceiverSetting(index, "DetachedScreenName", screen.name);
+    saveReceiverSetting(index, "DetachedScreenX", screen.origin.x());
+    saveReceiverSetting(index, "DetachedScreenY", screen.origin.y());
 }
 
 QVariantMap SettingsController::defaultReceiverSettings(int index) const

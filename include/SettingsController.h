@@ -887,6 +887,9 @@ public:
     Q_INVOKABLE QVariantMap receiverSettings(int index) const;
     Q_INVOKABLE QVariant receiverSetting(int index, const QString& key, const QVariant& fallback = QVariant()) const;
     Q_INVOKABLE void saveReceiverSetting(int index, const QString& key, const QVariant& value);
+    // Where to put a detached receiver window, given the screens connected now.
+    Q_INVOKABLE QPoint restoredReceiverWindowPosition(int index) const;
+    Q_INVOKABLE void saveReceiverWindowPosition(int index, int x, int y, int width, int height);
     void ensureReceiverSettings(int index);
     void resetToDefaults();
 

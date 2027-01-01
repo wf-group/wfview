@@ -388,6 +388,7 @@ HEADERS  += \
     include/audioconverter.h \
     include/g711.h \
     include/txaudiopacer.h \
+    include/windowplacement.h \
     include/audiodevices.h \
     include/audiohandler.h \
     include/audiohandlerbase.h \
